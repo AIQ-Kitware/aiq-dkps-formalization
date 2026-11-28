@@ -150,8 +150,7 @@ foundation. -/
 
 /-- The free realization is symmetric directly from Green's identity. -/
 theorem operator_isSymmetric (D : SobolevTraceFoundation (H := H)) :
-    TauCeti.LinearPMap.IsSymmetric D.operator := by
-  apply (LinearPMap.isSymmetric_iff _).mpr
+    D.operator.IsFormalAdjoint D.operator := by
   intro x y
   exact D.green_identity x y
 

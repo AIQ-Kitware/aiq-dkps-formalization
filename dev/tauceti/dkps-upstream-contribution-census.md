@@ -1,5 +1,76 @@
 # DKPS -> TauCeti: contribution and mathematical-lineage census
 
+## Remaining backport work at the November 28 checkpoint
+
+1. **Unbounded real complexification.** Consume the adjoint-domain and
+   self-adjointness results from #27308 in
+   `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Complexification.lean`
+   and `DavisKahan/SpectralTheory/PartialMap/Complexification.lean`.
+   Lean checked the coordinate unitary, equality of the conjugated
+   partial maps, and the original adjoint-domain and self-adjointness
+   statements in `.lake/native-complexify-l2-transport-probe.lean`.
+   The two DKPS square complexification definitions are definitionally
+   equal, as checked in `.lake/legacy-complexification-defeq.lean`.
+   The probes are scratch files. The comparison sends a native vector
+   to `RealComplexification.mk z.ofLp.re z.ofLp.im` and uses
+   `LinearPMap.adjoint_conj` and `IsSelfAdjoint.conj`.
+   Review the rectangular coordinate, graph, and bounded-operator
+   consumers against #27308 and #15668 as the carrier migrates.
+   Preserve the downstream resolvent and real spectral-descent
+   statements through that migration.
+   [#27308 integration](https://github.com/TauCetiProject/TauCeti/commit/cce74b4d30aafda4360154391362d0c16e674116) ·
+   [#15668 integration](https://github.com/TauCetiProject/TauCeti/commit/7017e473e2c5d063310ec37389737ae3474f9e23)
+2. **Graph cores.** The donor in
+   `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/GraphCore.lean`
+   has no declaration callers. Its sole import is in
+   `DavisKahan/Riccati/UnboundedAdjointRiccati.lean`, which can import
+   the native graph-core module directly. The paper's
+   `SineTheta/CommonCore.lean` separately assumes density in the graph
+   of the trial operator and allows a nonclosed trial operator.
+   Mathlib's `LinearPMap.HasCore` requires the closure of the
+   restriction to equal the operator. Use the native criterion on
+   closed trial operators and preserve the graph-density scope of
+   the paper theorem.
+3. **Retained-donor review.** Compare the remaining reusable theorems
+   against the actual pinned types and the latest accepted TauCeti
+   main. Record any same-scope replacements and their proof lineage
+   as their consumers migrate. The strict vector-local form bounds and
+   Rayleigh–Ritz gap and dimension results still have DKPS proofs.
+
+## November 28 symmetry of partial operators
+
+The Sylvester, sine, tangent, free-beam, Riccati, and real-complexification
+arguments use Mathlib's `A.IsFormalAdjoint A` for symmetry on the
+operator domain. It quantifies over the same two domain vectors as
+the retired DKPS predicate. Lucien-ad-lucem's #5709 supplies
+`IsSelfAdjoint.isFormalAdjoint` over `RCLike`. The Section 9 source
+declarations keep their names and use the native predicate.
+[#5709 integration](https://github.com/TauCetiProject/TauCeti/commit/17b208e829af2afbff0229d277ee13b38add43cb)
+
+The original predicate and unfolding lemma are at `5a34ee3d8` and
+`a7084c016` in `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Closed.lean`,
+by Jon Crall and OpenAI GPT-5.6 Thinking in the source header, Kitware,
+Apache-2.0. Upstream #5709 develops the shift estimates with the native
+Mathlib predicate. DKPS proof descent is unverified.
+
+The pinned dependency also contains sqrt-of-2's #27308 on the
+GeneralizedCohomology roadmap. It has formal-adjoint, adjoint, and
+self-adjoint transport for `LinearPMap.complexifyL2` on
+`WithLp 2 (TauCeti.Complexification E)`, the Hilbert-space carrier
+introduced by #15668 for PD-A10. The DKPS carrier is
+`RealComplexification E`, using the coordinate product directly. Lean
+checked the equality of the square partial maps after unitary
+conjugation, and recovered the DKPS adjoint-domain and self-adjointness
+statements from the native API in a scratch proof. The consumer
+migration remains pending. DKPS proof descent for #27308 is unverified.
+[#27308 integration](https://github.com/TauCetiProject/TauCeti/commit/cce74b4d30aafda4360154391362d0c16e674116) ·
+[#15668 integration](https://github.com/TauCetiProject/TauCeti/commit/7017e473e2c5d063310ec37389737ae3474f9e23)
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved and all 17 available Davis–Kahan comparator
+signatures matched.
+
 ## November 28 Rayleigh–Ritz projection laws
 
 The strict form bounds, Rayleigh–Ritz gap and dimension count, Section 8

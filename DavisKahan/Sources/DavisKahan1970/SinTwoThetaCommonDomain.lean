@@ -132,7 +132,7 @@ theorem commonDomain_trialReflection_intertwines
       exact coe_subtypeL_adjoint_apply (y : E)
     rw [hsub] at heq
     simpa only [C, trialOffDiagonalBlock_eq, ContinuousLinearMap.comp_apply] using heq.symm
-  have hsym := TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hT
+  have hsym := hT.isFormalAdjoint
   have hCstar (y : T.domain) :
       C.adjoint (y : E) = P.starProjection
         (T (⟨P.orthogonal.starProjection (y : E), hperp y⟩)) := by
@@ -157,7 +157,7 @@ theorem commonDomain_trialReflection_intertwines
               (T (⟨P.starProjection w, hproj wd⟩)) (y : E)).symm
         _ = ⟪P.starProjection w,
             T (⟨P.orthogonal.starProjection (y : E), hperp y⟩)⟫_K :=
-          (TauCeti.LinearPMap.isSymmetric_iff T).mp hsym (⟨P.starProjection w, hproj wd⟩)
+          hsym (⟨P.starProjection w, hproj wd⟩)
             (⟨P.orthogonal.starProjection (y : E), hperp y⟩)
         _ = ⟪w, P.starProjection
             (T (⟨P.orthogonal.starProjection (y : E), hperp y⟩))⟫_K := by

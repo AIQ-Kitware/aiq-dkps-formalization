@@ -51,27 +51,6 @@ structure UnboundedBlockData where
   selfAdjoint1 : _root_.IsSelfAdjoint A1
   offDiagonalAdjoint : ∀ x y, ⟪B01 y, x⟫_𝕜 = ⟪y, B10 x⟫_𝕜
 
-namespace UnboundedBlockData
-
-/-- The first diagonal block is symmetric on its operator domain.  This is the
-form the Riccati estimates consume; self-adjointness is the stronger field. -/
-theorem isSymmetric0
-    (H : UnboundedBlockData (𝕜 := 𝕜) (E0 := E0) (E1 := E1)) :
-    TauCeti.LinearPMap.IsSymmetric H.A0 := by
-  have hformal := LinearPMap.adjoint_isFormalAdjoint (T := H.A0) H.dense0
-  rw [LinearPMap.isSelfAdjoint_def.mp H.selfAdjoint0] at hformal
-  exact (LinearPMap.isSymmetric_iff _).mpr hformal
-
-/-- The second diagonal block is symmetric on its operator domain. -/
-theorem isSymmetric1
-    (H : UnboundedBlockData (𝕜 := 𝕜) (E0 := E0) (E1 := E1)) :
-    TauCeti.LinearPMap.IsSymmetric H.A1 := by
-  have hformal := LinearPMap.adjoint_isFormalAdjoint (T := H.A1) H.dense1
-  rw [LinearPMap.isSelfAdjoint_def.mp H.selfAdjoint1] at hformal
-  exact (LinearPMap.isSymmetric_iff _).mpr hformal
-
-end UnboundedBlockData
-
 /-- A bounded angular operator preserves the unbounded diagonal domains. -/
 @[expose] def PreservesRiccatiDomains
     (H : UnboundedBlockData (𝕜 := 𝕜) (E0 := E0) (E1 := E1))

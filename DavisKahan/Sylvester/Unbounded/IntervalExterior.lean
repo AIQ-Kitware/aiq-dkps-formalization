@@ -134,7 +134,7 @@ theorem unbounded_sylvester_mem_and_gauge_le_of_spectra_exteriorLeft_intervalRig
     exact ⟨by linarith [hlam.1], by linarith [hlam.2]⟩
   exact mem_and_gauge_le_of_exteriorLeft_intervalRight N
     hA.isClosed hB.dense_domain hβα hδ
-    (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hB) hBlow hBhigh hAres hEq hC
+    hB.isFormalAdjoint hBlow hBhigh hAres hEq hC
 
 /-- **Davis--Kahan Theorem 5.2, interval/exterior, interval block on the
 left, genuine spectra.**  The opposite orientation: the spectrum of `A`

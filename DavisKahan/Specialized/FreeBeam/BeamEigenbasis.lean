@@ -194,9 +194,7 @@ def beamLowOperator (ε : ℝ) (hε : 0 ≤ ε) :
 theorem beamLowOperator_isSymmetric (ε : ℝ) (hε : 0 ≤ ε) :
     (beamLowOperator ε hε).IsSymmetric := by
   intro x y
-  exact (TauCeti.LinearPMap.isSymmetric_iff _).mp
-    (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint
-      (beamPerturbed_isSelfAdjoint ε))
+  exact (beamPerturbed_isSelfAdjoint ε).isFormalAdjoint
     ⟨(x : BeamL2), beamLowFiveHundred_le_domain ε hε x.2⟩
     ⟨(y : BeamL2), beamLowFiveHundred_le_domain ε hε y.2⟩
 

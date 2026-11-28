@@ -40,7 +40,7 @@ partial map whose quadratic form lies in `[β, α]` has a bounded shift `B - c`
 on its domain (`c = (α+β)/2`, radius `r = (α-β)/2`), which therefore extends
 to a bounded operator on the whole space with the same norm bound. -/
 theorem exists_bounded_shift_extension
-    {B : F →ₗ.[𝕜] F} (hsym : TauCeti.LinearPMap.IsSymmetric B)
+    {B : F →ₗ.[𝕜] F} (hsym : B.IsFormalAdjoint B)
     (hBdense : Dense (B.domain : Set F)) {β α : ℝ} (hβα : β ≤ α)
     (hlow : TauCeti.LinearPMap.SemiboundedBelow B β)
     (hhigh : TauCeti.LinearPMap.SemiboundedAbove B α) :
@@ -115,7 +115,7 @@ theorem mem_and_gauge_le_of_exteriorLeft_intervalRight
     {A : E →ₗ.[𝕜] E} {B : F →ₗ.[𝕜] F}
     (hAclosed : A.IsClosed) (hBdense : Dense (B.domain : Set F))
     {X C : F →L[𝕜] E} {β α δ : ℝ} (hβα : β ≤ α) (hδ : 0 < δ)
-    (hBsym : TauCeti.LinearPMap.IsSymmetric B)
+    (hBsym : B.IsFormalAdjoint B)
     (hBlow : TauCeti.LinearPMap.SemiboundedBelow B β)
     (hBhigh : TauCeti.LinearPMap.SemiboundedAbove B α)
     (hAres : TauCeti.LinearPMap.TwoSidedShiftedInverseBound A ((α + β) / 2)

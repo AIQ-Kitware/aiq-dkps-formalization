@@ -412,9 +412,8 @@ private theorem inner_I_ofReal_right_re (z : Eℂ) (v : E) :
   simp [inner_apply]
 
 /-- Symmetry is preserved by raw partial-map complexification. -/
-theorem IsSymmetric.complexifyReal (hA : IsSymmetric A) :
-    IsSymmetric (TauCeti.LinearPMap.complexifyReal A) := by
-  rw [isSymmetric_iff] at hA ⊢
+theorem _root_.LinearPMap.IsFormalAdjoint.complexifyReal (hA : A.IsFormalAdjoint A) :
+    (complexifyReal A).IsFormalAdjoint (complexifyReal A) := by
   intro z w
   apply Complex.ext
   · change
@@ -508,15 +507,7 @@ theorem isSelfAdjoint_complexifyReal
   have hAeq : A.adjoint = A := _root_.LinearPMap.isSelfAdjoint_def.mp hA
   have hdense : Dense (((complexifyReal A).domain : Submodule ℂ Eℂ) : Set Eℂ) :=
     dense_domain_complexifyReal A hA.dense_domain
-  have hAformal := _root_.LinearPMap.adjoint_isFormalAdjoint (T := A) hA.dense_domain
-  rw [hAeq] at hAformal
-  have hAsymm : IsSymmetric A := by
-    rw [isSymmetric_iff]
-    exact hAformal
-  have hsymm := hAsymm.complexifyReal
-  rw [isSymmetric_iff] at hsymm
-  have hformal : (complexifyReal A).IsFormalAdjoint (complexifyReal A) := by
-    exact hsymm
+  have hformal := hA.isFormalAdjoint.complexifyReal
   have hle : complexifyReal A ≤ (complexifyReal A).adjoint :=
     _root_.LinearPMap.IsFormalAdjoint.le_adjoint
       (T := complexifyReal A) (S := complexifyReal A) hdense hformal

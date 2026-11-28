@@ -9353,6 +9353,26 @@
       "integration": "fde7c341f8e9b59c5083a87835b330d15581ad8f, 019f1ea2f4d48301568f5b01514068cd0e6b85ff, c8bb063fe6bd7a441b156c5cc6e03b027dd29579, 81171bd524be1b4f119bb36877630bb96aaed6f8",
       "status": "consumed-upstream-with-dkps-result-retained",
       "migration_note": "Retire the projection-only wrappers and redundant coercion lemma. The quadratic form split uses native intertwining and orthogonal projection identities. The strict vector-local inequalities and trial-subspace gap and rank conclusions retain their original scope. #17527 explicitly adapted the DKPS PVM core, and #19005 uses that core. DKPS proof descent for the range-projection law in #1964 is unverified."
+    },
+    {
+      "source_module": "ForTauCeti.Analysis.InnerProductSpace.LinearPMap.Closed; DavisKahan.Riccati.UnboundedBasic; DavisKahan.SinTheta.Unbounded.OpNorm",
+      "source_declarations": [
+        "TauCeti.LinearPMap.IsSymmetric",
+        "TauCeti.LinearPMap.isSymmetric_iff",
+        "TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint",
+        "TauCeti.DavisKahanExt.UnboundedBlockData.isSymmetric0",
+        "TauCeti.DavisKahanExt.UnboundedBlockData.isSymmetric1",
+        "TauCeti.DavisKahan.ExactSinTheta.isSymmetric_A₀_of_isSelfAdjoint"
+      ],
+      "original_source_anchor": "5a34ee3d82f7eb7b6b3b20732afc6bd51d8ff25c (predicate), a7084c0163bfbcf6d642ed65e6320e6b61f79dae (unfolding), cbbe6abc1ad479d04af15ec4713676c2f27ab594 (self-adjointness implication), 047ed6d3507d3c720054cf234b5627e27afda753 (Riccati), 2f752682ebd7aeb5fe3a2ea2f69024c27cd9446b (sine bound), 2b0977893 (pre-retirement)",
+      "authors_license": "Jon Crall and OpenAI GPT-5.6 Thinking in the donor header, Kitware 2026, Apache-2.0.",
+      "final_tauceti_module": "Mathlib.Analysis.InnerProductSpace.LinearPMap; TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint",
+      "final_declarations": ["LinearPMap.IsFormalAdjoint", "IsSelfAdjoint.isFormalAdjoint"],
+      "roadmap_targets": ["OneParameterSemigroups Part A (self-adjoint shifts for unitary groups)"],
+      "upstream_pr": "https://github.com/TauCetiProject/TauCeti/pull/5709",
+      "integration": "17b208e829af2afbff0229d277ee13b38add43cb",
+      "status": "consumed-upstream",
+      "migration_note": "The native formal adjoint predicate with the same operand twice is definitionally the old symmetry predicate. Replace the local predicate and unfolding interface and consume the native self-adjointness implication. The local real complexification proof now uses the same predicate. The source-facing named symmetry facts keep their statements up to definitional equality. DKPS proof descent for the #5709 implication is unverified."
     }
   ],
   "current_consumption_pin": "48bd02333f9c6d89c2923a6c247a6771fba4c023"

@@ -64,7 +64,7 @@ domain satisfies `‖B y - c y‖ ≤ r ‖y‖` there, where `c = (α+β)/2` is
 center and `r = (α-β)/2` the radius.  Polarization gives the sesquilinear
 bound and density of the domain converts it into the norm bound. -/
 theorem norm_shift_apply_le_of_form_bounds
-    {B : F →ₗ.[𝕜] F} (hsym : TauCeti.LinearPMap.IsSymmetric B)
+    {B : F →ₗ.[𝕜] F} (hsym : B.IsFormalAdjoint B)
     (hBdense : Dense (B.domain : Set F))
     {β α : ℝ} (hβα : β ≤ α)
     (hlow : TauCeti.LinearPMap.SemiboundedBelow B β)
@@ -82,7 +82,7 @@ theorem norm_shift_apply_le_of_form_bounds
     intro v w
     simp only [hS, inner_sub_left, inner_sub_right, inner_smul_left,
       inner_smul_right, RCLike.conj_ofReal]
-    rw [(LinearPMap.isSymmetric_iff _).mp hsym v w]
+    rw [hsym v w]
   -- the quadratic form of the shift lies in `[-r, r]`
   have hform : ∀ w : B.domain,
       |RCLike.re ⟪S w, (w : F)⟫_𝕜| ≤ r * ‖(w : F)‖ ^ 2 := by
@@ -231,7 +231,7 @@ omit [CompleteSpace E] [CompleteSpace F] in
 inverse at distance `δ` beyond the interval). -/
 theorem norm_sylvester_le_of_intervalExterior
     {A : E →ₗ.[𝕜] E} {B : F →ₗ.[𝕜] F}
-    (hBsym : TauCeti.LinearPMap.IsSymmetric B)
+    (hBsym : B.IsFormalAdjoint B)
     (hBdense : Dense (B.domain : Set F))
     {X C : F →L[𝕜] E} {β α δ : ℝ} (hβα : β ≤ α) (hδ : 0 < δ)
     (hBlow : TauCeti.LinearPMap.SemiboundedBelow B β)
@@ -315,7 +315,7 @@ omit [CompleteSpace E] [CompleteSpace F] in
 orientation: the interval block is `A` and the exterior block is `B`. -/
 theorem norm_sylvester_le_of_exteriorInterval
     {A : E →ₗ.[𝕜] E} {B : F →ₗ.[𝕜] F}
-    (hAsym : TauCeti.LinearPMap.IsSymmetric A)
+    (hAsym : A.IsFormalAdjoint A)
     (hAdense : Dense (A.domain : Set E))
     {X C : F →L[𝕜] E} {β α δ : ℝ} (hβα : β ≤ α) (hδ : 0 < δ)
     (hAlow : TauCeti.LinearPMap.SemiboundedBelow A β)

@@ -519,31 +519,6 @@ theorem directSum_closedGraph
         simpa [hzy] using hyb]
   exact hclosed.preimage hcoords
 
-/-- A partial linear map is symmetric on its operator domain. -/
-def IsSymmetric (A : E →ₗ.[𝕜] E) : Prop :=
-  ∀ x y : A.domain, ⟪A x, (y : E)⟫_𝕜 = ⟪(x : E), A y⟫_𝕜
-
-/-- Characteristic form of symmetry for a partial linear map.
-
-This theorem is the public unfolding interface for `IsSymmetric`.  Keep downstream
-modules on this theorem rather than depending on definitional transparency across
-module boundaries. -/
-theorem isSymmetric_iff (A : E →ₗ.[𝕜] E) :
-    IsSymmetric A ↔
-      ∀ x y : A.domain, ⟪A x, (y : E)⟫_𝕜 = ⟪(x : E), A y⟫_𝕜 := by
-  rfl
-
-/-- A self-adjoint partial map is symmetric on its operator domain.
-
-The converse fails: symmetry compares `A` with `A†` only on `dom A`, while
-self-adjointness also asserts that the two domains agree. -/
-theorem isSymmetric_of_isSelfAdjoint [CompleteSpace E] {A : E →ₗ.[𝕜] E}
-    (hA : _root_.IsSelfAdjoint A) : IsSymmetric A := by
-  have hformal := LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
-  rw [LinearPMap.isSelfAdjoint_def.mp hA] at hformal
-  intro x y
-  exact hformal x y
-
 /-- A bounded left inverse for the real shift of a partial map. -/
 @[expose]
 def LeftShiftedInverseBound (A : E →ₗ.[𝕜] E) (c s : ℝ) : Prop :=

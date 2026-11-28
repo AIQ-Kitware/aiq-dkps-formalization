@@ -204,8 +204,7 @@ theorem starProjection_apply_eq_trialCompression_adjoint
     V.starProjection (A x) =
       (trialCompression V M R).adjoint (x : H) := by
   refine ext_inner_left 𝕜 fun y => ?_
-  have hsym := (TauCeti.LinearPMap.isSymmetric_iff _).mp
-    (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hA)
+  have hsym := hA.isFormalAdjoint
     (⟨V.starProjection y, starProjection_mem_domain hVdom y⟩ : A.domain) x
   calc ⟪y, V.starProjection (A x)⟫_𝕜
       = ⟪V.starProjection y, A x⟫_𝕜 := by

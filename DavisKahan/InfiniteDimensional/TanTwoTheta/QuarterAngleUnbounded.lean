@@ -154,8 +154,8 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
   have hKdom : ∀ x : Aop.domain, K (x : E) ∈ Aop.domain := hreflection.1
   have hKcomm : ∀ x : Aop.domain, Aop ⟨K (x : E), hKdom x⟩ = K (Aop x) :=
     hreflection.2
-  have hsym : TauCeti.LinearPMap.IsSymmetric Aop :=
-    TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hAop
+  have hsym : Aop.IsFormalAdjoint Aop :=
+    hAop.isFormalAdjoint
   -- the bounded inverse of `C = K (Aop - c)`
   set G : E →L[ℂ] E := R ∘L K with hGdef
   have hGdom : ∀ y : E, G y ∈ Aop.domain := fun y => hRdom (K y)
@@ -173,7 +173,7 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
       _ = ⟪K (G y), Aop ⟨G z, hGdom z⟩ - ((c : ℝ) : ℂ) • G z⟫_ℂ := (hKadj _ _).symm
       _ = ⟪Aop ⟨K (G y), hKdom ⟨G y, hGdom y⟩⟩ - ((c : ℝ) : ℂ) • K (G y), G z⟫_ℂ := by
           rw [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-            (TauCeti.LinearPMap.isSymmetric_iff Aop).mp hsym
+            hsym
               ⟨K (G y), hKdom ⟨G y, hGdom y⟩⟩ ⟨G z, hGdom z⟩]
           simp
       _ = ⟪K (Aop ⟨G y, hGdom y⟩ - ((c : ℝ) : ℂ) • G y), G z⟫_ℂ := by

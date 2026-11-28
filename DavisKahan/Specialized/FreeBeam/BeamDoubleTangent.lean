@@ -295,8 +295,7 @@ theorem beamOperator_apply_mem_orthogonal (x : beamOperator.domain) :
   have hudom : u ∈ beamOperator.domain := beamTrial_le_domain hu
   have hsym : ⟪beamOperator x, u⟫_ℂ
       = ⟪(x : BeamL2), beamOperator ⟨u, hudom⟩⟫_ℂ :=
-    (TauCeti.LinearPMap.isSymmetric_iff _).mp
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint beamOperator_isSelfAdjoint)
+    beamOperator_isSelfAdjoint.isFormalAdjoint
       x ⟨u, hudom⟩
   have hzero : beamOperator ⟨u, hudom⟩ = 0 :=
     beamOperator_apply_trial hu hudom

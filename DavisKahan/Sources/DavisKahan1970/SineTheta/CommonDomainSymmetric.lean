@@ -188,8 +188,8 @@ relations of `B` and of `A`.  Both sides are continuous in each argument separat
 the domain is dense, so the identity extends to the whole space in two steps. -/
 theorem perturbation_isSymmetric (P : CommonDomainSymmetricSinThetaProblem U V) :
     P.perturbation.IsSymmetric := by
-  have hAs := TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint P.selfAdjoint_A
-  have hBs := TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint P.selfAdjoint_B
+  have hAs := P.selfAdjoint_A.isFormalAdjoint
+  have hBs := P.selfAdjoint_B.isFormalAdjoint
   have hdense : Dense ((P.A.domain : Submodule 𝕜 E) : Set E) :=
     P.selfAdjoint_A.dense_domain
   have hcore : ∀ x ∈ ((P.A.domain : Submodule 𝕜 E) : Set E),
@@ -200,8 +200,8 @@ theorem perturbation_isSymmetric (P : CommonDomainSymmetricSinThetaProblem U V) 
     have hyB : y ∈ P.B.domain := P.mem_domain_B hy
     rw [← P.perturbation_eq x hx hxB, ← P.perturbation_eq y hy hyB,
       inner_sub_left, inner_sub_right,
-      (TauCeti.LinearPMap.isSymmetric_iff _).mp hBs ⟨x, hxB⟩ ⟨y, hyB⟩,
-      (TauCeti.LinearPMap.isSymmetric_iff _).mp hAs ⟨x, hx⟩ ⟨y, hy⟩]
+      hBs ⟨x, hxB⟩ ⟨y, hyB⟩,
+      hAs ⟨x, hx⟩ ⟨y, hy⟩]
   -- Freeze `x` in the domain and extend in `y`.
   have step : ∀ x ∈ ((P.A.domain : Submodule 𝕜 E) : Set E), ∀ y : E,
       ⟪P.perturbation x, y⟫_𝕜 = ⟪x, P.perturbation y⟫_𝕜 := by

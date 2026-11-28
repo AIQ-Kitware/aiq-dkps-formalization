@@ -806,8 +806,7 @@ theorem beamResolvent_eigenvalue_classify {mu : ℂ} (hmu : mu ≠ 0)
     exact inner_self_eq_norm_sq_to_K u
   have hsymm : ⟪beamOperator ⟨u, humem⟩, u⟫_ℂ
       = ⟪u, beamOperator ⟨u, humem⟩⟫_ℂ :=
-    ((TauCeti.LinearPMap.isSymmetric_iff _).mp
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint beamOperator_isSelfAdjoint))
+    beamOperator_isSelfAdjoint.isFormalAdjoint
         ⟨u, humem⟩ ⟨u, humem⟩
   have hreal : (starRingEnd ℂ) (mu⁻¹ - 1) = mu⁻¹ - 1 := by
     have hchain : (starRingEnd ℂ) (mu⁻¹ - 1) * ((‖u‖ : ℂ)) ^ 2

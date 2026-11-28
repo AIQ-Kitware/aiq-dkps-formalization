@@ -503,9 +503,8 @@ omit [CompleteSpace E] in
 /-- Symmetry is preserved by coordinatewise complexification. -/
 theorem isSymmetric_complexify
     {A : E →ₗ.[ℝ] E}
-    (hA : TauCeti.LinearPMap.IsSymmetric A) :
-    TauCeti.LinearPMap.IsSymmetric (complexify A) := by
-  rw [LinearPMap.isSymmetric_iff] at hA ⊢
+    (hA : A.IsFormalAdjoint A) :
+    (complexify A).IsFormalAdjoint (complexify A) := by
   intro z w
   apply Complex.ext
   · change
@@ -638,7 +637,7 @@ theorem isSelfAdjoint_complexify
     let zAct : Eℂ := (complexify A) ⟨z, hzA⟩
     have hformal := LinearPMap.adjoint_isFormalAdjoint
       (domain_dense A hA.dense_domain) ⟨z, hzAdj⟩
-    have hsymm := isSymmetric_complexify (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hA)
+    have hsymm := isSymmetric_complexify hA.isFormalAdjoint
     have hinner :
         (fun x : Eℂ => ⟪zAdj, x⟫_ℂ) = fun x : Eℂ => ⟪zAct, x⟫_ℂ := by
       apply Continuous.ext_on (domain_dense A hA.dense_domain)
@@ -650,7 +649,7 @@ theorem isSelfAdjoint_complexify
           ⟪zAdj, x⟫_ℂ = ⟪z, (complexify A) xDom⟫_ℂ := by
             simpa [zAdj, xDom] using hformal xDom
           _ = ⟪zAct, x⟫_ℂ := by
-            simpa [zAct, xDom] using ((LinearPMap.isSymmetric_iff _).mp hsymm ⟨z, hzA⟩ xDom).symm
+            simpa [zAct, xDom] using (hsymm ⟨z, hzA⟩ xDom).symm
     have hzero : ⟪zAdj - zAct, zAdj - zAct⟫_ℂ = 0 := by
       rw [inner_sub_left, congrFun hinner (zAdj - zAct), sub_self]
     exact sub_eq_zero.mp (inner_self_eq_zero.mp hzero)
