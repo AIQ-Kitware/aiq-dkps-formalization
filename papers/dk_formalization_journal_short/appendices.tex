@@ -1,3 +1,15 @@
+% The PDF links use the lowercase result ID anchors in the artifact index.
+\newcommand{\dkResultID}[1]{%
+  \ifDKAnonymous
+    \path{#1}%
+  \else
+    \begingroup
+    \lowercase{\def\dkResultAnchor{#1}}%
+    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/README.md\#\dkResultAnchor}{\path{#1}}%
+    \endgroup
+  \fi
+}
+
 \section{Formalized Davis--Kahan results}
 \label{app:dk-inventory}
 
@@ -8,6 +20,12 @@ Table~\ref{tab:dk-full-inventory} lists the \DKResultCount{} results from
 associates each ID with the corresponding Lean declarations. We proved
 \DKProvedCount{} results and refuted Davis and Kahan's full-displacement
 optimality claim \citep[Proposition~4.4]{davis1970rotation}.
+
+\ifDKAnonymous
+The artifact's Comparator index uses the same IDs.
+\else
+Each ID links to its entry in the Comparator index.
+\fi
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
 \caption{The \DKResultCount{} Davis--Kahan results selected for formalization.}
@@ -20,35 +38,35 @@ ID & Result \\
 ID & Result \\
 \midrule
 \endhead
-\path{S2-sin-theta} & Single-angle sine theorem \\
-\path{S2-tan-theta} & Single-angle tangent theorem \\
-\path{S2-sin-two-theta} & Double-angle sine theorem \\
-\path{S2-tan-two-theta} & Double-angle tangent theorem \\
-\path{DK-3.1-prop} & Acute direct rotation existence and uniqueness \\
-\path{DK-3.2-prop} & Nonacute existence criterion \\
-\path{DK-3.3-prop} & Principal square-root characterization \\
-\path{DK-3.4-prop} & Square as a direct rotation \\
-\path{DK-3.1-thm} & Classification of pairs of subspaces \\
-\path{DK-3.1-cor} & Compact classification by angle eigenvalues \\
-\path{DK-3.5-prop} & Angle commutation and eigenspace geometry \\
-\path{DK-3.2-cor} & Reversal symmetry \\
-\path{DK-4.1-prop} & Pointwise and singular-value extremality of the direct rotation \\
-\path{DK-4.1-cor} & Unitarily invariant norm minimality of restricted displacement \\
-\path{DK-4.2-prop} & Basis-angle square-sum extremality \\
-\path{DK-4.3-prop} & Squared-displacement unitarily invariant norm minimality \\
-\path{DK-4.4-prop} & Full-displacement optimality claim \\
-\path{DK-5.1-thm} & Banach-space Sylvester lower bound \\
-\path{DK-5.2-thm} & Semibounded self-adjoint Sylvester theorem \\
-\path{DK-5.1-lem} & Strong-cutoff convergence of singular values \\
-\path{DK-6.1-lem} & Direct-sum norm comparison and converse \\
-\path{DK-6.2-lem} & Reflection-pinch contraction \\
-\path{DK-6.1-prop} & Sine proof, ambient limitation, and symmetric sine theorem \\
-\path{DK-6.1-thm} & Generalized sine theorem \\
-\path{DK-6.2-thm} & Pairwise-gap square-norm sine theorem \\
-\path{DK-6.3-thm} & Generalized tangent theorem and supporting machinery \\
-\path{DK-6.3-lem} & Finite-rank near-maximizer off-diagonal block estimate \\
-\path{DK-8.1-thm} & Branch selection and spectral repulsion \\
-\path{DK-8.2-thm} & Smallness selects the acute branch \\
+\dkResultID{S2-sin-theta} & Single-angle sine theorem \\
+\dkResultID{S2-tan-theta} & Single-angle tangent theorem \\
+\dkResultID{S2-sin-two-theta} & Double-angle sine theorem \\
+\dkResultID{S2-tan-two-theta} & Double-angle tangent theorem \\
+\dkResultID{DK-3.1-prop} & Acute direct rotation existence and uniqueness \\
+\dkResultID{DK-3.2-prop} & Nonacute existence criterion \\
+\dkResultID{DK-3.3-prop} & Principal square-root characterization \\
+\dkResultID{DK-3.4-prop} & Square as a direct rotation \\
+\dkResultID{DK-3.1-thm} & Classification of pairs of subspaces \\
+\dkResultID{DK-3.1-cor} & Compact classification by angle eigenvalues \\
+\dkResultID{DK-3.5-prop} & Angle commutation and eigenspace geometry \\
+\dkResultID{DK-3.2-cor} & Reversal symmetry \\
+\dkResultID{DK-4.1-prop} & Pointwise and singular-value extremality of the direct rotation \\
+\dkResultID{DK-4.1-cor} & Unitarily invariant norm minimality of restricted displacement \\
+\dkResultID{DK-4.2-prop} & Basis-angle square-sum extremality \\
+\dkResultID{DK-4.3-prop} & Squared-displacement unitarily invariant norm minimality \\
+\dkResultID{DK-4.4-prop} & Full-displacement optimality claim \\
+\dkResultID{DK-5.1-thm} & Banach-space Sylvester lower bound \\
+\dkResultID{DK-5.2-thm} & Semibounded self-adjoint Sylvester theorem \\
+\dkResultID{DK-5.1-lem} & Strong-cutoff convergence of singular values \\
+\dkResultID{DK-6.1-lem} & Direct-sum norm comparison and converse \\
+\dkResultID{DK-6.2-lem} & Reflection-pinch contraction \\
+\dkResultID{DK-6.1-prop} & Sine proof, ambient limitation, and symmetric sine theorem \\
+\dkResultID{DK-6.1-thm} & Generalized sine theorem \\
+\dkResultID{DK-6.2-thm} & Pairwise-gap square-norm sine theorem \\
+\dkResultID{DK-6.3-thm} & Generalized tangent theorem and supporting machinery \\
+\dkResultID{DK-6.3-lem} & Finite-rank near-maximizer off-diagonal block estimate \\
+\dkResultID{DK-8.1-thm} & Branch selection and spectral repulsion \\
+\dkResultID{DK-8.2-thm} & Smallness selects the acute branch \\
 \bottomrule
 \end{longtable}
 

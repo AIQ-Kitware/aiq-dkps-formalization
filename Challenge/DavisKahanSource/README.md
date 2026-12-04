@@ -7,19 +7,37 @@ The result IDs in the challenge statements match the manuscript and the
 inventory. A result can require multiple declarations to cover its conclusions
 or its real and complex branches.
 
-| Result IDs | Configuration stem | Statements checked |
-| --- | --- | --- |
-| `S2-sin-theta`, `S2-sin-two-theta` | `headline-sine` | Directed single-angle estimate and both clauses of the double-angle estimate at the source norm and unbounded scope |
-| `S2-tan-theta`, `S2-tan-two-theta`, `DK-6.3-thm` | `headline-tangent` | Directed and ambient tangent estimates over both fields, with the reviewed source interpretation of tangent definedness |
-| `DK-3.1-prop`, `DK-3.2-prop`, `DK-3.3-prop`, `DK-3.4-prop`, `DK-3.1-cor`, `DK-3.5-prop`, `DK-3.2-cor` | `geometry` | Rotation existence and characterization, compact classification and realization, angle eigenspaces, and reversal |
-| `DK-3.1-thm` | `classification-complex`, `classification-real`, `realization-complex`, `realization-real` | Classification by angle spectral multiplicity and realization over both fields |
-| `DK-4.2-prop` | `geometry` | Basis-angle square-sum extremality in the compact nonacute setting |
-| `DK-4.1-prop`, `DK-4.1-cor`, `DK-4.3-prop` | `norm-estimates` | Pointwise and singular-value extremality, restricted displacement, and squared displacement |
-| `DK-4.4-prop` | `refutation` | The negation of the printed universal assertion, witnessed in the production proof by a real four-dimensional pair |
-| `DK-5.1-thm`, `DK-5.2-thm` | `norm-estimates` | Banach-space and semibounded self-adjoint Sylvester estimates |
-| `DK-5.1-lem` | `strong-cutoffs` | Singular-value convergence under projection cutoffs over both fields |
-| `DK-6.1-lem`, `DK-6.2-lem`, `DK-6.1-prop`, `DK-6.1-thm`, `DK-6.2-thm`, `DK-6.3-lem` | `norm-estimates` | Direct-sum comparison and converse, reflection pinch, symmetric and generalized sine bounds, and leakage estimate |
-| `DK-8.1-thm`, `DK-8.2-thm` | `branch-selection` | Spectral placement, branch existence with compression estimates, block eigenvalue and gauge bounds, and acute branch selection under the printed smallness alternatives |
+| Manuscript result ID | Comparator configurations |
+| --- | --- |
+| <a name="s2-sin-theta"></a>`S2-sin-theta` | [headline-sine](../../comparator/davis-kahan-source-headline-sine.json) |
+| <a name="s2-tan-theta"></a>`S2-tan-theta` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
+| <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [headline-sine](../../comparator/davis-kahan-source-headline-sine.json) |
+| <a name="s2-tan-two-theta"></a>`S2-tan-two-theta` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
+| <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [classification-complex](../../comparator/davis-kahan-source-classification-complex.json), [classification-real](../../comparator/davis-kahan-source-classification-real.json), [realization-complex](../../comparator/davis-kahan-source-realization-complex.json), [realization-real](../../comparator/davis-kahan-source-realization-real.json) |
+| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-4.1-prop"></a>`DK-4.1-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-4.1-cor"></a>`DK-4.1-cor` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
+| <a name="dk-4.3-prop"></a>`DK-4.3-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [refutation](../../comparator/davis-kahan-source-refutation.json) |
+| <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-5.2-thm"></a>`DK-5.2-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [strong-cutoffs](../../comparator/davis-kahan-source-strong-cutoffs.json) |
+| <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-6.1-thm"></a>`DK-6.1-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-6.2-thm"></a>`DK-6.2-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-6.3-thm"></a>`DK-6.3-thm` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
+| <a name="dk-6.3-lem"></a>`DK-6.3-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
+| <a name="dk-8.1-thm"></a>`DK-8.1-thm` | [branch-selection](../../comparator/davis-kahan-source-branch-selection.json) |
+| <a name="dk-8.2-thm"></a>`DK-8.2-thm` | [branch-selection](../../comparator/davis-kahan-source-branch-selection.json) |
 
 There are 75 distinct challenged declarations. The two directed tangent
 declarations serve both the Section 2 single-angle tangent result and

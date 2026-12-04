@@ -193,6 +193,18 @@ This paper & Lean binder & Mathematical role \\
 \end{longtable}
 \endgroup
 
+% The PDF links use the lowercase result ID anchors in the artifact index.
+\newcommand{\dkResultID}[1]{%
+  \ifDKAnonymous
+    \path{#1}%
+  \else
+    \begingroup
+    \lowercase{\def\dkResultAnchor{#1}}%
+    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/README.md\#\dkResultAnchor}{\path{#1}}%
+    \endgroup
+  \fi
+}
+
 \section{Formalized Davis--Kahan results}
 \label{app:dk-inventory}
 
@@ -206,6 +218,12 @@ The \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/dev/da
 contains that correspondence.
 \fi
 
+\ifDKAnonymous
+The artifact's Comparator index uses the same IDs.
+\else
+Each ID links to its entry in the Comparator index.
+\fi
+
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
 \caption{The \DKResultCount{} Davis--Kahan results selected for formalization.}
 \label{tab:dk-full-inventory}\\
@@ -217,35 +235,35 @@ ID & Result \\
 ID & Result \\
 \midrule
 \endhead
-\path{S2-sin-theta} & Single-angle sine theorem \\
-\path{S2-tan-theta} & Single-angle tangent theorem \\
-\path{S2-sin-two-theta} & Double-angle sine theorem \\
-\path{S2-tan-two-theta} & Double-angle tangent theorem \\
-\path{DK-3.1-prop} & Acute direct rotation existence and uniqueness \\
-\path{DK-3.2-prop} & Nonacute existence criterion \\
-\path{DK-3.3-prop} & Principal square-root characterization \\
-\path{DK-3.4-prop} & Square as a direct rotation \\
-\path{DK-3.1-thm} & Classification of pairs of subspaces \\
-\path{DK-3.1-cor} & Compact classification by angle eigenvalues \\
-\path{DK-3.5-prop} & Angle commutation and eigenspace geometry \\
-\path{DK-3.2-cor} & Reversal symmetry \\
-\path{DK-4.1-prop} & Pointwise and singular-value extremality of the direct rotation \\
-\path{DK-4.1-cor} & Unitarily invariant norm minimality of restricted displacement \\
-\path{DK-4.2-prop} & Basis-angle square-sum extremality \\
-\path{DK-4.3-prop} & Squared-displacement unitarily invariant norm minimality \\
-\path{DK-4.4-prop} & Full-displacement optimality claim \\
-\path{DK-5.1-thm} & Banach-space Sylvester lower bound \\
-\path{DK-5.2-thm} & Semibounded self-adjoint Sylvester theorem \\
-\path{DK-5.1-lem} & Strong-cutoff convergence of singular values \\
-\path{DK-6.1-lem} & Direct-sum norm comparison and converse \\
-\path{DK-6.2-lem} & Reflection-pinch contraction \\
-\path{DK-6.1-prop} & Sine proof, ambient limitation, and symmetric sine theorem \\
-\path{DK-6.1-thm} & Generalized sine theorem \\
-\path{DK-6.2-thm} & Pairwise-gap square-norm sine theorem \\
-\path{DK-6.3-thm} & Generalized tangent theorem and supporting machinery \\
-\path{DK-6.3-lem} & Finite-rank near-maximizer off-diagonal block estimate \\
-\path{DK-8.1-thm} & Branch selection and spectral repulsion \\
-\path{DK-8.2-thm} & Smallness selects the acute branch \\
+\dkResultID{S2-sin-theta} & Single-angle sine theorem \\
+\dkResultID{S2-tan-theta} & Single-angle tangent theorem \\
+\dkResultID{S2-sin-two-theta} & Double-angle sine theorem \\
+\dkResultID{S2-tan-two-theta} & Double-angle tangent theorem \\
+\dkResultID{DK-3.1-prop} & Acute direct rotation existence and uniqueness \\
+\dkResultID{DK-3.2-prop} & Nonacute existence criterion \\
+\dkResultID{DK-3.3-prop} & Principal square-root characterization \\
+\dkResultID{DK-3.4-prop} & Square as a direct rotation \\
+\dkResultID{DK-3.1-thm} & Classification of pairs of subspaces \\
+\dkResultID{DK-3.1-cor} & Compact classification by angle eigenvalues \\
+\dkResultID{DK-3.5-prop} & Angle commutation and eigenspace geometry \\
+\dkResultID{DK-3.2-cor} & Reversal symmetry \\
+\dkResultID{DK-4.1-prop} & Pointwise and singular-value extremality of the direct rotation \\
+\dkResultID{DK-4.1-cor} & Unitarily invariant norm minimality of restricted displacement \\
+\dkResultID{DK-4.2-prop} & Basis-angle square-sum extremality \\
+\dkResultID{DK-4.3-prop} & Squared-displacement unitarily invariant norm minimality \\
+\dkResultID{DK-4.4-prop} & Full-displacement optimality claim \\
+\dkResultID{DK-5.1-thm} & Banach-space Sylvester lower bound \\
+\dkResultID{DK-5.2-thm} & Semibounded self-adjoint Sylvester theorem \\
+\dkResultID{DK-5.1-lem} & Strong-cutoff convergence of singular values \\
+\dkResultID{DK-6.1-lem} & Direct-sum norm comparison and converse \\
+\dkResultID{DK-6.2-lem} & Reflection-pinch contraction \\
+\dkResultID{DK-6.1-prop} & Sine proof, ambient limitation, and symmetric sine theorem \\
+\dkResultID{DK-6.1-thm} & Generalized sine theorem \\
+\dkResultID{DK-6.2-thm} & Pairwise-gap square-norm sine theorem \\
+\dkResultID{DK-6.3-thm} & Generalized tangent theorem and supporting machinery \\
+\dkResultID{DK-6.3-lem} & Finite-rank near-maximizer off-diagonal block estimate \\
+\dkResultID{DK-8.1-thm} & Branch selection and spectral repulsion \\
+\dkResultID{DK-8.2-thm} & Smallness selects the acute branch \\
 \bottomrule
 \end{longtable}
 
@@ -360,62 +378,62 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
 \bottomrule
 \endlastfoot
 \multicolumn{3}{@{}l}{\textbf{Headline perturbation bounds}}\\*\addlinespace[3pt]
-\path{S2-sin-theta} &
+\dkResultID{S2-sin-theta} &
  $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$. &
  $\sym{delta}\sym{NormN}(\sin\sym{Theta0})\le\sym{NormN}(\sym{R})$.\\\addlinespace
-\path{S2-tan-theta} &
+\dkResultID{S2-tan-theta} &
  $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$;
  Rayleigh--Ritz condition $\sym{H0}=0$. &
  $\sym{delta}\sym{NormN}(\tan\sym{Theta0})\le\sym{NormN}(\sym{R})$;
  $\sym{delta}\sym{NormN}(\tan\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
-\path{S2-sin-two-theta} &
+\dkResultID{S2-sin-two-theta} &
  $\sym{A},\sym{Acurrent}$ have a common domain;
  $\sym{SpectrumSymbol}(\sym{Lambda0})\subset[\sym{betaEndpoint},\sym{alphaEndpoint}]$;
  $\sym{SpectrumSymbol}(\sym{Lambda1})$ outside
  $(\sym{betaEndpoint}-\sym{delta},\sym{alphaEndpoint}+\sym{delta})$. &
  $\sym{delta}\sym{NormN}(\sin(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$;
  $\sym{delta}\sym{NormN}(\sin(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace
-\path{S2-tan-two-theta} &
+\dkResultID{S2-tan-two-theta} &
  $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{A1})$;
  bounded $\sym{H}$, $\sym{H0}=\sym{H1}=0$. &
  $\sym{delta}\sym{NormN}(\tan(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$;
  $\sym{delta}\sym{NormN}(\tan(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace[5pt]
 \multicolumn{3}{@{}l}{\textbf{Two subspaces and direct rotations}}\\*\addlinespace[3pt]
-\path{DK-3.1-prop} &
+\dkResultID{DK-3.1-prop} &
  $\sym{CrossedSourceDefect}=\sym{CrossedTargetDefect}=\{\sym{ZeroVector}\}$. &
  A unique direct rotation exists. Positive diagonal blocks characterize it
  among transporters.\\\addlinespace
-\path{DK-3.2-prop} &
+\dkResultID{DK-3.2-prop} &
  General pair of projections. &
  A direct rotation exists iff $\sym{DimensionOperator} \sym{CrossedSourceDefect}=\sym{DimensionOperator} \sym{CrossedTargetDefect}$.
  On $\sym{CrossedSourceDefect}\oplus \sym{CrossedTargetDefect}$, $\sym{SourceDirectRotation}^2=-\sym{Identity}$;
  uniqueness can fail.\\\addlinespace
-\path{DK-3.3-prop} &
+\dkResultID{DK-3.3-prop} &
  A direct rotation $\sym{SourceDirectRotation}$; conversely a unitary
  square root with spectrum in the closed right half-plane that maps
  $\sym{CrossedSourceDefect}$ onto $\sym{CrossedTargetDefect}$. &
  $\sym{SourceDirectRotation}^2=(2\sym{Qtarget}-\sym{Identity})(2\sym{Psource}-\sym{Identity})$,
  and its spectrum lies in the closed right half-plane.
  Conversely, such a square root is a direct rotation.\\\addlinespace
-\path{DK-3.4-prop} &
+\dkResultID{DK-3.4-prop} &
  $C_0^2\ge\tfrac12 \sym{Identity}$;
  $Q_-=(2\sym{Psource}-\sym{Identity})\sym{Qtarget}(2\sym{Psource}-\sym{Identity})$. &
  $\sym{SourceDirectRotation}^2$ is a direct rotation from
  $\DKRange(Q_-)$ to $\DKRange(\sym{Qtarget})$.\\\addlinespace
-\path{DK-3.1-thm} &
+\dkResultID{DK-3.1-thm} &
  Matching dimensions as above; angle operators
  $0\le\sym{Theta0},\sym{Theta1}\le\sym{PiConstant}/2$. &
  The four intersection dimensions and the generic angle's spectral
  multiplicity completely classify pairs up to isometric equivalence.
  Any angle data with matching nonzero multiplicities
  and the prescribed total dimension are realizable.\\\addlinespace
-\path{DK-3.1-cor} &
+\dkResultID{DK-3.1-cor} &
  Classification hypotheses;
  $\sym{Psource}(\sym{Identity}-\sym{Qtarget})\sym{Psource}$ compact. &
  Classification reduces to angle eigenvalues with multiplicity:
  $\like{theta}{\symglyph{theta}_j}\downarrow0$. The two angle operators may have different
  zero multiplicities.\\\addlinespace
-\path{DK-3.5-prop} &
+\dkResultID{DK-3.5-prop} &
  A direct rotation and its angle operator $\sym{Theta}$; the maximal
  eigenspace characterization assumes the acute case. &
  $\sym{Theta}$ commutes with $\sym{Psource},\sym{Qtarget},\sym{AngleGenerator},
@@ -424,41 +442,41 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  $\angle(x,\sym{SourceDirectRotation}x)=\sym{theta}$.
  In the acute case these eigenspaces are the unique maximal reducing
  subspaces of the prescribed angle.\\\addlinespace
-\path{DK-3.2-cor} &
+\dkResultID{DK-3.2-cor} &
  Interchange $\sym{Psource}$ and $\sym{Qtarget}$. &
  $\sym{Theta}$ is unchanged, $\sym{AngleGenerator}$ changes to $-\sym{AngleGenerator}$, and the corresponding
  direct rotation becomes $\sym{SourceDirectRotation}^*$.\\\addlinespace[5pt]
 \multicolumn{3}{@{}l}{\textbf{Displacement extremality}}\\*\addlinespace[3pt]
-\path{DK-4.1-prop} &
+\dkResultID{DK-4.1-prop} &
  Compact angle data; arbitrary transporter $\sym{Wcompetitor}$. &
  For the positive principal angles, there are orthonormal
  $v_j\in\DKRange(\sym{Psource})$ with
  $\angle(v_j,\sym{Wcompetitor}v_j)\ge\like{theta}{\symglyph{theta}_j}$.
  Each singular value of restricted displacement is minimized by
  $\sym{SourceDirectRotation}$, with value $2\sin(\like{theta}{\symglyph{theta}_j}/2)$.\\\addlinespace
-\path{DK-4.1-cor} &
+\dkResultID{DK-4.1-cor} &
  Same displacement setting. &
  $\sym{NormN}((\sym{Identity}-\sym{SourceDirectRotation})\sym{Psource})
  \le\sym{NormN}((\sym{Identity}-\sym{Wcompetitor})\sym{Psource})$.\\\addlinespace
-\path{DK-4.2-prop} &
+\dkResultID{DK-4.2-prop} &
  Any orthonormal basis $(v_j)$ of $\DKRange(\sym{Psource})$;
  arbitrary transporter $\sym{Wcompetitor}$. &
  $\sum_j\sin^2\angle(v_j,\sym{Wcompetitor}v_j)
  \ge\sum_j\sin^2\like{theta}{\symglyph{theta}_j}$, including an infinite right-hand side.\\\addlinespace
-\path{DK-4.3-prop} &
+\dkResultID{DK-4.3-prop} &
  Same displacement setting; put
  $\sym{SquaredDisplacement}(W)=(\sym{Identity}-W)^*(\sym{Identity}-W)$. &
  $\sym{NormN}(\sym{SquaredDisplacement}(\sym{SourceDirectRotation}))
  \le\sym{NormN}(\sym{SquaredDisplacement}(\sym{Wcompetitor}))$:
  the direct rotation minimizes squared full displacement.\\\addlinespace
-\path{DK-4.4-prop} &
+\dkResultID{DK-4.4-prop} &
  Real space; largest principal angle at most $\sym{PiConstant}/3$. &
  The printed assertion that $\sym{SourceDirectRotation}$ minimizes
  every $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$ is false.
  A real four-dimensional trace-norm counterexample is given in
  \cref{sec:prop44}; the Q-norm repair is stated there separately.\\\addlinespace[5pt]
 \multicolumn{3}{@{}l}{\textbf{Sylvester estimates and spectral cutoffs}}\\*\addlinespace[3pt]
-\path{DK-5.1-thm} &
+\dkResultID{DK-5.1-thm} &
  Banach spaces; bounded $C,X,Y$; $BX-XC=Y$;
  $\dkOperatorNorm{C}\le a$,
  $\dkOperatorNorm{B^{-1}}\le(a+\sym{delta})^{-1}$, $a\ge0$.
@@ -466,33 +484,33 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  The map norm is compatible with these operator norms. &
  $\sym{delta}\|X\|\le\|Y\|$.
  The coefficient hypotheses may be interchanged.\\\addlinespace
-\path{DK-5.2-thm} &
+\dkResultID{DK-5.2-thm} &
  Self-adjoint $B\ge(\sym{SylvesterGapThreshold}+\sym{delta})\sym{Identity}$,
  $C\le\sym{SylvesterGapThreshold} \sym{Identity}$; bounded $X,Y$;
  $X\DKDom(C)\subset\DKDom(B)$ and $BX-XC=Y$ there. &
  $\sym{delta}\sym{NormN}(X)\le\sym{NormN}(Y)$,
  including unbounded $B,C$.\\\addlinespace
-\path{DK-5.1-lem} &
+\dkResultID{DK-5.1-lem} &
  Orthogonal projections $\sym{StrongApproxProjection}\to \sym{Identity}$ strongly; bounded $K$. &
  $\sym{SingularValue}(K\sym{StrongApproxProjection})\to \sym{SingularValue}(K)$ for each singular-value index $j$.\\\addlinespace[5pt]
 \multicolumn{3}{@{}l}{\textbf{Generalized single-angle bounds}}\\*\addlinespace[3pt]
-\path{DK-6.1-lem} &
+\dkResultID{DK-6.1-lem} &
  Each diagonal block of $K$ is dominated by the corresponding block of
  $L$ in every $\sym{NormN}$. &
  The same domination holds for their block-diagonal sums.
  The converse holds if the two $K$ blocks have identical singular values
  (counting multiplicities), as do the two $L$ blocks.\\\addlinespace
-\path{DK-6.2-lem} &
+\dkResultID{DK-6.2-lem} &
  Orthogonal projections $\sym{PinchingProjectionOne},\sym{PinchingProjectionTwo}$; bounded $K$. &
  $\sym{NormN}(\sym{PinchingProjectionOne} K\sym{PinchingProjectionTwo}+
  (\sym{Identity}-\sym{PinchingProjectionOne})K(\sym{Identity}-\sym{PinchingProjectionTwo}))\le\sym{NormN}(K)$.\\\addlinespace
-\path{DK-6.1-prop} &
+\dkResultID{DK-6.1-prop} &
  $\sym{A},\sym{Acurrent}$ have a common domain and bounded difference
  $\sym{H}$;
  both $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ and
  $\sym{SineGap}(\sym{A1},\sym{Lambda0})$. &
  $\sym{delta}\sym{NormN}(\sin\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
-\path{DK-6.1-thm} &
+\dkResultID{DK-6.1-thm} &
  $\sym{E0}^*\sym{E0}\ge\sym{FrameLowerBoundEpsilon}^2\sym{Identity}$, $\sym{FrameLowerBoundEpsilon}>0$;
  $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$.
  Source and target dimensions may differ. &
@@ -500,7 +518,7 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  \le\sym{NormN}(\sym{R})$.
  The directed sine has the singular values of
  $\sym{Psource}(\sym{Identity}-\sym{Qtarget})$.\\\addlinespace
-\path{DK-6.2-thm} &
+\dkResultID{DK-6.2-thm} &
  Same lower-frame condition; only
  $\sym{SpectralDistanceOperator}(\sym{SpectrumSymbol}(\sym{TrialOperator}),\sym{SpectrumSymbol}(\sym{Lambda1}))
  \ge\sym{delta}$. &
@@ -509,13 +527,13 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  If $\sym{R}$ has finite rank, also
  $\sym{delta}\sym{FrameLowerBoundEpsilon}\dkOperatorNorm{\sin\sym{Theta0}}
  \le\dkOperatorNorm{\sym{R}}\sqrt{\sym{RankOperator}\sym{R}}$.\\\addlinespace
-\path{DK-6.3-thm} &
+\dkResultID{DK-6.3-thm} &
  Isometric Rayleigh--Ritz trial data;
  $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$.
  The source dimension may be smaller than the target dimension. &
  $\sym{delta}\sym{NormN}(\tan\sym{Theta0})
  \le\sym{NormN}(\sym{R})$.\\\addlinespace
-\path{DK-6.3-lem} &
+\dkResultID{DK-6.3-lem} &
  Bounded $K$; projections $\sym{CompressionProjectionImage},\sym{CompressionProjectionInput}$ of rank at most $n\ge1$;
  $K\sym{CompressionProjectionInput}=\sym{CompressionProjectionImage} K\sym{CompressionProjectionInput}$;
  $\sum_{j\le n}\sym{SingularValue}(K\sym{CompressionProjectionInput})^2$\newline
@@ -524,7 +542,7 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  a nearly maximizing finite-rank compression has small ``leakage''
  (i.e., the norm of this off-diagonal block is below $\sym{CompressionTolerance}$).\\\addlinespace[5pt]
 \multicolumn{3}{@{}l}{\textbf{Spectral selection and repulsion}}\\*\addlinespace[3pt]
-\path{DK-8.1-thm} &
+\dkResultID{DK-8.1-thm} &
  Ordered reference gap
  $\sym{OrderedSeparation}_{\sym{delta}}(\sym{ReferenceBlock0},\sym{ReferenceBlock1})$ with endpoint $\sym{alphaEndpoint}$;
  bounded $\sym{H}$, $\sym{H0}=\sym{H1}=0$.
@@ -538,7 +556,7 @@ This is the separation condition of Section~\ref{sec:gap-geometry}.
  as quadratic forms, with the lower-block analogue.
  In finite dimensions there are eigenvalue and symmetric-gauge
  repulsion inequalities.\\\addlinespace
-\path{DK-8.2-thm} &
+\dkResultID{DK-8.2-thm} &
  Double-angle sine hypotheses; $\sym{DimensionOperator}\sym{CrossedSourceDefect}=\sym{DimensionOperator}\sym{CrossedTargetDefect}$;
  either bounded $\sym{H}$ with
  $\dkOperatorNorm{\sym{H}}<\sym{delta}/2$, or bounded
