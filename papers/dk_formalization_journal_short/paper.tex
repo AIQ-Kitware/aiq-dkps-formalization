@@ -25,11 +25,10 @@
 \usepackage{xurl}
 \ifDKAuthorStyle
   \setcitestyle{authoryear,round,aysep={,}}
-  \hypersetup{colorlinks=true,allcolors=blue}
 \else
   \setcitestyle{numbers,square}
-  \hypersetup{hidelinks}
 \fi
+\hypersetup{colorlinks=true,allcolors=blue}
 \usepackage[nameinlink]{cleveref}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern} % Scalable LaTeX lettering, shared with the Manim slides
@@ -197,7 +196,9 @@ For every positive acute angle, we give a real four-dimensional example in
 which direct rotation fails to minimize trace-norm displacement. We identify
 the invalid singular-value comparison in their proof.
 For finite-dimensional acute pairs, direct rotation minimizes full displacement
-for Q-norms, including the Frobenius norm. We build on Mathlib and adapt
+for Q-norms, including the Frobenius norm. A Q-norm is a unitarily invariant
+norm $N$ satisfying $N(Z)^2=M(Z^*Z)$ for some unitarily invariant norm $M$
+and all $Z$. We build on Mathlib and adapt
 Spectra's projection-valued-measure and Borel-calculus constructions.
 Portions of our development were subsequently adapted into Tau Ceti.
 Using these foundations, we reduce minimization of trace-norm displacement

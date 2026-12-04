@@ -46,3 +46,7 @@ bash scripts/run_challenge_comparator.sh "${configs[@]}"
 
 The configurations are explicit opt-ins alongside the historical exhibition
 and the journal presentation suite. There are no expected missing targets.
+On hosts without landrun, the runner accepts `--fake-landrun` and still runs
+the exported comparison and Lean kernel replay. The geometry suite can take
+substantially longer than the others because it exports the full classification
+and realization proofs.

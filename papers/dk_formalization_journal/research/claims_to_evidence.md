@@ -722,3 +722,20 @@ kernel replay. The paper builds to a 51-page PDF with no unresolved reference or
 citation failure. Comparator establishes exported type agreement and permitted
 proof dependencies; it does not replace semantic review of the mathematical
 vocabulary or authenticate historical priority.
+
+## Comparator coverage of the historical result table
+
+The [source suites](../../../Challenge/DavisKahanSource/README.md) map each of
+the 29 result IDs in the appendix to the canonical declarations selected by the
+[reviewed result inventory](../../../dev/davis-kahan-1970-formalization-result-inventory.json).
+Their 75 distinct targets include all the selected scalar branches and split
+conclusions. Theorem 6.3 and the directed clause of the Section 2 tangent
+theorem share the two selected real and complex declarations. Proposition 4.4
+uses the inventory's exact refutation target. The separate journal suite also
+checks the implication from the exhibited counterexample to that refutation.
+
+The challenge statements are independently elaborated from the shared
+mathematical vocabulary. Theorem 8.2 uses explicit transport of domain
+membership along the common-domain equality, so the dependent residual
+telescope exports identically in challenge and production. The source clauses
+and their accepted boundaries stay in the existing inventory.
