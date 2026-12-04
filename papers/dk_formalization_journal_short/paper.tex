@@ -245,14 +245,9 @@ and tangent inequalities, the geometry and extremal properties of direct
 rotations, bounded and unbounded Sylvester estimates, the generalized
 perturbation bounds \citep[Section~6]{davis1970rotation}, and the
 spectral-selection theorems \citep[Section~8]{davis1970rotation}.
-We prove \DKProvedCount{} results and refute Davis and Kahan's full-displacement
-optimality claim \citep[Proposition~4.4]{davis1970rotation}.
-Appendix~\ref{app:dk-inventory} lists all \DKResultCount{} results.
-
-For every positive acute angle, we give a real four-dimensional example in
-which direct rotation fails to minimize trace-norm displacement. We identify
-the invalid singular-value comparison in the published proof. The construction
-is the realification of Davis and Kahan's complex example \citep[Example~4.2]{davis1970rotation}.
+We prove \DKProvedCount{} of these results and exhibit only the formalization
+of the sine-theta theorem (Section~\ref{sec:sine-theta}), which motivated our
+project. Appendix~\ref{app:dk-inventory} lists all \DKResultCount{} results.
 
 The proofs required us to formalize principal angles and direct rotations,
 approximation numbers and symmetric operator ideals, Borel spectral calculus,
@@ -265,6 +260,14 @@ unitarily invariant seminorms, and our projection-valued-measure development
 were subsequently adapted into Tau Ceti \citep{tauceti2026}.
 We also formalized the complexification results needed to extend the
 functional-calculus arguments to real Hilbert spaces.
+
+During the formalization, we discovered an error in Davis and Kahan's
+full-displacement optimality claim \citep[Proposition~4.4]{davis1970rotation},
+which we refute in Section~\ref{sec:prop44}. For every positive acute angle,
+we give a real four-dimensional example in which direct rotation fails to
+minimize trace-norm displacement. We identify the invalid singular-value
+comparison in the published proof. The construction is the realification of
+Davis and Kahan's complex example \citep[Example~4.2]{davis1970rotation}.
 
 Having developed this infrastructure, we investigated the problem of
 minimizing trace-norm displacement over all orthogonal maps carrying one
