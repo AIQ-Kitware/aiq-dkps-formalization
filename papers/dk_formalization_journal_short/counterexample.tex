@@ -1,0 +1,345 @@
+\section{A counterexample to full-displacement optimality}
+\label{sec:prop44}
+
+This section gives an explicit real counterexample to the small-angle
+optimality assertion \citep[Proposition~4.4]{davis1970rotation} and
+identifies the invalid inequality in its proof. To the best of our knowledge,
+this contradiction of the printed real-space claim has not previously been
+published. Its complex-phase construction is already in the authors'
+example \citep[Example~4.2]{davis1970rotation}; the distinction between trace-norm failure and Q-norm optimality
+also has earlier treatments \citep{bolotnikov2001minimal}. We give the
+counterexample, the failed comparison, and a Q-norm repair below.
+
+Write $\sym{Psource}$ and $\sym{Qtarget}$ for the orthogonal projections
+onto subspaces $\sym{Usource}$ and $\sym{Vtarget}$. For an orthogonal or
+unitary map $\sym{Wcompetitor}$ with
+$\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$, the vector
+$(\sym{Identity}-\sym{Wcompetitor})x$ is the displacement of $x$ up to sign. Full
+displacement measures this operator on the whole ambient space; restricted
+displacement measures $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$, which tests only
+vectors in the source subspace. We use the trace norm
+$\dkTraceNorm{Z}=\sum_j \sym{SingularValue}(Z)$.
+
+For a finite-dimensional acute pair, the direct rotation $\sym{Rrotation}$
+is the orthogonal or unitary polar factor of
+\[
+ \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}
+ +(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource}).
+\]
+The printed claim \citep[Proposition~4.4]{davis1970rotation} asserts that,
+for real subspaces with largest principal angle
+at most $\sym{PiConstant}/3$, it minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$ for every
+unitarily invariant norm $\sym{NormN}$.
+
+\subsection{The real four-dimensional counterexample}
+
+The competitor below rotates one real two-plane and fixes its orthogonal
+complement. The direct rotation moves both principal planes. The competitor
+has a smaller trace norm but a larger operator norm of its displacement.
+
+\begin{theorem}[Direct rotation can fail to minimize the trace norm at any acute angle]
+\label{thm:small-angle}
+For every $0<\sym{theta}<\sym{PiConstant}/2$, there are two-dimensional subspaces
+$\sym{Usource},\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}\subset\sym{RealField}^4$ and an orthogonal map $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ with
+$\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}} \sym{Usource}=\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$, such that both principal angles equal $\sym{theta}$ and
+the canonical direct rotation $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ satisfies
+\begin{align}
+ \|\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}\|_1&=4\sin\sym{theta},\label{eq:competitor-trace}\\
+ \|\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}\|_1&=8\sin(\sym{theta}/2)>4\sin\sym{theta}.
+ \label{eq:direct-trace}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Put $\sym{CosAngle}=\cos\sym{theta}$, $\sym{SinAngle}=\sin\sym{theta}$, and let
+\[
+ \sym{Jturn}=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\quad
+ \sym{Cturn}=\cos(2\sym{theta})\sym{IdentityTwo}+\sin(2\sym{theta})\sym{Jturn},\quad
+ \sym{Hmix}=\frac{1}{\sqrt2}\begin{pmatrix}\sym{IdentityTwo}&\sym{IdentityTwo}\\I_2&-\sym{IdentityTwo}\end{pmatrix}.
+\]
+Define
+\begin{equation}
+ \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}=\sym{Hmix}\begin{pmatrix}\sym{Cturn}&0\\0&\sym{IdentityTwo}\end{pmatrix}\sym{Hmix}^T
+ =\begin{pmatrix}\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&-\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\\
+                  -\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\end{pmatrix}.
+ \label{eq:wtheta}
+\end{equation}
+Both $\sym{Hmix}$ and $\sym{Cturn}$ are orthogonal, so $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ is orthogonal. Let
+$\sym{Usource}=\sym{RealField}^2\oplus\{\sym{ZeroVector}\}$ and $\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}=\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}} \sym{Usource}$.
+The first two columns of $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ factor as
+\[
+ \begin{pmatrix}\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\\-\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\end{pmatrix}
+ =\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}\\\sym{SinAngle}\sym{Jturn}\end{pmatrix}(\sym{CosAngle}\sym{IdentityTwo}+\sym{SinAngle}\sym{Jturn}).
+\]
+Since $\sym{CosAngle}\sym{IdentityTwo}+\sym{SinAngle}\sym{Jturn}$ is orthogonal, the columns of
+$\sym{Yframe}=\binom{\sym{CosAngle}\sym{IdentityTwo}}{\sym{SinAngle}\sym{Jturn}}$ form an orthonormal basis of $\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$.
+With $\sym{Xframe}=\binom{\sym{IdentityTwo}}{0}$, one has $\sym{Xframe}^T\sym{Yframe}=\sym{CosAngle}\sym{IdentityTwo}$.
+Thus both principal cosines are $\sym{CosAngle}>0$, and both principal angles are
+$\sym{theta}$.
+
+The corresponding projections and canonical intertwiner are
+\[
+ \sym{Psource}=\begin{pmatrix}\sym{IdentityTwo}&0\\0&0\end{pmatrix},\qquad
+ \sym{Qtarget}=\sym{Yframe}\sym{Yframe}^T=\begin{pmatrix}\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}&-\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\\\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}\end{pmatrix},
+\]
+\begin{equation}
+ \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}+(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource})
+   =\sym{CosAngle}\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}&\sym{SinAngle}\sym{Jturn}\\\sym{SinAngle}\sym{Jturn}&\sym{CosAngle}\sym{IdentityTwo}\end{pmatrix}.
+ \label{eq:intertwiner-theta}
+\end{equation}
+The last block matrix is orthogonal and $\sym{CosAngle}>0$, so $|\sym{IntertwinerT}|=\sym{CosAngle}\sym{IdentityFour}$ and
+its polar factor is exactly
+\[
+ \like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}=\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}&\sym{SinAngle}\sym{Jturn}\\\sym{SinAngle}\sym{Jturn}&\sym{CosAngle}\sym{IdentityTwo}\end{pmatrix}.
+\]
+By the polar-factor characterization in \cref{eq:history-kato-unitary},
+this is the canonical direct rotation for the constructed pair.
+Since $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}+\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^T=2\sym{CosAngle}\sym{IdentityFour}$,
+\[
+ (\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}})^T(\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}})=(2-2\sym{CosAngle})\sym{IdentityFour}.
+\]
+Consequently all four displacement singular values equal
+$\sqrt{2-2\sym{CosAngle}}=2\sin(\sym{theta}/2)$.
+
+On the other hand, \cref{eq:wtheta} shows that the singular values of
+$\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ are those of $(\sym{IdentityTwo}-\sym{Cturn})\oplus0_2$.
+The identity
+$(\sym{IdentityTwo}-\sym{Cturn})^T(\sym{IdentityTwo}-\sym{Cturn})=4\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}$ gives the list
+$(2\sym{SinAngle},2\sym{SinAngle},0,0)$. The two trace formulas follow. Finally,
+\[
+ 4\sin\sym{theta}
+ =8\sin(\sym{theta}/2)\cos(\sym{theta}/2)
+ <8\sin(\sym{theta}/2),
+\]
+because $0<\sym{theta}/2<\sym{PiConstant}/4$.
+\end{proof}
+
+\begin{corollary}[No positive small-angle threshold]
+\label{cor:no-threshold}
+For every $\sym{EpsilonAngle}>0$, there are real two-dimensional subspaces of
+$\sym{RealField}^4$ whose largest principal angle is strictly between zero and
+$\sym{EpsilonAngle}$ and is at most $\sym{PiConstant}/3$, together with an orthogonal competitor
+having strictly smaller trace-norm displacement than the direct rotation.
+\end{corollary}
+
+\begin{proof}
+Apply \cref{thm:small-angle} with
+$\sym{theta}=\min\{\sym{EpsilonAngle}/2,\sym{PiConstant}/4\}$.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\Cref{lst:prop44-refutation} verifies the transport equation, the principal
+angles, both trace costs, and global optimality of the competitor for every
+positive acute angle.
+
+% Source: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
+% TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample.
+\begin{lstlisting}[style=leanpaper,
+  caption={The counterexample to Proposition~4.4, for every positive acute
+  angle. Here \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its
+  group of orthogonal transformations. The witness \texttt{hUV} certifies
+  that the two planes form an acute pair; \texttt{directRotation U V hUV}
+  denotes their canonical direct rotation. Principal angles are indexed
+  from zero. The trace displacement of $W$ is $\|\sym{Identity}-W\|_1$.
+  The last inequality compares the witness with every orthogonal transporter.},
+  label={lst:prop44-refutation}]
+theorem directRotation_traceNorm_counterexample
+    (theta : Real) (hpos : 0 < theta)
+    (hangle : theta < Real.pi / 2) :
+    (*@$\exists$@*) (U V : Submodule Real E4)
+      (hUV : Submodule.IsAcute U V) (W : Ortho4),
+      Module.finrank Real U = 2 (*@$\land$@*)
+      Module.finrank Real V = 2 (*@$\land$@*)
+      U.map W.toLinearMap = V (*@$\land$@*)
+      U.principalAngles V 0 = theta (*@$\land$@*)
+      U.principalAngles V 1 = theta (*@$\land$@*)
+      traceDisplacement W = 4 * Real.sin theta (*@$\land$@*)
+      traceDisplacement (directRotation U V hUV) =
+        8 * Real.sin (theta / 2) (*@$\land$@*)
+      traceDisplacement W <
+        traceDisplacement (directRotation U V hUV) (*@$\land$@*)
+      (*@$\forall$@*) Z : Ortho4, U.map Z.toLinearMap = V ->
+        traceDisplacement W <= traceDisplacement Z := by (*@\laaettr@*)
+\end{lstlisting}
+\end{minipage}\par
+
+The competitor rotates a diagonal real two-plane through $2\sym{theta}$ and
+fixes its orthogonal complement; its displacement has rank two, compared
+with rank four for $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$. The operator norm favors the canonical
+rotation instead:
+$\dkOperatorNorm{\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}}=2\sin(\sym{theta}/2)
+ <2\sin\sym{theta}=\dkOperatorNorm{\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}}$.
+The competitor attains the global trace-norm minimum $4\sin\sym{theta}$.
+Indeed, the projection difference has trace norm
+$\|\sym{Psource}-\sym{Qtarget}\|_1=4\sin\sym{theta}$, and every orthogonal
+transporter $\sym{Wcompetitor}$ satisfies
+$\|\sym{Psource}-\sym{Qtarget}\|_1\leq\|\sym{Identity}-\sym{Wcompetitor}\|_1$.
+Equation~\eqref{eq:competitor-trace} attains this lower bound.
+% Formal proof: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
+% SmallAngleCounterexample.traceDisplacement_lower_bound and Wequiv_traceMinimizer.
+% Dimension minimality is now proved in DirectRotation/DimensionMinimality.lean:
+% nuclear_directRotation_le_of_finrank_le_three compares the actual direct
+% rotation with every ambient real orthogonal transporter in dimension <= 3,
+% under the acute-pair and largest-principal-angle <= pi/3 hypotheses.
+% isLeast_real_shortAngle_nuclear_counterexample_dimension proves the least
+% dimension is four; the same file retains arbitrarily small positive witnesses.
+% Proposed corollary for the next prose review: Four is the least real ambient
+% dimension for trace-norm failure under the printed small-angle hypotheses.
+
+At $\sym{theta}=\sym{PiConstant}/4$, \cref{fig:prop44-displacement-planes}
+shows the different displacement patterns of the canonical direct rotation
+and the competing transporter. Both carry the same source subspace onto the
+same target, with both principal angles equal to $45^\circ$. The competitor
+fixes half of the ambient space; the direct rotation moves both principal planes.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{119mm}{!}{\input{figures/Fig2.pgf}}
+\caption{A counterexample to the full-displacement claim
+\citep[Proposition~4.4]{davis1970rotation} at
+$\sym{theta}=\sym{PiConstant}/4$. Both orthogonal maps carry $\sym{Usource}$ onto
+$\sym{Vtarget}$. Each circle shows the action on one invariant real
+two-plane: (a,b) the principal planes $\Pi_1,\Pi_2$ for $\sym{Rrotation}$,
+and (c,d) the moving and fixed planes $M,Z$ for $\sym{Wcompetitor}$.
+The unit inputs are $u_1=e_0$, $u_2=e_1$,
+$x=(e_0+e_2)/\sqrt2$, and $z=(e_0-e_2)/\sqrt2$.
+For $T=\sym{Rrotation}$ or $\sym{Wcompetitor}$, the green arrow from
+the image $Tq$ to the input $q$ is the displacement $(\sym{Identity}-T)q$.
+The bars list the four singular values of $\sym{Identity}-T$, grouped by contributing
+plane, on the same vertical scale. Their sums give
+$\|\sym{Identity}-\sym{Wcompetitor}\|_1=2\sqrt2<4\sqrt{2-\sqrt2}=\|\sym{Identity}-\sym{Rrotation}\|_1$.
+The two maps have different invariant-plane decompositions}
+\label{fig:prop44-displacement-planes}
+\end{figure}
+
+\subsection{Failure of the published proof}
+
+At $\sym{theta}=\sym{PiConstant}/4$, the family gives
+\[
+ \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{PiConstant}/4}}=\frac12
+ \begin{pmatrix}
+ 1&-1&-1&-1\\1&1&1&-1\\-1&-1&1&-1\\1&-1&1&1
+ \end{pmatrix}.
+\]
+The two trace norms are
+\[
+ \|\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{PiConstant}/4}}\|_1=2\sqrt2
+ <4\sqrt{2-\sqrt2}=\|\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{PiConstant}/4}}\|_1.
+\]
+
+For $\sym{Kdisplacement}=\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{PiConstant}/4}}$, the even-index part
+of the published comparison \citep[equation~(4.3)]{davis1970rotation}
+reads, in our notation,
+\[
+ \|\sym{Kdisplacement}\|_{(\sym{KyFanEvenIndex})}\geq
+ \sum_{k=1}^{\sym{KyFanEvenIndex}/2}\|\sym{Kdisplacement}\like{PrincipalPlaneProjectionBase}{\symglyph{PrincipalPlaneProjectionBase}_k}\|_{(2)},
+ \qquad \sym{KyFanEvenIndex}\ \text{even},
+\]
+where $\sym{KyFanNormNotation}$ is the Ky Fan $j$-norm and $\like{PrincipalPlaneProjectionBase}{\symglyph{PrincipalPlaneProjectionBase}_k}$ projects onto
+the $k$th principal plane. Choose $\sym{KyFanEvenIndex}=4$ and let
+$\sym{OmegaOne}$ and $\sym{OmegaTwo}$ project onto
+$\sym{SpanOperator}\{e_0,e_3\}$ and
+$\sym{SpanOperator}\{e_1,e_2\}$. These are principal planes for the pair.
+The comparison then requires
+\begin{equation}
+ \|\sym{Kdisplacement}\|_{(4)}\geq
+ \|\sym{Kdisplacement}\sym{OmegaOne}\|_{(2)}+\|\sym{Kdisplacement}\sym{OmegaTwo}\|_{(2)},
+ \label{eq:dk43-false}
+\end{equation}
+Direct calculation gives
+\[
+ \|\sym{Kdisplacement}\|_{(4)}=2\sqrt2,\qquad
+ \|\sym{Kdisplacement}\sym{OmegaOne}\|_{(2)}=\|\sym{Kdisplacement}\sym{OmegaTwo}\|_{(2)}=2.
+\]
+Thus \cref{eq:dk43-false} would imply $2\sqrt2\geq4$.
+The displayed matrix also gives
+\[
+ \DKRange(\sym{Kdisplacement}\sym{OmegaOne})
+ =\DKRange(\sym{Kdisplacement}\sym{OmegaTwo})
+ =\sym{CounterMovingPlane}
+ =\sym{SpanOperator}\{e_0+e_2,e_1+e_3\}.
+\]
+Both restrictions map onto the same two-dimensional output plane, even
+though their input planes are orthogonal. Each has singular values $1,1$,
+whereas the full displacement has just two nonzero singular values,
+$\sqrt2,\sqrt2$. The comparison in \cref{eq:dk43-false} would follow if the
+singular-value list of the full displacement were the concatenation of
+the two lists for the restrictions. This argument would be valid for an
+orthogonal direct sum, but it does not apply here because the output
+planes coincide.
+
+\subsection{Repair of Davis and Kahan's Proposition~4.4: direct-rotation optimality for Q-norms}
+
+Call a unitarily invariant norm $\sym{NormN}$ a $\sym{NormQ}$-norm when there is a unitarily
+invariant norm $\sym{NormM}$ satisfying
+\begin{equation}
+ \sym{NormN}(Z)^2=\sym{NormM}(Z^*Z)\qquad\text{for every }Z.
+ \label{eq:qnorm-def}
+\end{equation}
+
+For example, the Frobenius norm is a $\sym{NormQ}$-norm because
+$\dkFrobeniusNorm{Z}^2=\dkTraceNorm{Z^*Z}$: its squared norm is the sum of the eigenvalues of
+the positive matrix $Z^*Z$. This identity uses the trace norm for
+$\sym{NormM}$. The squared-displacement comparison
+\citep[Proposition~4.3]{davis1970rotation} gives the following Q-norm consequence.
+Earlier Q-norm minimization results appear in
+\citet[Theorem~3.1]{bolotnikov2001minimal}.
+
+\begin{proposition}[$\sym{NormQ}$-norm consequence]
+\label{prop:qnorm-repair}
+Let $\sym{Usource},\sym{Vtarget}$ be an acute pair of subspaces of a finite-dimensional real or
+complex Hilbert space, and let $\sym{Rrotation}$ be their canonical direct rotation.
+For every $\sym{NormQ}$-norm $\sym{NormN}$ and every orthogonal or unitary map $\sym{Wcompetitor}$ with $\sym{Wcompetitor}\sym{Usource}=\sym{Vtarget}$,
+\begin{equation}
+ \sym{NormN}(\sym{Identity}-\sym{Rrotation})\leq \sym{NormN}(\sym{Identity}-\sym{Wcompetitor}).
+ \label{eq:qnorm-repair}
+\end{equation}
+No $\sym{PiConstant}/3$ restriction is required.
+\end{proposition}
+
+\begin{proof}
+The valid squared-displacement theorem gives
+\[
+ \sym{NormM}((\sym{Identity}-\sym{Rrotation})^*(\sym{Identity}-\sym{Rrotation}))\leq \sym{NormM}((\sym{Identity}-\sym{Wcompetitor})^*(\sym{Identity}-\sym{Wcompetitor})).
+\]
+By \cref{eq:qnorm-def}, these quantities are $\sym{NormN}(\sym{Identity}-\sym{Rrotation})^2$ and $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})^2$.
+Both norm values are nonnegative, so taking square roots proves the claim.
+\end{proof}
+
+The trace norm on the counterexample space does not satisfy the
+$\sym{NormQ}$-norm condition. Its smaller competing displacement in
+\cref{thm:small-angle} contradicts the minimality that this condition
+would imply.
+
+\subsection{Historical context}
+
+Davis and Kahan already exhibited a complex two-dimensional phase
+modification that decreases the trace norm of full displacement
+\citep[Example~4.2]{davis1970rotation}. Our real family is its
+realification. Indeed, under the identification $\sym{ComplexField}^2\simeq
+\sym{RealField}^2\oplus\sym{RealField}^2$ in which multiplication by $i$ is
+represented by $\sym{Jturn}$ from \cref{eq:wtheta}, the matrices
+\[
+ \like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^{\sym{ComplexField}}=
+ \begin{pmatrix}\sym{CosAngle}&i\sym{SinAngle}\\i\sym{SinAngle}&\sym{CosAngle}\end{pmatrix},\qquad
+ \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}^{\sym{ComplexField}}=e^{i\sym{theta}}\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^{\sym{ComplexField}}
+\]
+become precisely $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ and $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ above. Realification doubles
+the complex singular-value multiplicities. Thus the real small-angle
+restriction in the full-displacement claim
+\citep[Proposition~4.4]{davis1970rotation} does not eliminate the mechanism of the
+authors' preceding example.
+
+\citet{bolotnikov2001minimal} studied related unitary completion and
+subspace-mapping problems. Their results give a $\sym{NormQ}$-norm
+minimization theorem and a counterexample for Schatten $p$-norms with
+$1\leq p<2$ \citep[Theorem~3.1 and Lemma~3.3]{bolotnikov2001minimal}.
+Those results establish the earlier norm-class
+distinction. \citet[Section~5]{qiu2006grassmann} subsequently repeated
+the $\sym{PiConstant}/3$ assertion, whereas
+\citet[Section~4, p.~1615]{zhang2010canonicalangles} explicitly noted
+general trace-norm nonminimality without addressing that particular
+real-space restriction. The present refutation identifies the invalid
+inequality in the printed full-displacement claim
+\citep[Proposition~4.4]{davis1970rotation}. The Q-norm conclusion above follows
+from the earlier squared-displacement extremality statement.
