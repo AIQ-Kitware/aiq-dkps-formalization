@@ -2,9 +2,10 @@
 \label{sec:prop44}
 
 Write $\sym{Psource}$ and $\sym{Qtarget}$ for the orthogonal projections
-onto subspaces $\sym{Usource}$ and $\sym{Vtarget}$. For an orthogonal or
-unitary map $\sym{Wcompetitor}$ with
-$\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$, the full-displacement
+onto subspaces $\sym{Usource}$ and $\sym{Vtarget}$. An orthogonal or unitary
+transporter $\sym{Wcompetitor}$ from $\sym{Usource}$ onto $\sym{Vtarget}$ is an
+orthogonal or unitary map satisfying
+$\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$. Its full-displacement
 operator is $\sym{Identity}-\sym{Wcompetitor}$; the restricted-displacement
 operator $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$ tests only vectors
 in the source subspace.
@@ -27,6 +28,11 @@ The singular values of the overlap matrix are the principal cosines:
   \qquad 0\leq\like{theta}{\symglyph{theta}_j}\leq\frac{\sym{PiConstant}}{2}.
   \label{eq:history-principal-cosines}
 \end{equation}
+A singular value decomposition of the overlap matrix gives orthonormal
+bases of principal vectors $u_j\in\sym{Usource}$ and $v_j\in\sym{Vtarget}$
+with $\langle u_i,v_j\rangle=\delta_{ij}\cos\like{theta}{\symglyph{theta}_j}$.
+For each positive principal angle, $\sym{SpanOperator}\{u_j,v_j\}$ is the
+corresponding principal plane.
 
 For a finite-dimensional acute pair, the direct rotation $\sym{Rrotation}$
 is the orthogonal or unitary polar factor of
@@ -47,7 +53,7 @@ $\sym{NormN}$ \citep[Proposition~4.4]{davis1970rotation}.
 \begin{theorem}[Direct rotation can fail to minimize trace-norm displacement]
 \label{thm:small-angle}
 For every $0<\sym{theta}<\sym{PiConstant}/2$, there are two-dimensional subspaces
-$\sym{Usource},\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}\subset\sym{RealField}^4$ and an orthogonal map $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ with
+$\sym{Usource},\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}\subset\sym{RealField}^4$ and an orthogonal transporter $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ with
 $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}} \sym{Usource}=\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$, such that both principal angles equal $\sym{theta}$ and
 the direct rotation $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ satisfies
 \begin{align}
@@ -150,7 +156,7 @@ refutes our formal statement of Davis and Kahan's Proposition~4.4.
 \begin{lstlisting}[style=leanpaper,
   caption={The counterexample for every positive acute angle.
   \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its orthogonal
-  group. The witness \texttt{hUV} certifies acuteness of $U,V$, and
+  group. The hypothesis \texttt{hUV} states that the pair $U,V$ is acute, and
   \texttt{directRotation U V hUV} is their direct rotation. Principal angles
   are indexed from zero. The function \texttt{traceDisplacement} gives the
   trace-norm displacement $\dkTraceNorm{\sym{Identity}-W}$.},
@@ -231,6 +237,7 @@ invariant norm $\sym{NormM}$ satisfying
  \sym{NormN}(Z)^2=\sym{NormM}(Z^*Z)\qquad\text{for every }Z.
  \label{eq:qnorm-def}
 \end{equation}
+The Frobenius norm is a $\sym{NormQ}$-norm, with $\sym{NormM}$ the trace norm.
 
 The squared-displacement comparison of Davis and Kahan
 \citep[Proposition~4.3]{davis1970rotation} gives the following correction.
@@ -241,7 +248,7 @@ See also the Q-norm minimization theorem of
 \label{prop:qnorm-repair}
 Let $\sym{Usource},\sym{Vtarget}$ be an acute pair of subspaces of a finite-dimensional real or
 complex Hilbert space, and let $\sym{Rrotation}$ be their direct rotation.
-For every $\sym{NormQ}$-norm $\sym{NormN}$ and every orthogonal or unitary map $\sym{Wcompetitor}$ with $\sym{Wcompetitor}\sym{Usource}=\sym{Vtarget}$,
+For every $\sym{NormQ}$-norm $\sym{NormN}$ and every orthogonal or unitary transporter $\sym{Wcompetitor}$ with $\sym{Wcompetitor}\sym{Usource}=\sym{Vtarget}$,
 \begin{equation}
  \sym{NormN}(\sym{Identity}-\sym{Rrotation})\leq \sym{NormN}(\sym{Identity}-\sym{Wcompetitor}).
  \label{eq:qnorm-repair}

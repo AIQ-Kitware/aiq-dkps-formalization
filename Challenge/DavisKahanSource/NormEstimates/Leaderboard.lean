@@ -1,0 +1,32 @@
+module
+
+public import DavisKahan.Sources.DavisKahan1970.Section456WhereDefinedNorms
+public import DavisKahan.Sources.DavisKahan1970.Section4DirectRotationSource
+public import DavisKahan.Sources.DavisKahan1970.Section5BanachSylvester
+public import DavisKahan.Sources.DavisKahan1970.Section6SourceScope
+
+/-! Production proofs of the Davis–Kahan 1970 source statements. -/
+
+public section
+
+#print axioms TauCeti.DavisKahan1970.proposition4_1_directRotation_sourceExact_complex
+#print axioms TauCeti.DavisKahan1970.proposition4_1_directRotation_sourceExact_real
+#print axioms TauCeti.DavisKahan1970.corollary4_1_directRotation_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.corollary4_1_directRotation_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.proposition4_3_directRotation_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.proposition4_3_directRotation_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.theorem5_1_banach_sylvester_banachScope
+#print axioms TauCeti.DavisKahan1970.theorem5_2_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.theorem5_2_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.lemma6_1_sourceOperators_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.lemma6_1_sourceOperators_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.lemma6_1_converse_sourceOperators_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.lemma6_1_converse_sourceOperators_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.lemma6_2_whereDefinedUIN_rclike
+#print axioms TauCeti.DavisKahan1970.proposition6_1_commonDomain_whereDefinedUIN_rclike
+#print axioms TauCeti.DavisKahan1970.theorem6_1_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.theorem6_1_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_complex
+#print axioms TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_real
+#print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_complex
+#print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_real

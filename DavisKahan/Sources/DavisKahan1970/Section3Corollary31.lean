@@ -7,6 +7,7 @@ Authors: Jon Crall, OpenAI GPT-5.6 Thinking, Claude Opus 5
 module
 
 public import DavisKahan.Sources.DavisKahan1970.Section3Classification
+public import DavisKahan.Sources.DavisKahan1970.Section3CompactAngleVocabulary
 public import DavisKahan.Sources.DavisKahan1970.Section3Theorem31Realization
 public import DavisKahan.Geometry.Halmos.AngleSequenceRealization
 public import DavisKahan.Geometry.Halmos.CompactClassification
@@ -195,12 +196,6 @@ section SourceAngleList
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {K₁ : Type u} [NormedAddCommGroup K₁] [InnerProductSpace 𝕜 K₁] [CompleteSpace K₁]
 variable {K₂ : Type v} [NormedAddCommGroup K₂] [InnerProductSpace 𝕜 K₂] [CompleteSpace K₂]
-
-/-- **The source's angle list**: the principal angles themselves, counted with
-multiplicity, recovered from the eigenvalue list of the sine-square block by
-`θ = arcsin √(sin²θ)`. -/
-noncomputable def compactAngleList (A : K₁ →L[𝕜] K₁) : ℕ → ℝ :=
-  fun n => Real.arcsin (Real.sqrt (compactAngleEigenvalueList A n))
 
 /-- The angle list lands in the principal-angle range `[0, π/2]`. -/
 theorem compactAngleList_mem_Icc (A : K₁ →L[𝕜] K₁) (n : ℕ) :

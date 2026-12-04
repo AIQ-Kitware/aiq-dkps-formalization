@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge.DavisKahanSource.HeadlineTangent.Conformance",
+  "solution_module": "Challenge.DavisKahanSource.HeadlineTangent.Leaderboard",
+  "theorem_names": [
+    "TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_complex",
+    "TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_real",
+    "TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_complex",
+    "TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_real",
+    "TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_complex",
+    "TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_real",
+    "TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_complex",
+    "TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_real"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

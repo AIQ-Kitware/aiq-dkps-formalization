@@ -1,0 +1,17 @@
+module
+
+public import DavisKahan.Sources.DavisKahan1970.TanThetaWhereDefinedNorms
+public import DavisKahan.Sources.DavisKahan1970.TanTwoThetaWhereDefinedNorms
+
+/-! Production proofs of the Davis–Kahan 1970 source statements. -/
+
+public section
+
+#print axioms TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_real
+#print axioms TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_complex
+#print axioms TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_real

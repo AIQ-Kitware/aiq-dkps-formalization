@@ -1,0 +1,32 @@
+module
+
+public import DavisKahan.Sources.DavisKahan1970.Section3Classification
+public import DavisKahan.Sources.DavisKahan1970.Section3Corollary31
+public import DavisKahan.Sources.DavisKahan1970.Section3Theorem31Realization
+public import DavisKahan.Sources.DavisKahan1970.SeparableSourceScope
+
+/-! Production proofs of the Davis–Kahan 1970 source statements. -/
+
+public section
+
+#print axioms TauCeti.DavisKahan1970.proposition3_1_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_2_exists_iff_crossedDefectsEquivalent_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_2_not_unique_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_3_complex_forward_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_3_complex_converse_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_3_real_forward_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_3_real_converse_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_4_full_complex_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_4_full_real_separable
+#print axioms TauCeti.DavisKahan1970.theorem3_1_spectralMultiplicity_classification_sourceAngle_complex
+#print axioms TauCeti.DavisKahan1970.theorem3_1_spectralMultiplicity_classification_sourceAngle_real
+#print axioms TauCeti.DavisKahan1970.theorem3_1_realization_sourceExact_complex
+#print axioms TauCeti.DavisKahan1970.theorem3_1_realization_sourceExact_real
+#print axioms TauCeti.DavisKahan1970.corollary3_1_compact_defectBlock_sourceAngleList_classification_separable
+#print axioms TauCeti.DavisKahan1970.corollary3_1_realization_zeroMultiplicity_sourceScope
+#print axioms TauCeti.DavisKahan1970.proposition3_5_commutations_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_5_eigenvector_angle_separable
+#print axioms TauCeti.DavisKahan1970.proposition3_5_angleEigenspace_uniqueMaximal_separable
+#print axioms TauCeti.DavisKahan1970.corollary3_2_separable
+#print axioms TauCeti.DavisKahan1970.proposition4_2_compact_nonacute_separable
+#print axioms TauCeti.DavisKahan1970.proposition4_2_compact_nonacute_real_separable

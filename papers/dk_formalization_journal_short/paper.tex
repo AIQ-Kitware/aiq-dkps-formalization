@@ -195,14 +195,15 @@ operator-ideal norms on real and complex Hilbert spaces, including unbounded
 self-adjoint operators.
 For every positive acute angle, we give a real four-dimensional example in
 which direct rotation fails to minimize trace-norm displacement. We identify
-the invalid singular-value comparison in the published proof of Proposition~4.4.
+the invalid singular-value comparison in their proof.
 For finite-dimensional acute pairs, direct rotation minimizes full displacement
 for Q-norms, including the Frobenius norm. We build on Mathlib and adapt
 Spectra's projection-valued-measure and Borel-calculus constructions.
 Portions of our development were subsequently adapted into Tau Ceti.
 Using these foundations, we reduce minimization of trace-norm displacement
 over orthogonal transporters between equal-dimensional real subspaces in
-finite dimension to maximum-weight matching on principal angles.}
+finite dimension to maximum-weight matching on principal angles, and extend
+the reduction to Schatten $p$-norms for $1<p<2$.}
 
 \keywords{Davis--Kahan theory, spectral perturbation, formal verification,
 Lean 4, direct rotation, principal angles}
@@ -253,8 +254,10 @@ The proofs required us to formalize principal angles and direct rotations,
 approximation numbers and symmetric operator ideals, Borel spectral calculus,
 and Sylvester estimates for unbounded operators. We build on Mathlib and
 adapt Spectra's projection-valued-measure and Borel-calculus constructions
-\citep{mathlib2020,bornemann2026spectra}. We formalized the Courant--Fischer
-min--max principle and Weyl's eigenvalue perturbation inequalities
+\citep{mathlib2020,bornemann2026spectra}. For finite-dimensional self-adjoint
+operators, we formalized the Courant--Fischer min--max characterization of
+eigenvalues and Weyl's inequalities bounding eigenvalue perturbations by the
+operator norm of the perturbation
 \citep{bhatia1997matrix,kato1966perturbation}. These proofs, our rectangular
 unitarily invariant seminorms, and our projection-valued-measure development
 were subsequently adapted into Tau Ceti \citep{tauceti2026}.
@@ -269,11 +272,11 @@ minimize trace-norm displacement. We identify the invalid singular-value
 comparison in the published proof. The construction is the realification of
 Davis and Kahan's complex example \citep[Example~4.2]{davis1970rotation}.
 
-Having developed this infrastructure, we investigated the problem of
-minimizing trace-norm displacement over all orthogonal maps carrying one
-subspace onto another. For equal-dimensional subspaces of a finite-dimensional
-real inner-product space, we reduce this problem to maximum-weight matching on
-principal angles (Section~\ref{sec:example-transport}).
+Using the formalized principal-angle geometry and singular-value norms, we
+reduce minimization of trace-norm displacement over orthogonal transporters
+between equal-dimensional subspaces of a finite-dimensional real inner-product
+space to maximum-weight matching on principal angles. The reduction extends
+to Schatten $p$-norms for $1<p<2$ (Section~\ref{sec:example-transport}).
 
 \section{Davis--Kahan formalization and the sine-theta theorem}
 \label{sec:coverage}
@@ -298,9 +301,9 @@ that the residual
 extends from $\DKDom(\sym{TrialOperator})$ to a bounded map
 $\sym{TrialCoordinateSpace}\to\sym{AmbientHilbertSpace}$. The Lean structure \texttt{IsTrialResidual}
 expresses the isometry, domain inclusion, and residual identity. For
-unbounded operators, Davis and Kahan assume that the two terms in
-\cref{eq:residual} have a common dense domain, which implies the required
-inclusion.
+unbounded operators, Davis and Kahan assume a common dense domain for the
+two terms in \cref{eq:residual}. We explicitly require both terms to be defined
+on $\DKDom(\sym{TrialOperator})$.
 
 Let $\sym{ExactCoordinateSpace}$ and $\sym{ComplementaryCoordinateSpace}$
 be Hilbert spaces, and let $\sym{F0}:\sym{ExactCoordinateSpace}\to \sym{AmbientHilbertSpace}$ and
@@ -320,7 +323,8 @@ conditions together with
  \sym{F0}\like{F0}{\symglyph{F0}^*}+\sym{F1}\like{F1}{\symglyph{F1}^*}=\sym{Identity}.
 \]
 
-The angle operator $\sym{Theta0}$ acts on $\sym{TrialCoordinateSpace}$.
+The angle operator $\sym{Theta0}$ is self-adjoint on
+$\sym{TrialCoordinateSpace}$ with spectrum in $[0,\sym{PiConstant}/2]$.
 Writing $\sym{Pexact}=\sym{F0}\like{F0}{\symglyph{F0}^*}$ for the exact
 spectral projection, we have
 \[
@@ -364,7 +368,7 @@ lies in
 The inequalities are quadratic-form inequalities on the respective operator
 domains. For example, $\sym{TrialOperator}\geq aI$ means
 $\langle \sym{TrialOperator}x,x\rangle\geq a\|x\|^2$ for every
-$x\in\DKDom(\sym{TrialOperator})$. The source's half-infinite spectral
+$x\in\DKDom(\sym{TrialOperator})$. Davis and Kahan's half-infinite spectral
 interval hypotheses, such as $(-\infty,b]$ and $[b+\sym{delta},\infty)$,
 imply these form bounds
 \citep[Section~6, discussion of unbounded operators]{davis1970rotation}.
@@ -374,9 +378,14 @@ of interval/exterior and ordered separation. The Lean predicate
 
 We use a normalized symmetric operator-ideal norm $\sym{NormN}$ on operators
 between Hilbert spaces, with rank-one normalization
-$\sym{NormN}(uv^*)=\|u\|\,\|v\|$. We assume Ky Fan dominance on its domain:
-domination of all Ky Fan sums of approximation numbers implies domination
-of the ideal norms when both are finite. This comparison does not assert
+$\sym{NormN}(uv^*)=\|u\|\,\|v\|$. The $j$th approximation number of a bounded
+operator $T$ is the infimum of $\dkOperatorNorm{T-B}$ over bounded operators
+$B$ of rank less than $j$, for $j\geq1$. The Ky Fan $k$-sum
+$\dkKyFanNorm{T}{k}$ is the sum of the first $k$ approximation numbers
+(the $k$ largest singular values in finite dimension, padding with zeros if
+necessary). We assume Ky Fan dominance on the domain of $\sym{NormN}$:
+domination of all Ky Fan sums implies domination of the ideal norms when
+both are finite. This comparison does not assert
 ideal membership. The norm is invariant under isometries and taking the
 modulus, and satisfies the ideal law
 $\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. In particular,
@@ -464,8 +473,9 @@ approximation numbers passes the estimates to the unbounded operators \citep[Sec
 We formalized \DKProvedCount{} of the \DKResultCount{} selected Davis--Kahan
 results and refuted Davis and Kahan's full-displacement optimality claim
 \citep[Proposition~4.4]{davis1970rotation}. Using these foundations, we proved a
-maximum-weight matching reduction for the minimization of trace-norm
-displacement between equal-dimensional real subspaces.
+maximum-weight matching reduction for minimization of trace-norm displacement
+between equal-dimensional real subspaces in finite dimension, and extended
+the reduction to Schatten $p$-norms for $1<p<2$.
 \end{minipage}\par
 
 \backmatter

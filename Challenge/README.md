@@ -8,7 +8,8 @@ statements, exercise dependency boundaries, and support comparator/axiom checks.
 
 ```
 Challenge/
-  DavisKahan1970/    - source-oriented exhibition of the 1970 formalization
+  DavisKahanSource/  - complete Comparator coverage of the 29 source results
+  DavisKahan1970/    - historical exhibition of selected results
   MathlibCandidate/  - historical candidate statement/conformance surfaces
   <Name>/            - neutral comparator/regression challenge packages
 ```
@@ -79,7 +80,13 @@ These three theorem surfaces were the small opening set used by the historical M
 
 ---
 
-## Davis--Kahan 1970 source exhibition
+## Davis--Kahan 1970 source verification
+
+[`DavisKahanSource/`](DavisKahanSource/README.md) contains the suites for all 29
+reviewed source results. The suites check the inventory's canonical evidence at
+the stated scope and give an explicit result-to-configuration map.
+
+## Historical Davis--Kahan 1970 source exhibition
 
 `Challenge/DavisKahan1970/` replaces the six separate historical split
 Davis--Kahan comparator directories.  One conformance module now

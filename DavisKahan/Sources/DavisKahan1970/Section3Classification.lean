@@ -6,6 +6,7 @@ Authors: Jon Crall, OpenAI GPT-5.6 Thinking, Claude Opus 5
 module
 
 public import DavisKahan.Geometry.Halmos.GenericReconstruction
+public import DavisKahan.Sources.DavisKahan1970.Section3AngleVocabulary
 public import ForTauCeti.Analysis.InnerProductSpace.RealContinuousFunctionalCalculus
 public import DavisKahan.SpectralTheory.Real.SpectralMultiplicityClassification
 public import ForTauCeti.Analysis.RCLike.ScalarTransportFunctionalCalculus
@@ -300,14 +301,6 @@ theorem spectrum_genericCosineBlock_subset_Icc :
     simpa using hin
   linarith [hnn _ hmem]
 
-/-- **The source's angle operator on the generic part.**
-
-`Θ` itself, not `cos²Θ`: the functional calculus of `t ↦ arccos √t` applied to
-Halmos's cosine block.  Its spectrum lies in `[0, π/2]`, and applying `t ↦ cos²t`
-recovers `genericCosineBlock`. -/
-noncomputable def genericAngleBlock : genericLeftHalf U₁ V₁ →L[ℂ] genericLeftHalf U₁ V₁ :=
-  cfc (fun t : ℝ => Real.arccos (Real.sqrt t)) (genericCosineBlock U₁ V₁)
-
 /-- **Davis--Kahan 1970, Theorem 3.1, on the source's own invariant.**
 
 The spectral multiplicity data of the *angle operators* `Θ₀`, `Θ₁` -- which is what
@@ -462,12 +455,6 @@ theorem spectrum_genericCosineBlock_subset_Icc_real :
     rw [hset] at hin
     simpa using hin
   linarith [hnn _ hmem]
-
-/-- **The source's angle operator on the generic part, over a real Hilbert
-space.**  `Θ` itself, not `cos²Θ`. -/
-noncomputable def genericAngleBlockReal :
-    genericLeftHalf U₁ V₁ →L[ℝ] genericLeftHalf U₁ V₁ :=
-  cfc (fun t : ℝ => Real.arccos (Real.sqrt t)) (genericCosineBlock U₁ V₁)
 
 /-- **Davis--Kahan 1970, Theorem 3.1, on the source's own invariant, over a real
 Hilbert space.**

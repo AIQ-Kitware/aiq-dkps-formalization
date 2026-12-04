@@ -90,7 +90,7 @@ theorem theorem8_2_residual_commonDomain_whereDefinedUIN_complex
     (hcross : DavisKahan.CrossedDefectsEquivalent P Q)
     (R : P →L[ℂ] H)
     (hres : ∀ p : P, ∀ hp : (p : H) ∈ T.domain,
-      T ⟨(p : H), hp⟩ = A ⟨(p : H), by rw [← hdom]; exact hp⟩ + R p)
+      T ⟨(p : H), hp⟩ = A ⟨(p : H), hdom ▸ hp⟩ + R p)
     (hsmall : ‖R‖ < delta / 2) :
     (N.Mem (TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator P Q) → N.Mem R →
       delta * N.gaugeReal (TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator P Q) ≤
@@ -170,7 +170,7 @@ theorem theorem8_2_residual_commonDomain_whereDefinedUIN_real
     (hcross : DavisKahan.CrossedDefectsEquivalent P Q)
     (R : P →L[ℝ] H)
     (hres : ∀ p : P, ∀ hp : (p : H) ∈ T.domain,
-      T ⟨(p : H), hp⟩ = A ⟨(p : H), by rw [← hdom]; exact hp⟩ + R p)
+      T ⟨(p : H), hp⟩ = A ⟨(p : H), hdom ▸ hp⟩ + R p)
     (hsmall : ‖R‖ < delta / 2) :
     (N.Mem (TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator P Q) → N.Mem R →
       delta * N.gaugeReal (TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator P Q) ≤
