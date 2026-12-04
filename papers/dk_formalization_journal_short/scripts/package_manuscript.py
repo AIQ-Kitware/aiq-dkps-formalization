@@ -18,7 +18,7 @@ INPUT = re.compile(r'^\s*\\input\{([^}]+)\}\s*$', re.MULTILINE)
 
 
 def flattened_source(path):
-    """Expand the article's standalone TeX includes, leaving figures separate."""
+    """Expand the article's standalone TeX includes."""
     source = path.read_text()
     return INPUT.sub(
         lambda m: flattened_source(PAPER / Path(m[1]).with_suffix('.tex')),
@@ -33,25 +33,15 @@ def main():
     stage = PAPER / 'build' / args.kind
     if stage.exists():
         shutil.rmtree(stage)
-    (stage / 'figures').mkdir(parents=True)
+    stage.mkdir(parents=True)
     for name in SOURCES:
         shutil.copy2(PAPER / name, stage / name)
     shutil.copy2(PAPER / 'docs/README_OVERLEAF.md', stage / 'README_OVERLEAF.md')
-    for number in (2,):
-        for suffix in ('.pgf', '.pdf'):
-            name = f'figures/Fig{number}{suffix}'
-            shutil.copy2(PAPER / name, stage / name)
-
     if args.kind == 'submission':
         source = flattened_source(PAPER / 'paper.tex')
         source = re.sub(r'^\\DKAuthorStyle(?:true|false)$',
                         lambda _: '\\DKAuthorStylefalse', source,
                         count=1, flags=re.MULTILINE)
-        source = re.sub(
-            r'\\resizebox\{([^{}]+)\}\{!\}\{\\input\{figures/(Fig2)\.pgf\}\}',
-            lambda m: r'\includegraphics[width=' + m[1] + ']{figures/' + m[2] + '.pdf}',
-            source,
-        )
         (stage / 'paper.tex').write_text(source)
         for name in SOURCES:
             if name.endswith('.tex') and name != 'paper.tex':
@@ -59,11 +49,6 @@ def main():
         subprocess.run(['latexmk', '-pdf', '-outdir=build', 'paper.tex'],
                        cwd=stage, check=True)
         shutil.copy2(stage / 'build/paper.pdf', stage / 'paper.pdf')
-        for number in (2,):
-            subprocess.run([
-                'pdftops', '-eps', f'figures/Fig{number}.pdf',
-                f'figures/Fig{number}.eps',
-            ], cwd=stage, check=True)
     else:
         shutil.copy2(PAPER / 'build/paper.pdf', stage / 'paper.pdf')
 

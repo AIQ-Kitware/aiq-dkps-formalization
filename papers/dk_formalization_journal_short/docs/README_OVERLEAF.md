@@ -1,8 +1,7 @@
 # Editing the manuscript in Overleaf
 
 Upload `dk_formalization_short_overleaf.zip` as a new project. Set the compiler to
-**LuaLaTeX** and the main document to **paper.tex**. The supplied figures compile
-without Python, Manim, Lean, or access to the proof repository.
+**LuaLaTeX** and the main document to **paper.tex**. The short manuscript compiles without Python, Manim, Lean, or access to the proof repository.
 The upload uses `latexmkrc` and leaves output paths under Overleaf's control;
 the repository's local `.latexmkrc` is not included.
 
@@ -12,7 +11,7 @@ for the journal's numbered citations and monochrome symbols. Both use the
 supplied Springer Nature class. Anonymous review remains a separate switch.
 
 The repository is the primary source. The Overleaf project uses the same
-filenames and `figures/` paths as `papers/dk_formalization_journal_short/`; there is
+filenames as `papers/dk_formalization_journal_short/`; there is
 no separate copy of the manuscript to maintain in the repository.
 
 To bring collaborator edits back, download the Overleaf **source ZIP**, extract
@@ -27,11 +26,7 @@ outstanding collaborator changes first. Overleaf is a review/editing copy;
 these steps do not set up automatic two-way synchronization.
 
 `make submission` produces a separate publisher archive with a generated,
-single-file `paper.tex`, its compiled PDF, bibliography/styles, editable PGF
-figures, and PDF/EPS figure exports. The publisher copy uses journal style.
+single-file `paper.tex`, its compiled PDF, and bibliography/styles. The publisher copy uses journal style.
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 
-Figures were drawn with Matplotlib's PGF backend and typeset with LuaLaTeX.
-Their PDF/EPS exports are vector artwork; the numerical models and generators
-are maintained in the repository. No AI image generator was used for them.

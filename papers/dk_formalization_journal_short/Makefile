@@ -7,20 +7,20 @@ FIGURE_MODELS = ../../visualizations/dkvis
 
 all: paper
 
-paper: paper-figures
+paper:
 	latexmk -pdf paper.tex
 	@if grep -Eq 'There were undefined (references|citations)' build/paper.log; then \
 		echo 'ERROR: paper has unresolved LaTeX references or citations' >&2; exit 1; fi
 	@if grep -Fq '???' build/paper.bbl; then \
 		echo 'ERROR: bibliography has ??? placeholders; check references.bib' >&2; exit 1; fi
 
-author-paper: paper-figures
+author-paper:
 	latexmk -pdf -jobname=paper-author -pretex='\def\DKUseAuthorStyle{1}' paper.tex
 
 overleaf: paper
 	$(PYTHON) scripts/package_manuscript.py overleaf
 
-submission: paper-figures
+submission:
 	$(PYTHON) scripts/package_manuscript.py submission
 
 paper-figures: figures/Fig2.pgf

@@ -1,6 +1,6 @@
 # DK Formalization Journal Short
 
-Deletion-only first editorial pass, copied from `../dk_formalization_journal/`
+Deletion-and-move editorial baseline, copied from `../dk_formalization_journal/`
 at repository revision `5ef206f6065607a49dfca6108dacfe7b3f7d058c`.
 The original manuscript remains the extended/pedagogical version.
 
@@ -15,34 +15,37 @@ make -C papers/dk_formalization_journal_short paper
 The PDF is `build/paper.pdf`. The original author-style default, semantic
 symbol registry, tooltips, and bibliography are preserved. The short article
 prints only the compact result inventory; the printed glossary and detailed
-appendices remain in the long manuscript. The counterexample figure is
-regenerated from the existing visualization model. Use `make overleaf` or
-`make submission` in this directory for export; the latter retains the
-original publisher-export convention of monochrome journal style.
+appendices remain in the long manuscript. The short article has no figures;
+the optional counterexample figure generator is retained for possible reuse.
+Use `make overleaf` or `make submission` in this directory for export; the latter
+retains the original publisher-export convention of monochrome journal style.
 
 ## Editorial baseline
 
-The four manuscript files `paper.tex`, `counterexample.tex`,
-`formalization_enabled_extension.tex`, and `appendices.tex` contain only
-characters retained in order from their original counterparts. No new prose,
-mathematical notation, or proofs were introduced. All three Lean listing bodies
-are identical to the original. The title, original bibliography, symbol
-registry, and publisher templates are unchanged.
+This second compression of the first editorial pass permits deletion and
+verbatim relocation, including relocation of the definition of an acute pair
+from the long appendix into the counterexample section. The manuscript's
+scientific prose is drawn from the long version. Sentence fragments were
+removed without introducing new words; whitespace and punctuation may change
+where a deletion joins retained material. All three Lean listing bodies are
+unchanged, as are the abstract, title, bibliography source, symbol registry,
+and the complete 29-result table relative to the first short version.
 
-Cuts remove the historical survey, most repeated mathematical preliminaries,
-the illustrative sine-theta and matching figures and their examples, detailed
-Section 8 exposition, the redundant contributions list and discussion, the
-printed glossary, Lean reader guide, and detailed source-result summaries and
-notation correspondence. The three main mathematical results, proofs and
-formalization displays remain, including the counterexample illustration and
-all 29 source-result inventory rows. The matching proof loses only its
-cross-reference to the removed illustrative example.
+The standalone mathematical background and formalized foundations sections
+are removed. The result-selection paragraph and real/complex formalization
+remarks are in the introduction, the principal-angle and acute-pair setup is
+in the counterexample section, and the unbounded-domain discussion is in the
+sine-theta section. The counterexample figure, redundant small-angle
+corollary, repeated explanations, and illustrative material are removed.
+The counterexample construction, global-optimality argument, failed
+singular-value comparison, Q-norm consequence, historical attribution, and
+all six steps of the transport matching proof are retained. The optional
+figure-generation scripts remain unchanged. No original manuscript, Lean
+source, or shared visualization model is modified.
 
-Build infrastructure is copied/adapted to the one retained figure; no original
-manuscript, Lean source, or shared visualization model is modified. This is
-not a smoothing or scientific-claims review. Commit this baseline before any
-wording revision, and consult the long version for the retained authoring
-notes and source evidence. A deletion diff can be inspected directly, e.g.:
+This is not a smoothing or scientific-claims review. Commit this baseline
+before revising wording. The long manuscript retains the omitted explanations,
+glossary, authoring notes, and source evidence.
 
 ```sh
 git diff --no-index --word-diff=plain \

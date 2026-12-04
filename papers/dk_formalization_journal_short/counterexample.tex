@@ -1,15 +1,6 @@
 \section{A counterexample to full-displacement optimality}
 \label{sec:prop44}
 
-This section gives an explicit real counterexample to the small-angle
-optimality assertion \citep[Proposition~4.4]{davis1970rotation} and
-identifies the invalid inequality in its proof. To the best of our knowledge,
-this contradiction of the printed real-space claim has not previously been
-published. Its complex-phase construction is already in the authors'
-example \citep[Example~4.2]{davis1970rotation}; the distinction between trace-norm failure and Q-norm optimality
-also has earlier treatments \citep{bolotnikov2001minimal}. We give the
-counterexample, the failed comparison, and a Q-norm repair below.
-
 Write $\sym{Psource}$ and $\sym{Qtarget}$ for the orthogonal projections
 onto subspaces $\sym{Usource}$ and $\sym{Vtarget}$. For an orthogonal or
 unitary map $\sym{Wcompetitor}$ with
@@ -20,22 +11,37 @@ displacement measures $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$, which t
 vectors in the source subspace. We use the trace norm
 $\dkTraceNorm{Z}=\sum_j \sym{SingularValue}(Z)$.
 
+Write
+\[
+ \sym{CrossedSourceDefect}=\DKRange(\sym{Psource})\cap\DKKernel(\sym{Qtarget}),\qquad
+ \sym{CrossedTargetDefect}=\DKKernel(\sym{Psource})\cap\DKRange(\sym{Qtarget}).
+\]
+The pair is acute when $\sym{CrossedSourceDefect}=\sym{CrossedTargetDefect}=\{\sym{ZeroVector}\}$.
+
+For finite-dimensional subspaces $\sym{Usource}$ and $\sym{Vtarget}$ of equal dimension, choose
+isometries $\sym{Xframe}$ and $\sym{Yframe}$ with those ranges.
+The singular values of the overlap matrix are the principal cosines:
+\begin{equation}
+  \sym{SingularValue}(\like{Xframe}{\symglyph{Xframe}^*}\sym{Yframe})=\cos\like{theta}{\symglyph{theta}_j},
+  \qquad 0\leq\like{theta}{\symglyph{theta}_j}\leq\frac{\sym{PiConstant}}{2}.
+  \label{eq:history-principal-cosines}
+\end{equation}
+
 For a finite-dimensional acute pair, the direct rotation $\sym{Rrotation}$
 is the orthogonal or unitary polar factor of
 \[
  \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}
  +(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource}).
 \]
+Our formalization of Davis and Kahan's Proposition~3.1
+\citep{davis1970rotation} establishes existence and uniqueness under their
+original acuteness hypothesis, without a projection-gap bound. We also
 The printed claim \citep[Proposition~4.4]{davis1970rotation} asserts that,
 for real subspaces with largest principal angle
 at most $\sym{PiConstant}/3$, it minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$ for every
 unitarily invariant norm $\sym{NormN}$.
 
 \subsection{The real four-dimensional counterexample}
-
-The competitor below rotates one real two-plane and fixes its orthogonal
-complement. The direct rotation moves both principal planes. The competitor
-has a smaller trace norm but a larger operator norm of its displacement.
 
 \begin{theorem}[Direct rotation can fail to minimize the trace norm at any acute angle]
 \label{thm:small-angle}
@@ -92,8 +98,6 @@ its polar factor is exactly
 \[
  \like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}=\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}&\sym{SinAngle}\sym{Jturn}\\\sym{SinAngle}\sym{Jturn}&\sym{CosAngle}\sym{IdentityTwo}\end{pmatrix}.
 \]
-By the polar-factor characterization in \cref{eq:history-kato-unitary},
-this is the canonical direct rotation for the constructed pair.
 Since $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}+\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^T=2\sym{CosAngle}\sym{IdentityFour}$,
 \[
  (\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}})^T(\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}})=(2-2\sym{CosAngle})\sym{IdentityFour}.
@@ -114,18 +118,14 @@ $(2\sym{SinAngle},2\sym{SinAngle},0,0)$. The two trace formulas follow. Finally,
 because $0<\sym{theta}/2<\sym{PiConstant}/4$.
 \end{proof}
 
-\begin{corollary}[No positive small-angle threshold]
-\label{cor:no-threshold}
-For every $\sym{EpsilonAngle}>0$, there are real two-dimensional subspaces of
-$\sym{RealField}^4$ whose largest principal angle is strictly between zero and
-$\sym{EpsilonAngle}$ and is at most $\sym{PiConstant}/3$, together with an orthogonal competitor
-having strictly smaller trace-norm displacement than the direct rotation.
-\end{corollary}
-
-\begin{proof}
-Apply \cref{thm:small-angle} with
-$\sym{theta}=\min\{\sym{EpsilonAngle}/2,\sym{PiConstant}/4\}$.
-\end{proof}
+The competitor attains the global trace-norm minimum $4\sin\sym{theta}$.
+Indeed, the projection difference has trace norm
+$\|\sym{Psource}-\sym{Qtarget}\|_1=4\sin\sym{theta}$, and every orthogonal
+transporter $\sym{Wcompetitor}$ satisfies
+$\|\sym{Psource}-\sym{Qtarget}\|_1\leq\|\sym{Identity}-\sym{Wcompetitor}\|_1$.
+Equation~\eqref{eq:competitor-trace} attains this lower bound.
+% Formal proof: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
+% SmallAngleCounterexample.traceDisplacement_lower_bound and Wequiv_traceMinimizer.
 
 \noindent\begin{minipage}{\linewidth}
 \Cref{lst:prop44-refutation} verifies the transport equation, the principal
@@ -163,55 +163,6 @@ theorem directRotation_traceNorm_counterexample
 \end{lstlisting}
 \end{minipage}\par
 
-The competitor rotates a diagonal real two-plane through $2\sym{theta}$ and
-fixes its orthogonal complement; its displacement has rank two, compared
-with rank four for $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$. The operator norm favors the canonical
-rotation instead:
-$\dkOperatorNorm{\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}}=2\sin(\sym{theta}/2)
- <2\sin\sym{theta}=\dkOperatorNorm{\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}}$.
-The competitor attains the global trace-norm minimum $4\sin\sym{theta}$.
-Indeed, the projection difference has trace norm
-$\|\sym{Psource}-\sym{Qtarget}\|_1=4\sin\sym{theta}$, and every orthogonal
-transporter $\sym{Wcompetitor}$ satisfies
-$\|\sym{Psource}-\sym{Qtarget}\|_1\leq\|\sym{Identity}-\sym{Wcompetitor}\|_1$.
-Equation~\eqref{eq:competitor-trace} attains this lower bound.
-% Formal proof: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
-% SmallAngleCounterexample.traceDisplacement_lower_bound and Wequiv_traceMinimizer.
-% Dimension minimality is now proved in DirectRotation/DimensionMinimality.lean:
-% nuclear_directRotation_le_of_finrank_le_three compares the actual direct
-% rotation with every ambient real orthogonal transporter in dimension <= 3,
-% under the acute-pair and largest-principal-angle <= pi/3 hypotheses.
-% isLeast_real_shortAngle_nuclear_counterexample_dimension proves the least
-% dimension is four; the same file retains arbitrarily small positive witnesses.
-% Proposed corollary for the next prose review: Four is the least real ambient
-% dimension for trace-norm failure under the printed small-angle hypotheses.
-
-At $\sym{theta}=\sym{PiConstant}/4$, \cref{fig:prop44-displacement-planes}
-shows the different displacement patterns of the canonical direct rotation
-and the competing transporter. Both carry the same source subspace onto the
-same target, with both principal angles equal to $45^\circ$. The competitor
-fixes half of the ambient space; the direct rotation moves both principal planes.
-
-\begin{figure}[tbp]
-\centering
-\resizebox{119mm}{!}{\input{figures/Fig2.pgf}}
-\caption{A counterexample to the full-displacement claim
-\citep[Proposition~4.4]{davis1970rotation} at
-$\sym{theta}=\sym{PiConstant}/4$. Both orthogonal maps carry $\sym{Usource}$ onto
-$\sym{Vtarget}$. Each circle shows the action on one invariant real
-two-plane: (a,b) the principal planes $\Pi_1,\Pi_2$ for $\sym{Rrotation}$,
-and (c,d) the moving and fixed planes $M,Z$ for $\sym{Wcompetitor}$.
-The unit inputs are $u_1=e_0$, $u_2=e_1$,
-$x=(e_0+e_2)/\sqrt2$, and $z=(e_0-e_2)/\sqrt2$.
-For $T=\sym{Rrotation}$ or $\sym{Wcompetitor}$, the green arrow from
-the image $Tq$ to the input $q$ is the displacement $(\sym{Identity}-T)q$.
-The bars list the four singular values of $\sym{Identity}-T$, grouped by contributing
-plane, on the same vertical scale. Their sums give
-$\|\sym{Identity}-\sym{Wcompetitor}\|_1=2\sqrt2<4\sqrt{2-\sqrt2}=\|\sym{Identity}-\sym{Rrotation}\|_1$.
-The two maps have different invariant-plane decompositions}
-\label{fig:prop44-displacement-planes}
-\end{figure}
-
 \subsection{Failure of the published proof}
 
 At $\sym{theta}=\sym{PiConstant}/4$, the family gives
@@ -220,11 +171,6 @@ At $\sym{theta}=\sym{PiConstant}/4$, the family gives
  \begin{pmatrix}
  1&-1&-1&-1\\1&1&1&-1\\-1&-1&1&-1\\1&-1&1&1
  \end{pmatrix}.
-\]
-The two trace norms are
-\[
- \|\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{PiConstant}/4}}\|_1=2\sqrt2
- <4\sqrt{2-\sqrt2}=\|\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{PiConstant}/4}}\|_1.
 \]
 
 For $\sym{Kdisplacement}=\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{PiConstant}/4}}$, the even-index part
@@ -277,10 +223,7 @@ invariant norm $\sym{NormM}$ satisfying
  \label{eq:qnorm-def}
 \end{equation}
 
-For example, the Frobenius norm is a $\sym{NormQ}$-norm because
-$\dkFrobeniusNorm{Z}^2=\dkTraceNorm{Z^*Z}$: its squared norm is the sum of the eigenvalues of
-the positive matrix $Z^*Z$. This identity uses the trace norm for
-$\sym{NormM}$. The squared-displacement comparison
+The squared-displacement comparison
 \citep[Proposition~4.3]{davis1970rotation} gives the following Q-norm consequence.
 Earlier Q-norm minimization results appear in
 \citet[Theorem~3.1]{bolotnikov2001minimal}.
@@ -305,11 +248,6 @@ The valid squared-displacement theorem gives
 By \cref{eq:qnorm-def}, these quantities are $\sym{NormN}(\sym{Identity}-\sym{Rrotation})^2$ and $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})^2$.
 Both norm values are nonnegative, so taking square roots proves the claim.
 \end{proof}
-
-The trace norm on the counterexample space does not satisfy the
-$\sym{NormQ}$-norm condition. Its smaller competing displacement in
-\cref{thm:small-angle} contradicts the minimality that this condition
-would imply.
 
 \subsection{Historical context}
 

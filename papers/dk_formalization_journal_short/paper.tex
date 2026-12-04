@@ -46,9 +46,6 @@
 \ifDKColoredSymbols\else\DKMathColorsfalse\fi
 \ifDKAuthorStyle\else\DKSymbolTooltipsfalse\fi
 
-
-
-
 \usepackage[most]{tcolorbox}
 \usepackage{listings}
 \usepackage{listingsutf8}
@@ -232,25 +229,11 @@ Research Projects Agency.
 \section{Introduction}
 \label{sec:introduction}
 
-To approximate an eigenpair of an operator $\sym{A}$, one seeks a unit vector
-$\sym{v}$ and a scalar $\sym{mu}$ for which the residual
-$\sym{A}\sym{v}-\sym{mu} \sym{v}$ is small. This residual measures how closely
-$\sym{v}$ satisfies the eigenvector equation with eigenvalue $\sym{mu}$.
-With sufficient spectral separation, a small residual can identify an accurate
-approximation to an invariant subspace even when repeated or nearby eigenvalues
-make individual eigenvectors difficult to distinguish. Davis--Kahan theory bounds the angles
+Davis--Kahan theory bounds the angles
 between a candidate subspace (the trial subspace) and the desired spectral
 subspace of the operator of interest (the exact subspace) in terms of a
 residual or perturbation and a separation between the relevant spectra
 \citep{davis1970rotation}.
-
-In applications, one often works with a perturbed operator
-  $\sym{Acurrent}=\sym{A}+\sym{H}$ while the reference operator $\sym{A}$ is
-  unknown.
-Taking an eigenspace of $\sym{Acurrent}$ as a trial subspace for $\sym{A}$, the norm of its
-  residual relative to $\sym{A}$ is bounded by the norm of $\sym{H}$, allowing
-  Davis--Kahan theory to bound the angle between the two subspaces without
-  requiring $\sym{A}$ to be known or its residuals to be evaluated directly.
 
 Our project began with a variant of this bound needed for
 \ifDKAnonymous a spectral-estimation application\else the data kernel
@@ -260,12 +243,16 @@ We extended the formalization to the results established in the original 1970
 paper, including real and complex Hilbert spaces, unbounded self-adjoint
 operators, and unitarily invariant operator-ideal norms.
 
-We formalized the four headline theorems \citep[Section~2]{davis1970rotation} and every
-named theorem, proposition, lemma, and corollary established in the 1970 paper.
+Our targets are the four headline theorems \citep[Section~2]{davis1970rotation} and every
+named theorem, proposition, lemma, and corollary established by Davis and
+Kahan in the 1970 paper. These \DKResultCount{} results include the sine and
+tangent inequalities, the geometry and extremal properties of direct
+rotations, bounded and unbounded Sylvester estimates, the generalized
+perturbation bounds \citep[Section~6]{davis1970rotation}, and the spectral-selection
+theorems \citep[Section~8]{davis1970rotation}. We prove \DKProvedCount{} results and refute the printed
+full-displacement claim \citep[Proposition~4.4]{davis1970rotation}.
+Appendix~\ref{app:dk-inventory} lists these targets.
 
-This gives \DKResultCount{} targets, enumerated in
-Appendix~\ref{app:dk-inventory}. We prove \DKProvedCount{} of them and refute
-the printed statement \citep[Proposition~4.4]{davis1970rotation}.
 That proposition claims that direct rotation minimizes full displacement
 for real subspaces under a small-angle hypothesis. We give real
 four-dimensional counterexamples for every positive acute angle and identify
@@ -274,14 +261,6 @@ the same phase construction over the complex numbers in their example
 \citep[Example~4.2]{davis1970rotation}. To the best of our knowledge,
 its contradiction of the printed real, small-angle claim has not previously
 been made explicit.
-For the constructed pair, whose two principal angles both equal
-$\sym{theta}$, the competing orthogonal map attains the minimum trace-norm displacement
-$4\sin\sym{theta}$. Section~\ref{sec:prop44}
-compares these statements and repairs the optimality claim by restricting
-the norm class to Q-norms (N is a Q-norm when $N(T)^2 = M(T^* T)$ for some
-unitarily invariant norm $M$). This repair follows from the squared-displacement
-comparison \citep[Proposition~4.3]{davis1970rotation};
-earlier Q-norm minimization results appear in \citet{bolotnikov2001minimal}.
 
 The proofs required us to formalize a significant amount of operator
 theory, namely: principal angles and direct rotations, approximation numbers
@@ -294,253 +273,31 @@ Courant--Fischer and Weyl proofs, rectangular unitarily invariant seminorms,
 and projection-valued measures, which were subsequently adapted into Tau
 Ceti \citep{tauceti2026}.
 
+The spectral constructions use complex functional calculus. We formalized
+the complexification results needed to extend these arguments to real
+Hilbert spaces. This permits the source theorems to be
+stated over either field, including their domain and ideal-norm hypotheses.
+
 The same principal-angle and operator-ideal results support a further
 optimization theorem. In Section~\ref{sec:example-transport}, we prove that
 for two equal-dimensional subspaces of a finite-dimensional real inner-product
 space, minimizing trace-norm displacement over all orthogonal maps carrying
 one subspace onto the other reduces to weighted matching on principal angles.
 
-\section{Mathematical background}
-\label{sec:related}
-
-\subsection{Principal angles}
-\label{sec:related-classical}
-
-Camille Jordan studied the geometry of linear subspaces in $n$ dimensions in
-  1875 \citep{jordan1875essai}.
-For finite-dimensional subspaces $\sym{Usource}$ and $\sym{Vtarget}$ of equal dimension, choose
-isometries $\sym{Xframe}$ and $\sym{Yframe}$ with those ranges.
-The singular values of the overlap matrix are the principal cosines:
-\begin{equation}
-  \sym{SingularValue}(\like{Xframe}{\symglyph{Xframe}^*}\sym{Yframe})=\cos\like{theta}{\symglyph{theta}_j},
-  \qquad 0\leq\like{theta}{\symglyph{theta}_j}\leq\frac{\sym{PiConstant}}{2}.
-  \label{eq:history-principal-cosines}
-\end{equation}
-
-The corresponding principal vectors $\like{SourceVector}{\symglyph{SourceVector}_j}\in \sym{Usource}$ and $\like{TargetVector}{\symglyph{TargetVector}_j}\in \sym{Vtarget}$ satisfy
-$\langle \like{SourceVector}{\symglyph{SourceVector}_i},\like{TargetVector}{\symglyph{TargetVector}_j}\rangle=\like{KroneckerDelta}{\symglyph{KroneckerDelta}_{ij}}\cos\like{theta}{\symglyph{theta}_j}$ in suitably oriented
-coordinates. For angles strictly between zero and a right angle, each pair
-spans a two-dimensional plane over the underlying scalar field. In suitable
-orthonormal coordinates, the usual real planar rotation matrix maps the
-first principal vector to the second. An entire pair of subspaces is
-described by these planes, together with their shared and orthogonal
-components.
-
-\subsection{Two orthogonal projections}
-\label{sec:related-two-projections}
-
-For a closed subspace of a Hilbert space $\sym{GeneralHilbertSpace}$, the orthogonal
-projection remains a bounded operator even when the subspace is
-infinite dimensional.  Denote the projections onto two closed
-subspaces by $\sym{Psource}$ and $\sym{Qtarget}$. Compressing an operator to $\DKRange(\sym{Psource})$ means
-restricting its input to that subspace and projecting its output back with
-$\sym{Psource}$. The positive compression of $\sym{Qtarget}$ is therefore $\sym{Psource}\sym{Qtarget}\sym{Psource}$ restricted to
-$\DKRange(\sym{Psource})$. It is the operator version of the squared overlap matrix: in finite dimensions its eigenvalues are
-$\cos^2\like{theta}{\symglyph{theta}_j}$.  In Hilbert space it need not have a discrete
-spectrum.  Functional calculus nevertheless defines its positive
-square root and the associated cosine and sine of an angle operator.
-
-Write $\sym{Theta0}$ for this directed angle operator on
-$\DKRange(\sym{Psource})$, and $\sym{Theta1}$ for the corresponding
-operator for the complementary pair $\sym{Identity}-\sym{Psource},\sym{Identity}-\sym{Qtarget}$.
-The full angle operator is
-\[
- \sym{Theta}=\sym{DiagonalOperator}(\sym{Theta0},\sym{Theta1})
- \quad\text{on }\DKRange(\sym{Psource})\oplus\DKKernel(\sym{Psource}).
-\]
-For $c>0$, the comparisons $\sym{Theta}\le c$ and $\sym{Theta}<c$ mean that its
-operator norm is at most, or strictly less than, $c$, respectively.
-
-The relative position of two closed subspaces was studied by Dixmier
-in 1948 and by Davis in his 1958 paper \emph{Separation of Two Linear
-Subspaces} \citep{dixmier1948position,davis1958separation}.  Davis expressed the cosines and sines of subspace angles using operators.  Halmos's 1969 \emph{Two Subspaces} gives a
-block representation of the two projections
-\citep{halmos1969two}.  First separate the four intersections of the ranges and kernels of
-$\sym{Psource}$ and $\sym{Qtarget}$.  On their remaining, generic part, the pair
-is unitarily equivalent to
-\begin{equation}
- \like{Psource}{\symglyph{Psource}_{\mathrm{gen}}}=\begin{pmatrix}\sym{Identity}&0\\0&0\end{pmatrix},
- \qquad
- \like{Qtarget}{\symglyph{Qtarget}_{\mathrm{gen}}}=\begin{pmatrix}\like{HalmosCosineBlock}{\symglyph{HalmosCosineBlock}^2}&\sym{HalmosCosineBlock}\sym{HalmosSineBlock}\\\sym{HalmosCosineBlock}\sym{HalmosSineBlock}&\like{HalmosSineBlock}{\symglyph{HalmosSineBlock}^2}\end{pmatrix},
- \qquad \like{HalmosCosineBlock}{\symglyph{HalmosCosineBlock}^2}+\like{HalmosSineBlock}{\symglyph{HalmosSineBlock}^2}=\sym{Identity},
- \quad \sym{HalmosCosineBlock}\sym{HalmosSineBlock}=\sym{HalmosSineBlock}\sym{HalmosCosineBlock},
- \label{eq:history-halmos-block}
-\end{equation}
-where $\sym{HalmosCosineBlock}$ and $\sym{HalmosSineBlock}$ are commuting positive contractions on a common
-Hilbert space.  Thus an operator-valued angle replaces a finite list
-of principal angles.  B\"ottcher and Spitkovsky survey this
-representation and its consequences for the algebra generated by two
-projections \citep{bottcher2010gentle}.
-
-Among these four intersections, the two right-angle intersection
-subspaces (called defect spaces below) are
-\[
- \sym{CrossedSourceDefect}=\DKRange(\sym{Psource})\cap\DKKernel(\sym{Qtarget}),
- \qquad
- \sym{CrossedTargetDefect}=\DKKernel(\sym{Psource})\cap\DKRange(\sym{Qtarget}).
-\]
-These contain source directions orthogonal to the target, and target directions
-orthogonal to the source, respectively. The pair is called \emph{acute} when
-both are $\{\sym{ZeroVector}\}$, the zero subspace consisting only of the zero
-vector. For a general pair these spaces affect whether a specified
-intertwining operator exists. An operator $\sym{IntertwinerT}$ intertwines $\sym{Psource}$ and $\sym{Qtarget}$ when
-$\sym{IntertwinerT}\sym{Psource}=\sym{Qtarget}\sym{IntertwinerT}$: applying $\sym{IntertwinerT}$ after the source projection agrees with applying the
-target projection after $\sym{IntertwinerT}$. In particular, $\sym{IntertwinerT}$ maps the source range into
-the target range and its orthogonal complement into the target complement.
-The existence criteria for direct rotations include conditions on the
-dimensions of these defect spaces \citep[Section~3]{davis1970rotation}.
-
-\subsection{Transport between nearby spectral subspaces}
-\label{sec:related-projections}
-
-Sz.-Nagy developed the nearby-projection construction in work
-published in 1947 \citep{sznagy1947perturbations,simon2018kato}.  Kato gave a streamlined
-algebraic construction, described in his 1955 report and later in
-\emph{Perturbation Theory for Linear Operators}
-\citep[Chapter~I, \S4.6, equations~(4.33)--(4.42)]{kato1966perturbation};
-see also \citet[Theorem~5.1]{simon2018kato}.
-
-For orthogonal projections the useful intertwiner is
-\begin{equation}
- \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}+(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource}), \qquad \sym{IntertwinerT}\sym{Psource}=\sym{Qtarget}\sym{IntertwinerT}.
- \label{eq:history-kato-T}
-\end{equation}
-The identity
-\begin{equation}
- \like{IntertwinerT}{\symglyph{IntertwinerT}^*}\sym{IntertwinerT}=\sym{Identity}-(\sym{Psource}-\sym{Qtarget})^2
- \label{eq:history-kato-square}
-\end{equation}
-also holds with the factors on the left reversed. If
-$\|\sym{Psource}-\sym{Qtarget}\|<1$, both products are bounded below by a positive
-constant, so $\sym{IntertwinerT}$ is invertible. Hence
-\begin{equation}
- \sym{Rrotation}=\sym{IntertwinerT}\bigl(\sym{Identity}-(\sym{Psource}-\sym{Qtarget})^2\bigr)^{-1/2},
- \qquad \sym{Rrotation}\sym{Psource}\like{Rrotation}{\symglyph{Rrotation}^*}=\sym{Qtarget}
- \label{eq:history-kato-unitary}
-\end{equation}
-is unitary. This is the polar decomposition $\sym{IntertwinerT}=\sym{Rrotation}|\sym{IntertwinerT}|$, where
-$|\sym{IntertwinerT}|=(\like{IntertwinerT}{\symglyph{IntertwinerT}^*}\sym{IntertwinerT})^{1/2}$ is positive. The factor $|\sym{IntertwinerT}|$ describes stretching;
-the unitary factor $\sym{Rrotation}$ preserves lengths. Here $\sym{IntertwinerT}$ is invertible, so
-$\sym{Rrotation}=\sym{IntertwinerT}|\sym{IntertwinerT}|^{-1}$. In principal-plane coordinates it is the direct rotation through the
-principal angle, acting trivially on common directions.
-
-The transport equation
-$\sym{Wcompetitor}\sym{Psource}\sym{Wcompetitor}^*=\sym{Qtarget}$
-has many unitary solutions.
-The polar decomposition selects a unitary determined by the two projections.
-It depends continuously on them under the norm bound above and equals the
-identity when they coincide. That
-choice makes the construction valuable in perturbation theory: the
-transport identifies moving spectral subspaces while avoiding an
-arbitrary choice of orthonormal bases. In infinite dimensions,
-$\|\sym{Psource}-\sym{Qtarget}\|<1$ is stronger than acuteness: it also
-bounds the operator angles away from $\sym{PiConstant}/2$. An acute pair can
-have projection gap one: the angle operator can have $\sym{PiConstant}/2$ in
-its spectrum without having it as an eigenvalue. For finite-dimensional
-subspaces the conditions coincide. For an orthogonal or unitary transporter
-$\sym{Wcompetitor}$, the operator
-$\sym{Identity}-\sym{Wcompetitor}$ records the displacement of every vector. Davis and Kahan ask which
-norms of this displacement are minimized by the direct rotation
-\citep[Section~4]{davis1970rotation}.
-
-\subsection{Spectral projections and residuals}
-\label{sec:related-spectral}
-Borel spectral projections cover finite and half-infinite intervals
-that need not contain an isolated finite cluster of eigenvalues.
-Our formalization uses Borel functional calculus to construct projections for
-  these spectral sets, including for unbounded self-adjoint operators.
-
-Our formalization includes the Courant--Fischer min--max principle and
-Weyl's eigenvalue perturbation inequalities
-\citep{bhatia1997matrix,kato1966perturbation}. The Davis--Kahan angle estimates
-complement these results by bounding the perturbation of spectral subspaces.
-\subsection{Operator ideals and displacement norms}
-\label{sec:related-norms}
-The singular values $\sym{SingularValue}(Z)$ are the nonnegative square roots of the
-eigenvalues of $Z^*Z$, ordered decreasingly. They record the stretching
-factors of the matrix $Z$. For $1\leq p<\infty$, the Schatten norms include
-\begin{equation}
- \|Z\|_{S_p}=\left(\sum_j \sym{SingularValue}(Z)^p\right)^{1/p},
- \qquad
- \|Z\|_{S_1}=\sum_j \sym{SingularValue}(Z),
- \quad
- \|Z\|_{S_2}=\left(\sum_j \sym{SingularValue}(Z)^2\right)^{1/2}.
- \label{eq:history-schatten}
-\end{equation}
-An operator ideal is a linear class of operators closed under multiplication
-on either side by bounded operators. A normed ideal also controls the norm
-of these products. For compact operators in infinite dimensions, the
-Schatten $p$ ideal consists of those whose singular values have a finite
-$p$-power sum. Thus a trace-norm inequality requires trace-class membership;
-this is an instance of the source's qualification that its norms be defined.
-\subsection{Foundations used in our formalization}
-\label{sec:related-formal}
-
-To formalize the Davis--Kahan theorems, we needed formal versions of the
-operator-theoretic results discussed above. Jordan's principal angles and
-Halmos's projection blocks motivate the use of positive angle operators
-instead of selected eigenbases.  The Sz.-Nagy--Kato intertwiner requires
-polar decomposition, square roots, and real/complex transfer.
-Spectral projections require Borel functional calculus, including for
-unbounded self-adjoint operators.  The Sylvester proof requires tracking operator domains and proving that
-norm bounds survive bounded spectral approximations. Approximation numbers
-and symmetric operator ideals let us express the inequalities for the norms
-considered by Davis and Kahan.
-
-We formalized principal-angle geometry, symmetric operator ideals, and
-unbounded Sylvester estimates using Lean~4 and Mathlib
-\citep{demoura2021lean4,mathlib2020}. Mathlib supplies the algebraic,
-topological, and Hilbert-space framework. Its continuous functional calculus
-is described in the preprint by Anatole Dedecker and Jireh Loreaux
-(\href{https://arxiv.org/abs/2501.15639}{arXiv:2501.15639}).
-Our projection-valued-measure and Borel-calculus
-work also adapts Adam Bornemann's Spectra formalization
-\citep{bornemann2026spectra}.
-
-Our Courant--Fischer and Weyl development, rectangular unitarily invariant
-seminorms, projection-valued measures, and supporting polar-decomposition
-results were subsequently adapted into Tau Ceti \citep{tauceti2026}.
-% Editorial note (not manuscript prose): Do not add a sentence emphasizing
-% the current Tau Ceti canonical polar-decomposition interface here.
-% This paragraph records work developed in DKPS and subsequently
-% contributed upstream; current library interfaces are discussed elsewhere.
-% Evidence: dev/tauceti/dkps-upstream-contribution-census.md, PRs 13599,
-% 14241, 17527 (adaptations), and 16127/16450 (independent polar proofs).
-% AUTHORING_NOTES.md indexes accepted-source and campaign evidence.
-% Mathematical origin and formal proof provenance are separate attributions.
-
 \section{Davis--Kahan formalization and the sine-theta theorem}
 \label{sec:coverage}
-
-Our targets are the four headline theorems \citep[Section~2]{davis1970rotation} and every
-named theorem, proposition, lemma, and corollary established by Davis and
-Kahan in the 1970 paper. These \DKResultCount{} results include the sine and
-tangent inequalities, the geometry and extremal properties of direct
-rotations, bounded and unbounded Sylvester estimates, the generalized
-perturbation bounds \citep[Section~6]{davis1970rotation}, and the spectral-selection
-theorems \citep[Section~8]{davis1970rotation}. We prove \DKProvedCount{} results and refute the printed
-full-displacement claim \citep[Proposition~4.4]{davis1970rotation}.
-Appendix~\ref{app:dk-inventory} lists these targets.
-
-
-\subsection{The sine-theta theorem for self-adjoint operators}
 \label{sec:sine-theta}
-
-\subsubsection{Trial and exact subspaces}
+\label{sec:gap-geometry}
 
 We use $\sym{A}$ for the reference operator and
 $\sym{Acurrent}=\sym{A}+\sym{H}$ for the perturbed ambient operator.
-The symbol $\sym{Acurrent}$ corresponds to $\sym{A}+\sym{H}$ in the source.
-
 
 Let $\sym{AmbientHilbertSpace}$ be the ambient Hilbert space.  Let $\sym{TrialOperator}$ be a self-adjoint operator on a
 trial-coordinate space $\sym{TrialCoordinateSpace}$, and let
 \[
   \sym{E0}:\sym{TrialCoordinateSpace}\to \sym{AmbientHilbertSpace}
 \]
-be an isometric coordinate map for the trial subspace.  The residual compares
-applying the ambient operator after embedding with applying the trial operator
-before embedding:
+be an isometric coordinate map for the trial subspace.
 \begin{equation}
   \sym{R} = \sym{Acurrent}\sym{E0}-\sym{E0}\sym{TrialOperator}.
   \label{eq:residual}
@@ -550,6 +307,15 @@ $\DKDom(\sym{TrialOperator})$ and $\sym{R}$ is the bounded residual that agrees 
 In Lean, \texttt{IsTrialResidual} is a structure that codifies these three
 conditions: the isometry, the domain inclusion, and the residual identity.
 
+For the unbounded trial configuration, the source assumes that
+$\sym{Acurrent}\sym{E0}$ and $\sym{E0}\sym{TrialOperator}$ have a common dense domain.
+Since $\sym{E0}$ is everywhere defined, this gives
+\[
+ \DKDom(\sym{Acurrent}\sym{E0})=\DKDom(\sym{TrialOperator}),
+ \qquad
+ \sym{E0}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Acurrent}).
+\]
+
 Let $\sym{F0}:\sym{ExactCoordinateSpace}\to \sym{AmbientHilbertSpace}$ be isometric coordinates for the desired exact spectral
 subspace and let $\sym{F1}:\sym{ComplementaryCoordinateSpace}\to \sym{AmbientHilbertSpace}$ be isometric coordinates for its orthogonal
 complement.  A self-adjoint operator $\sym{Lambda1}$ on $\sym{ComplementaryCoordinateSpace}$ describes the
@@ -557,8 +323,7 @@ complementary spectral block through
 \[
   \sym{Acurrent}\sym{F1} = \sym{F1}\sym{Lambda1}
 \]
-on its domain. This intertwining identity says that $\sym{Lambda1}$ gives
-the action of $\sym{Acurrent}$ in complementary coordinates. The predicate
+on its domain. The predicate
 \texttt{IsExactSpectralDecomposition} also requires the domain inclusion
 $\sym{F1}(\DKDom(\sym{Lambda1}))\subseteq\DKDom(\sym{Acurrent})$
 and states orthogonality and completeness through
@@ -567,11 +332,7 @@ and states orthogonality and completeness through
  \sym{F0}\like{F0}{\symglyph{F0}^*}+\sym{F1}\like{F1}{\symglyph{F1}^*}=\sym{Identity}.
 \]
 
-\subsubsection{The sine operator and complementary projection}
-
-Here $\sym{Theta0}$ acts on $\sym{TrialCoordinateSpace}$; under the isometry
-$\sym{E0}$ it represents the directed angle operator on the trial subspace
-introduced in \cref{sec:related-two-projections}. If
+Here $\sym{Theta0}$ acts on $\sym{TrialCoordinateSpace}$. If
 $\sym{Pexact}=\sym{F0}\like{F0}{\symglyph{F0}^*}$ is the orthogonal projection onto the desired exact subspace, then
 \[
   \cos\sym{Theta0} = (\like{E0}{\symglyph{E0}^*}\sym{Pexact}\sym{E0})^{1/2},
@@ -583,8 +344,7 @@ The analytic proof uses the rectangular complementary block
   \sym{S}=(\sym{Identity}-\sym{Pexact})\sym{E0}.
   \label{eq:rectangular-sine}
 \end{equation}
-The theorem uses the positive sine on the trial-coordinate space.  The rectangular block has codomain $\sym{AmbientHilbertSpace}$, while the
-positive sine has codomain $\sym{TrialCoordinateSpace}$.  Their relationship is
+
 \[
   \sym{S}^*\sym{S}
   = \like{E0}{\symglyph{E0}^*}(\sym{Identity}-\sym{Pexact})\sym{E0}
@@ -595,20 +355,9 @@ so
   |\sym{S}|=(\sym{S}^*\sym{S})^{1/2}=\sym{sinTheta0}.
   \label{eq:modulus-sine}
 \end{equation}
-% It might be worth noting that our formalization actually defines \sym{Theta0}
-% and proves eq:modulus-sine whereas most treatments of the subject seam to
-% just start from |\sym{S}|. Maybe it's worth enough to put in the paper, but
-% it at least deserves a latex comment!
-The polar decomposition $\sym{S}=\sym{PolarU}|\sym{S}|$ separates the positive
-  modulus from a partial isometry.
 Unitarily invariant ideal norms assign the same value to an operator and its
   modulus, so \[ \sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0}) \] whenever
   the norm is finite.
-This equality transfers an estimate for the complementary block $\sym{S}$ to the
-  positive sine operator.
-
-\subsubsection{Spectral separation and the sine-theta inequality}
-\label{sec:gap-geometry}
 
 Fix $\sym{delta}>0$. There are two geometric forms of separation.
 \emph{Interval/exterior separation:} for some real
@@ -637,32 +386,17 @@ The Lean predicate \texttt{FormBoundedSylvesterGap} has three cases:
 the finite-interval alternative, which includes either spectral order,
 and the two ordered form alternatives.
 
-For the unbounded trial configuration, the source assumes that
-$\sym{Acurrent}\sym{E0}$ and $\sym{E0}\sym{TrialOperator}$ have a common dense domain.
-Since $\sym{E0}$ is everywhere defined, this gives
-\[
- \DKDom(\sym{Acurrent}\sym{E0})=\DKDom(\sym{TrialOperator}),
- \qquad
- \sym{E0}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Acurrent}).
-\]
-The residual agrees with the difference on this domain and extends to a
-bounded operator. The formal predicate \texttt{IsTrialResidual} includes the
-domain inclusion and the residual identity.
-
 The norm $\sym{NormN}$ is a normalized symmetric operator-ideal norm.
 Normalization means that the rank-one map $uv^*:x\mapsto u\langle v,x\rangle$
 has norm
 \[
- \sym{NormN}(uv^*)=\|u\|\,\|v\|;
+ \sym{NormN}(uv^*)=\|u\|\,\|v\|.
 \]
-in particular, its norm is one when $u,v$ are unit vectors.
 Its hypotheses also include Ky Fan dominance whenever both ideal norms
 are finite: domination of all finite singular-value sums implies domination
 of the ideal norms. This comparison does not assert ideal membership.
 The norm is invariant under isometries and positive modulus, and satisfies
-$\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. Trace-class and
-Hilbert--Schmidt operators with their respective norms are examples; the
-operator norm on bounded operators is another. For an ideal norm, both the
+$\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. For an ideal norm, both the
 residual and the positive sine must belong to its domain.
 
 In the formalization listings, the symbol
@@ -692,8 +426,6 @@ operator-ideal norm. Whenever $\sym{sinTheta0}$ and $\sym{R}$ belong to its doma
 \begin{lstlisting}[style=leanpaper,
   caption={Lean signature for the sine-theta estimate. The surrounding
   scalar-field and Hilbert-space context is omitted.
-  This is a readable ASCII transcription of the Lean declaration,
-  rather than a verbatim copy of its Unicode binders and operator arrows.
   In particular, the Lean binder
   displayed here as \texttt{A0} names our $\sym{TrialOperator}$.
   The positive trial-coordinate sine \texttt{sinTheta0} is defined by
@@ -722,13 +454,6 @@ theorem sinTheta_unbounded_estimate
 \end{lstlisting}
 \end{minipage}\par
 
-The two ideal-membership hypotheses ensure that the norm values in the
-conclusion are finite. The gap predicate includes the finite
-interval/exterior case and both ordered cases. In the ordered cases,
-$\sym{TrialOperator}$ and $\sym{Lambda1}$ may both be unbounded.
-
-\subsubsection{Why the Sylvester estimate gives the angle bound}
-
 Set $\sym{X}=\like{F1}{\symglyph{F1}^*}\sym{E0}$. The exact complementary decomposition gives
 $\sym{S}=\sym{F1}\sym{X}$, and multiplication by the isometry $\sym{F1}$ preserves the
 singular-value gauges. Self-adjointness, the domain hypotheses, and the
@@ -743,96 +468,11 @@ right side. The separated Sylvester estimate gives
 \]
 Combining this with $\sym{NormN}(\sym{X})=\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ proves the conclusion.
 For unbounded operators, the argument also requires the domain inclusion
-$\sym{X}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Lambda1})$. The displayed relation holds on $\DKDom(\sym{TrialOperator})$ and
-has a bounded right side. The interval/exterior or ordered separation
-hypotheses give the factor $1/\sym{delta}$, with no additional
-multiplicative constant.
-
-\section{Formalized operator-theoretic foundations}
-\label{sec:foundations}
-
-We formalized the geometry of two subspaces, symmetric operator ideals and
-majorization, and Sylvester estimates for unbounded self-adjoint operators.
-These results supply the constructions and inequalities used in the
-Davis--Kahan proofs.
-
-\subsection{Direct rotations and two-subspace geometry}
-
-Let $\sym{Psource}$ and $\sym{Qtarget}$ project onto closed subspaces
-$\sym{Usource}$ and $\sym{Vtarget}$. The kernel of the canonical intertwiner
-$\sym{IntertwinerT}$ from \cref{eq:history-kato-T}, and that of its adjoint,
-are both the sum of the two defect spaces. For an acute pair these spaces
-vanish, so $\sym{IntertwinerT}$ is injective and has dense range. Its polar
-factor $\sym{Rrotation}$ is therefore orthogonal or unitary and carries
-$\sym{Usource}$ onto $\sym{Vtarget}$. The positive square roots of the compression
-$\sym{Psource}\sym{Qtarget}\sym{Psource}$ on $\sym{Usource}$ and its
-complement on $\sym{Usource}$ are the cosine and sine operators,
-respectively.
-
-In finite-dimensional principal-plane coordinates the direct rotation
-rotates each plane through its principal angle and fixes common directions.
-Polar decomposition defines it in Hilbert space without requiring a discrete
-list of principal vectors. Under the stronger hypothesis
-$\|\sym{Psource}-\sym{Qtarget}\|<1$, the intertwiner is invertible and the
-rotation can also be written using \cref{eq:history-kato-unitary}.
-
-Our formalization of Davis and Kahan's Proposition~3.1
-\citep{davis1970rotation} establishes existence and uniqueness under their
-original acuteness hypothesis, without a projection-gap bound. We also
-formalized the principal-square-root characterization, commutation with the
-angle operators, and reversal symmetry: interchanging the two subspaces
-replaces the rotation by its adjoint. For general pairs, the existence criteria
-include the right-angle defect spaces described in
-\cref{sec:related-two-projections}. When the angle operator is compact,
-its spectral decomposition recovers a sequence of principal angles
-\citep[Section~3]{davis1970rotation}.
-
-\subsection{Approximation numbers and operator-ideal norms}
-
-In finite dimensions, a unitarily invariant norm is a symmetric gauge
-function of the singular values. Approximation numbers extend the
-singular-value comparisons needed for bounded operators; for compact
-operators they give the usual singular-value sequence. We formalized
-symmetric norming functions and Ky Fan partial sums to pass from
-majorization to norm inequalities.
-
-\subsection{Sylvester estimates and unbounded operators}
-
-For operators $\sym{SylvesterLeft}$ and $\sym{SylvesterRight}$ on the target and source spaces of $\sym{X}$, the
-Sylvester map is $\sym{X}\mapsto \sym{SylvesterLeft}\sym{X}-\sym{X}\sym{SylvesterRight}$. Under the interval/exterior or ordered
-spectral-separation hypotheses, the estimate has the form
-\[
- \sym{delta} \sym{NormN}(\sym{X})\leq \sym{NormN}(\sym{SylvesterLeft}\sym{X}-\sym{X}\sym{SylvesterRight}).
-\]
-The sine-theta proof uses $\sym{SylvesterLeft}=\sym{Lambda1}$, $\sym{SylvesterRight}=\sym{TrialOperator}$, and
-$\sym{X}=\like{F1}{\symglyph{F1}^*}\sym{E0}$. Other perturbation estimates choose related
-projection blocks for $\sym{X}$.
-
-For unbounded $\sym{SylvesterLeft}$ and $\sym{SylvesterRight}$, the identity is asserted for
-$x\in\DKDom(\sym{SylvesterRight})$, with $\sym{X}x\in\DKDom(\sym{SylvesterLeft})$, and $\sym{SylvesterLeft}\sym{X}-\sym{X}\sym{SylvesterRight}$ agrees there with a
-bounded residual. We formalized these domain conditions using linear
+$\sym{X}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Lambda1})$.
+We formalized these domain conditions using linear
 partial maps. Spectral cutoffs give bounded approximations; convergence
 of approximation numbers passes the norm estimates to the unbounded
 operators \citep[Section~5 and Appendix to Section~6]{davis1970rotation}.
-
-The generalized sine and tangent theorems also compare block operators.
-Reflection pinching replaces a block matrix $T$ by
-$(T+\sym{Jreflect}T\sym{Jreflect})/2$, where $\sym{Jreflect}$ acts as $+\sym{Identity}$ on one coordinate subspace and $-\sym{Identity}$
-on the other. This removes the off-diagonal blocks and contracts a unitarily
-invariant norm. Direct-sum comparisons relate the norms of the component
-blocks to the whole operator. Together with Sylvester separation these give
-the generalized angle estimates
-\citep[Lemmas~6.1--6.2 and Theorems~6.1--6.3]{davis1970rotation}.
-
-\subsection{Real and complex Hilbert spaces}
-
-The spectral constructions use complex functional calculus. We formalized
-the complexification results needed to extend these arguments to real
-Hilbert spaces. This permits the source theorems to be
-stated over either field, including their domain and ideal-norm hypotheses.
-The underlying algebra, topology, and continuous functional calculus come
-from Mathlib; the adapted Spectra constructions and later Tau Ceti
-contributions are described in Section~\ref{sec:related-formal}.
 
 \input{counterexample.tex}
 
@@ -843,16 +483,7 @@ contributions are described in Section~\ref{sec:related-formal}.
 
 We formalized 28 of the 29 selected Davis--Kahan results and refuted the
 remaining printed statement \citep[Proposition~4.4]{davis1970rotation}.
-The sine-theta theorem includes
-unbounded self-adjoint operators and symmetric operator-ideal norms with
-their domain and finiteness assumptions. The direct-rotation calculation
-identifies the failed singular-value comparison and gives an explicit real
-counterexample and a valid Q-norm consequence.
-
-We also formalized the operator theory used in these results: principal
-angles and direct rotations, Borel spectral calculus, approximation numbers
-and symmetric ideals, and Sylvester separation. Parts of this development
-were subsequently adapted into Tau Ceti. Using these foundations, we proved
+Using these foundations, we proved
 an exact weighted-matching formula for the real trace-norm transport
 minimum between equal-dimensional subspaces in finite ambient dimension.
 
