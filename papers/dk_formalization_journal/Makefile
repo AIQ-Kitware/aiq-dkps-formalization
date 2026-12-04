@@ -2,7 +2,7 @@ PYTHON ?= python3
 CUTOFF ?=
 ACCOUNTING_CUTOFF_ARG := $(if $(strip $(CUTOFF)),--cutoff $(CUTOFF),)
 
-.PHONY: all accounting bibliometrics counterexample-figure teaching-figures figures paper-figures paper author-paper overleaf submission matching-study literature dependency-snapshots clean
+.PHONY: all accounting bibliometrics counterexample-figure teaching-figures figures paper-figures paper author-paper blind-paper overleaf submission matching-study literature dependency-snapshots clean
 
 TEACHING_PGF = figures/Fig1.pgf figures/Fig3.pgf
 FIGURE_STYLE = scripts/figure_style.py math_symbol_colors.tex
@@ -29,6 +29,9 @@ paper: paper-figures
 
 author-paper: paper-figures
 	latexmk -pdf -jobname=paper-author -pretex='\def\DKUseAuthorStyle{1}' paper.tex
+
+blind-paper: paper-figures
+	latexmk -pdf -jobname=paper-blind -pretex='\def\DKAnonymousReview{1}' paper.tex
 
 overleaf: paper
 	$(PYTHON) scripts/package_manuscript.py overleaf

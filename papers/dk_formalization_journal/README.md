@@ -87,6 +87,10 @@ reports errors normally.
 `make author-paper` builds `build/paper-author.pdf` with the author's style
 without changing the boolean or the main PDF.
 
+For blind review, use `make blind-paper` and submit `build/paper-blind.pdf`.
+In that PDF, the result IDs are plain text and identifying artifact links are
+omitted. `make submission` prepares the regular publisher source bundle.
+
 ## Overleaf and journal packages
 
 From this directory:

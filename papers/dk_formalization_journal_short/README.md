@@ -20,6 +20,10 @@ the optional counterexample figure generator is retained for possible reuse.
 Use `make overleaf` or `make submission` in this directory for export; the latter
 retains the original publisher-export convention of monochrome journal style.
 
+For blind review, use `make blind-paper` and submit `build/paper-blind.pdf`.
+In that PDF, the result IDs are plain text and identifying artifact links are
+omitted. `make submission` prepares the regular publisher source bundle.
+
 ## Editorial baseline
 
 This second compression of the first editorial pass permits deletion and

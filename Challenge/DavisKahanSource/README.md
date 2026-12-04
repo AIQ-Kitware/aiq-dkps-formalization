@@ -4,40 +4,41 @@ The suites here cover all 29 results in the manuscript's appendix.
 Each suite challenges the declarations selected as `canonical_evidence` in the
 [reviewed result inventory](../../dev/davis-kahan-1970-formalization-result-inventory.json).
 The result IDs in the challenge statements match the manuscript and the
-inventory. A result can require multiple declarations to cover its conclusions
-or its real and complex branches.
+inventory. Each link opens a theorem declaration in `Conformance.lean`.
+A result can require several declarations to cover its conclusions or its real
+and complex branches.
 
-| Manuscript result ID | Comparator configurations |
+| Manuscript result ID | Challenge statements |
 | --- | --- |
-| <a name="s2-sin-theta"></a>`S2-sin-theta` | [headline-sine](../../comparator/davis-kahan-source-headline-sine.json) |
-| <a name="s2-tan-theta"></a>`S2-tan-theta` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
-| <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [headline-sine](../../comparator/davis-kahan-source-headline-sine.json) |
-| <a name="s2-tan-two-theta"></a>`S2-tan-two-theta` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
-| <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [classification-complex](../../comparator/davis-kahan-source-classification-complex.json), [classification-real](../../comparator/davis-kahan-source-classification-real.json), [realization-complex](../../comparator/davis-kahan-source-realization-complex.json), [realization-real](../../comparator/davis-kahan-source-realization-real.json) |
-| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-4.1-prop"></a>`DK-4.1-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-4.1-cor"></a>`DK-4.1-cor` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [geometry](../../comparator/davis-kahan-source-geometry.json) |
-| <a name="dk-4.3-prop"></a>`DK-4.3-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [refutation](../../comparator/davis-kahan-source-refutation.json) |
-| <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-5.2-thm"></a>`DK-5.2-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [strong-cutoffs](../../comparator/davis-kahan-source-strong-cutoffs.json) |
-| <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-6.1-thm"></a>`DK-6.1-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-6.2-thm"></a>`DK-6.2-thm` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-6.3-thm"></a>`DK-6.3-thm` | [headline-tangent](../../comparator/davis-kahan-source-headline-tangent.json) |
-| <a name="dk-6.3-lem"></a>`DK-6.3-lem` | [norm-estimates](../../comparator/davis-kahan-source-norm-estimates.json) |
-| <a name="dk-8.1-thm"></a>`DK-8.1-thm` | [branch-selection](../../comparator/davis-kahan-source-branch-selection.json) |
-| <a name="dk-8.2-thm"></a>`DK-8.2-thm` | [branch-selection](../../comparator/davis-kahan-source-branch-selection.json) |
+| <a name="s2-sin-theta"></a>`S2-sin-theta` | [Sine estimate](HeadlineSine/Conformance.lean#L42) |
+| <a name="s2-tan-theta"></a>`S2-tan-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L36), [Ambient (real)](HeadlineTangent/Conformance.lean#L65), [Directed (complex)](HeadlineTangent/Conformance.lean#L85), [Directed (real)](HeadlineTangent/Conformance.lean#L103) |
+| <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [Directed and ambient double-angle sine estimates](HeadlineSine/Conformance.lean#L97) |
+| <a name="s2-tan-two-theta"></a>`S2-tan-two-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L150), [Ambient (real)](HeadlineTangent/Conformance.lean#L186), [Directed (complex)](HeadlineTangent/Conformance.lean#L217), [Directed (real)](HeadlineTangent/Conformance.lean#L240) |
+| <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [Existence, uniqueness, and positive diagonal blocks](Geometry/Conformance.lean#L54) |
+| <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [Existence criterion](Geometry/Conformance.lean#L85), [Nonuniqueness](Geometry/Conformance.lean#L91) |
+| <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [Forward (complex)](Geometry/Conformance.lean#L158), [Converse (complex)](Geometry/Conformance.lean#L170), [Forward (real)](Geometry/Conformance.lean#L192), [Converse (real)](Geometry/Conformance.lean#L204) |
+| <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [Complex](Geometry/Conformance.lean#L224), [Real](Geometry/Conformance.lean#L256) |
+| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [Classification (complex)](Geometry/Conformance.lean#L562), [Classification (real)](Geometry/Conformance.lean#L588), [Realization (complex)](Geometry/Conformance.lean#L478), [Realization (real)](Geometry/Conformance.lean#L495) |
+| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [Compact classification](Geometry/Conformance.lean#L285), [Realization with angle-zero multiplicities](Geometry/Conformance.lean#L369) |
+| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [Commutations](Geometry/Conformance.lean#L111), [Eigenvector rotation angle](Geometry/Conformance.lean#L120), [Maximal angle eigenspace](Geometry/Conformance.lean#L128) |
+| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [Reversal symmetry](Geometry/Conformance.lean#L140) |
+| <a name="dk-4.1-prop"></a>`DK-4.1-prop` | [Complex](NormEstimates/Conformance.lean#L474), [Real](NormEstimates/Conformance.lean#L502) |
+| <a name="dk-4.1-cor"></a>`DK-4.1-cor` | [Complex](NormEstimates/Conformance.lean#L36), [Real](NormEstimates/Conformance.lean#L124) |
+| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [Complex](Geometry/Conformance.lean#L311), [Real](Geometry/Conformance.lean#L327) |
+| <a name="dk-4.3-prop"></a>`DK-4.3-prop` | [Complex](NormEstimates/Conformance.lean#L57), [Real](NormEstimates/Conformance.lean#L145) |
+| <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [Refutation of the printed claim](Refutation/Conformance.lean#L14) |
+| <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [Banach-space Sylvester estimate](NormEstimates/Conformance.lean#L555) |
+| <a name="dk-5.2-thm"></a>`DK-5.2-thm` | [Complex](NormEstimates/Conformance.lean#L74), [Real](NormEstimates/Conformance.lean#L162) |
+| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [Complex](StrongCutoffs/Conformance.lean#L30), [Real](StrongCutoffs/Conformance.lean#L45) |
+| <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [Forward (complex)](NormEstimates/Conformance.lean#L251), [Forward (real)](NormEstimates/Conformance.lean#L291), [Converse (complex)](NormEstimates/Conformance.lean#L272), [Converse (real)](NormEstimates/Conformance.lean#L312) |
+| <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [Reflection pinch](NormEstimates/Conformance.lean#L211) |
+| <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [Symmetric sine estimate](NormEstimates/Conformance.lean#L226) |
+| <a name="dk-6.1-thm"></a>`DK-6.1-thm` | [Complex](NormEstimates/Conformance.lean#L93), [Real](NormEstimates/Conformance.lean#L181) |
+| <a name="dk-6.2-thm"></a>`DK-6.2-thm` | [Complex](NormEstimates/Conformance.lean#L357), [Real](NormEstimates/Conformance.lean#L379) |
+| <a name="dk-6.3-thm"></a>`DK-6.3-thm` | [Directed tangent (complex)](HeadlineTangent/Conformance.lean#L85), [Directed tangent (real)](HeadlineTangent/Conformance.lean#L103) |
+| <a name="dk-6.3-lem"></a>`DK-6.3-lem` | [Complex](NormEstimates/Conformance.lean#L407), [Real](NormEstimates/Conformance.lean#L425) |
+| <a name="dk-8.1-thm"></a>`DK-8.1-thm` | [Branch existence and compression (complex)](BranchSelection/Conformance.lean#L102), [Branch existence and compression (real)](BranchSelection/Conformance.lean#L202), [Spectral placement iff (complex)](BranchSelection/Conformance.lean#L49), [Spectral placement iff (real)](BranchSelection/Conformance.lean#L149), [Lower compression (complex)](BranchSelection/Conformance.lean#L73), [Lower compression (real)](BranchSelection/Conformance.lean#L173), [Upper eigenvalues (complex)](BranchSelection/Conformance.lean#L281), [Lower eigenvalues (complex)](BranchSelection/Conformance.lean#L298), [Upper eigenvalues (real)](BranchSelection/Conformance.lean#L361), [Lower eigenvalues (real)](BranchSelection/Conformance.lean#L380), [Upper gauge bound (complex)](BranchSelection/Conformance.lean#L315), [Lower gauge bound (complex)](BranchSelection/Conformance.lean#L334), [Upper gauge bound (real)](BranchSelection/Conformance.lean#L399), [Lower gauge bound (real)](BranchSelection/Conformance.lean#L421) |
+| <a name="dk-8.2-thm"></a>`DK-8.2-thm` | [Acute branch from residual smallness (complex)](BranchSelection/Conformance.lean#L638), [Acute branch from residual smallness (real)](BranchSelection/Conformance.lean#L665), [Perturbation bound (complex)](BranchSelection/Conformance.lean#L473), [Residual bound (complex)](BranchSelection/Conformance.lean#L508), [Perturbation bound (real)](BranchSelection/Conformance.lean#L543), [Residual bound (real)](BranchSelection/Conformance.lean#L578) |
 
 There are 75 distinct challenged declarations. The two directed tangent
 declarations serve both the Section 2 single-angle tangent result and

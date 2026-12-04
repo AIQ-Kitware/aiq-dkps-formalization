@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: all paper author-paper paper-figures counterexample-figure overleaf submission clean
+.PHONY: all paper author-paper blind-paper paper-figures counterexample-figure overleaf submission clean
 
 FIGURE_STYLE = scripts/figure_style.py math_symbol_colors.tex
 FIGURE_MODELS = ../../visualizations/dkvis
@@ -16,6 +16,9 @@ paper:
 
 author-paper:
 	latexmk -pdf -jobname=paper-author -pretex='\def\DKUseAuthorStyle{1}' paper.tex
+
+blind-paper:
+	latexmk -pdf -jobname=paper-blind -pretex='\def\DKAnonymousReview{1}' paper.tex
 
 overleaf: paper
 	$(PYTHON) scripts/package_manuscript.py overleaf
