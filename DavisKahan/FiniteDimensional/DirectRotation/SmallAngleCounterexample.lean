@@ -488,13 +488,6 @@ theorem kyFanSum_lt (theta : Real) (h0 : 0 < theta) (h1 : theta < Real.pi / 2) :
     nlinarith
   exact lt_of_pow_lt_pow_left₀ 2 (by positivity) hsquares
 
-/-- Orthogonal transformations of the real four-dimensional ambient space. -/
-abbrev Ortho4 := E4 ≃ₗᵢ[ℝ] E4
-
-/-- The trace norm of the full displacement from the identity on `E4`. -/
-def traceDisplacement (W : Ortho4) : ℝ :=
-  (LinearMap.id - W.toLinearMap).kyFanSum 4
-
 /-- The explicit four-dimensional competitor transports the source plane to
 its image, with both principal angles equal to `theta` and strictly less
 trace displacement than the canonical direct rotation. -/

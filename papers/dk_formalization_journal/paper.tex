@@ -1203,6 +1203,9 @@ Appendix~\ref{app:lean-guide} explains the general Lean syntax in the
 following theorem signature. In the formalization listings, the symbol
 \laaettr{} marks an omitted proof (``left as an exercise to the reader'');
 the complete machine-checked proofs are in the accompanying Lean source.
+The corresponding Comparator specifications
+are in \texttt{Challenge/Journal/Conformance.lean}, with the production
+theorems exposed by \texttt{Challenge/Journal/Leaderboard.lean}.
 
 \begin{theorem}[Sine-theta estimate]
 \label{thm:sine-theta}
@@ -1230,32 +1233,29 @@ operator-ideal norm. Whenever $\sym{sinTheta0}$ and $\sym{R}$ belong to its doma
   Table~\ref{tab:paper-lean-notation}. In particular, the Lean binder
   displayed here as \texttt{A0} names our $\sym{TrialOperator}$, not the
   distinct reference block $\sym{ReferenceBlock0}$.
-  The positive trial-coordinate sine is
+  The positive trial-coordinate sine \texttt{sinTheta0} is defined by
   \texttt{sourceDirectedSinThetaOperator E0 F0};
   \texttt{FormBoundedSylvesterGap} encodes the interval/exterior and ordered
   half-infinite separation hypotheses described above.},
   label={lst:dk-sintheta-headline}]
-theorem sinTheta_unbounded_formGap_whereDefinedUIN_rclike
+theorem sinTheta_unbounded_estimate
     [TopologicalSpace.SeparableSpace E]
     (N : NormalizedSymmetricOperatorIdealFamily K)
-    (A : LinearPMap K E E)
-    (A0 : LinearPMap K F F)
+    (A : LinearPMap K E E) (A0 : LinearPMap K F F)
     (Lambda1 : LinearPMap K G G)
     (E0 : ContinuousLinearMap K F E)
     (F0 : ContinuousLinearMap K H E)
     (F1 : ContinuousLinearMap K G E)
     (R : ContinuousLinearMap K F E)
-    (hA : IsSelfAdjoint A)
-    (hA0 : IsSelfAdjoint A0)
+    (hA : IsSelfAdjoint A) (hA0 : IsSelfAdjoint A0)
     (hLambda1 : IsSelfAdjoint Lambda1)
     (htrial : IsTrialResidual A A0 E0 R)
     (hexact : IsExactSpectralDecomposition A Lambda1 F0 F1)
-    (delta : Real) (hdelta : 0 < delta)
+    {delta : Real} (hdelta : 0 < delta)
     (hgap : FormBoundedSylvesterGap A0 Lambda1 delta) :
-    N.Mem (sourceDirectedSinThetaOperator E0 F0) ->
-    N.Mem R ->
-      delta * N.gaugeReal (sourceDirectedSinThetaOperator E0 F0) <=
-        N.gaugeReal R := by (*@\laaettr@*)
+    let sinTheta0 := sourceDirectedSinThetaOperator E0 F0
+    N.Mem sinTheta0 -> N.Mem R ->
+      delta * N.gaugeReal sinTheta0 <= N.gaugeReal R := by (*@\laaettr@*)
 \end{lstlisting}
 \end{minipage}\par
 

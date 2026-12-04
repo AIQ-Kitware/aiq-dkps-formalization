@@ -49,6 +49,7 @@ have_cmd() { command -v "$1" >/dev/null 2>&1; }
 
 need_cmd git
 need_cmd lake
+need_cmd python3
 
 mkdir -p "$TOOL_ROOT"
 
@@ -99,6 +100,17 @@ fi
 echo "Building comparator"
 (
     cd "$COMPARATOR_REPO"
+    # Materialize the pinned exporter before building Comparator's imports.
+    lake env true
+    # Lean 4.37 added a depth argument to Json.Parser.anyCore. Use the public
+    # JSON parser instead of that internal API in older exporter revisions.
+    python3 - <<'PY'
+from pathlib import Path
+p = Path('.lake/packages/lean4export/Export/Parse.lean')
+s = p.read_text()
+if 'Json.Parser.anyCore.run line' in s:
+    p.write_text(s.replace('Json.Parser.anyCore.run line', 'Json.parse line'))
+PY
     lake build comparator
 )
 

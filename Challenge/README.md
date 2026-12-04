@@ -59,6 +59,14 @@ them. The solution modules remain subject to the comparator's axiom policy.
 
 ---
 
+## Journal presentation
+
+`Challenge/Journal/` contains the four principal manuscript presentation
+theorems and the counterexample-to-refutation implication, separately from
+the historical 1970 exhibition. See
+[`Journal/README.md`](Journal/README.md) for the statements, shared vocabulary
+and the explicit Comparator invocation.
+
 ## Family 1 - `MathlibCandidate/` (historical candidate surfaces)
 
 These three theorem surfaces were the small opening set used by the historical Mathlib-readiness audit. Keep them for comparator/regression value; current reusable-library work targets Tau Ceti.

@@ -5,6 +5,7 @@ Authors: Jon Crall, GPT-6
 -/
 module
 
+public import DavisKahan.FiniteDimensional.DirectRotation.CounterexampleImplication
 public import DavisKahan.FiniteDimensional.DirectRotation.TraceRatio
 
 /-!
@@ -198,6 +199,71 @@ theorem directTrace_sharpRatio (theta : ℝ)
   rw [cos_half_mul_directTrace_eq_competitorTrace theta h0 h1]
   exact kyFanSum_displacement_W theta
     (Real.sin_pos_of_pos_of_lt_pi h0 (by linarith [Real.pi_pos])).le
+
+/-- Journal statement of the counterexample, independent of its construction.
+Every positive acute angle admits two real planes with those principal angles;
+the competitor attains the global trace minimum and beats the direct rotation. -/
+theorem directRotation_traceNorm_counterexample
+    (theta : ℝ) (hpos : 0 < theta) (hangle : theta < Real.pi / 2) :
+    ∃ (U V : Submodule ℝ E4) (hUV : Submodule.IsAcute U V) (W : Ortho4),
+      Module.finrank ℝ U = 2 ∧ Module.finrank ℝ V = 2 ∧
+      U.map W.toLinearMap = V ∧
+      U.principalAngles V 0 = theta ∧ U.principalAngles V 1 = theta ∧
+      traceDisplacement W = 4 * Real.sin theta ∧
+      traceDisplacement (directRotation U V hUV) = 8 * Real.sin (theta / 2) ∧
+      traceDisplacement W < traceDisplacement (directRotation U V hUV) ∧
+      ∀ Z : Ortho4, U.map Z.toLinearMap = V →
+        traceDisplacement W ≤ traceDisplacement Z := by
+  classical
+  have hc := cos_pos theta hpos hangle
+  have hs : 0 ≤ Real.sin theta :=
+    (Real.sin_pos_of_pos_of_lt_pi hpos (by linarith [Real.pi_pos])).le
+  let f : Fin 2 → E4 := fun j =>
+    EuclideanSpace.single (Fin.castLE (by decide : 2 ≤ 4) j) 1
+  have hon : Orthonormal ℝ f := by
+    have hall : Orthonormal ℝ (fun i : Fin 4 => EuclideanSpace.single i (1 : ℝ)) :=
+      EuclideanSpace.orthonormal_single
+    exact hall.comp _ (Fin.castLE_injective (by decide : 2 ≤ 4))
+  have hrange : Set.range f = {ShortRotationCounterexample.sv 0,
+      ShortRotationCounterexample.sv 1} := by
+    ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      fin_cases i <;> simp [f, ShortRotationCounterexample.sv]
+    · intro hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, rfl⟩
+  have hU : Module.finrank ℝ U4 = 2 := by
+    rw [ShortRotationCounterexample.U4, ← hrange,
+      finrank_span_eq_card hon.linearIndependent, Fintype.card_fin]
+  have hV : Module.finrank ℝ (V4 theta) = 2 :=
+    ((Wequiv theta).toLinearEquiv.finrank_map_eq U4).trans hU
+  have hchord : Real.sqrt (2 - 2 * Real.cos theta) = 2 * Real.sin (theta / 2) := by
+    rw [Real.sin_half_eq_sqrt hpos.le (by linarith [Real.pi_pos])]
+    rw [show (2 : ℝ) - 2 * Real.cos theta =
+        (2 : ℝ) ^ 2 * ((1 - Real.cos theta) / 2) by ring,
+      Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+  refine ⟨U4, V4 theta, acute theta hc, Wequiv theta, hU, hV, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa using principalAngles_eq theta hpos hangle (0 : Fin 4) (by norm_num)
+  · simpa using principalAngles_eq theta hpos hangle (1 : Fin 4) (by norm_num)
+  · exact kyFanSum_displacement_W theta hs
+  · change (LinearMap.id - (directRotation U4 (V4 theta) (acute theta hc)).toLinearMap).kyFanSum 4 = _
+    rw [kyFanSum_displacement_R theta hc, hchord]
+    ring
+  · exact kyFanSum_lt theta hpos hangle
+  · intro Z hZ
+    exact Wequiv_traceMinimizer theta hs Z hZ
+
+/-- The presentation theorem supplies exactly the named counterexample proposition. -/
+theorem directRotation_traceNorm_counterexample_spec : DirectRotationTraceNormCounterexample :=
+  directRotation_traceNorm_counterexample
+
+/-- Proposition 4.4 is refuted by the parameterized counterexample displayed in the journal. -/
+theorem journal_not_proposition4_4 : ¬ DavisKahanProposition4_4_Finite.{0} :=
+  directRotation_traceNorm_counterexample_implies_not_proposition4_4
+    directRotation_traceNorm_counterexample_spec
 
 end
 end SmallAngleCounterexample

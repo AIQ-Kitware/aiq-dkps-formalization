@@ -59,7 +59,7 @@ The companion `DavisKahan/Sources/DavisKahan1970/SineTheta/ExplicitSeparationPre
 
 In the **proof only**, `formGap` converts these hypotheses into `FormBoundedSylvesterGap` by matching each alternative with its existing constructor. For the interval/exterior branch, Lean unfolds the existing `RealSpectrumIntervalExteriorGap` definition when checking the constructor. This is a conversion of the same conditions, not a strengthening or weakening; the proof then applies `TauCeti.DavisKahan1970.sinTheta_unbounded_formGap_whereDefinedUIN_rclike`.
 
-The file **does not define the sine as an arbitrary projection block**: its conclusion names `sourceDirectedSinThetaOperator E₀ F₀`. That object is defined as `cfc Real.sin (sourceDirectedThetaOperator E₀ F₀)` in `DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean`, and a bridge theorem identifies it with the positive modulus of `(I-F₀F₀*)E₀`.
+The file **does not define the sine as an arbitrary projection block**: its conclusion names `sourceDirectedSinThetaOperator E₀ F₀`. That object is defined as `cfc Real.sin (sourceDirectedThetaOperator E₀ F₀)` in `DavisKahan/Sources/DavisKahan1970/SineTheta/PresentationVocabulary.lean`, and a bridge theorem identifies it with the positive modulus of `(I-F₀F₀*)E₀`.
 
 The source defines the directed angle through the **positive cosine overlap**, whereas the current generic Lean operator is reconstructed using `arcsin` of the **positive sine modulus**. The repository's `DavisKahan/Sources/DavisKahan1970/SineTheta/AngleIdentity.lean` proves the corresponding cosine/sine angle identification for canonical subspace coordinates. **The SME should examine whether this evidence establishes the intended identification in the arbitrary coordinate setup of the headline wrapper**, not merely equality of norms.
 
@@ -134,3 +134,19 @@ on the user's machine. This moved and renamed version has not been Lean-compiled
 in this environment (Lean and its dependency environment are unavailable).
 The mathematical hypotheses and conclusion are unchanged from the preceding
 explicit-separation version; verify the new module build before committing.
+
+
+## Journal presentation vocabulary (4 December 2026)
+
+`SineTheta/PresentationVocabulary.lean` now owns the unchanged trial-residual,
+exact-decomposition and directed-angle definitions; `Presentation.lean` imports
+that vocabulary and proves `sinTheta_unbounded_estimate` by the general
+`sinTheta_unbounded_formGap_whereDefinedUIN_rclike`. The journal challenge imports
+the vocabulary without importing either endpoint. The presentation retains both
+ideal-membership conditions and the three alternatives of `FormBoundedSylvesterGap`.
+The locally named sine is the positive trial-coordinate endomorphism obtained
+by continuous functional calculus, not the rectangular Sylvester block. The
+modulus identity and canonical angle correspondence above remain the semantic
+justification for the manuscript's equations. Comparator checks the exported
+types and axiom dependencies; this definition-level correspondence is a separate
+mathematical review obligation.

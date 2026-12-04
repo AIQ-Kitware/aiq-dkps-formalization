@@ -38,23 +38,6 @@ open scoped ENNReal Topology
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-/-- The positive principal angles, indexed by their original labels so
-equal positive angles retain their multiplicities. -/
-def positivePrincipalAngles (K L : Submodule ℝ E)
-    (j : {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j}) : ℝ :=
-  K.principalAngles L j.val
-
-/-- The actual displacement operators of the entire real orthogonal
-transport fiber. This includes all determinant classes and all mixing. -/
-def realTransportDisplacements (K L : Submodule ℝ E) : Set (E →L[ℝ] E) :=
-  (fun W : E →L[ℝ] E => 1-W) ''
-    {W | W ∈ unitary (E →L[ℝ] E) ∧ W * K.starProjection * star W = L.starProjection}
-
-/-- All Schatten power costs of real orthogonal transports from `K` onto `L`,
-for finite exponents `p ≥ 1`. Sum the displacement singular values raised to `p`. -/
-def realTransportCosts (p : ℝ) (K L : Submodule ℝ E) : Set ℝ :=
-  singularValuePowerSum p '' realTransportDisplacements K L
-
 /-- The literal spectral-power minimum over actual ambient transports. -/
 def realTransportPowerMinimum (p : ℝ) (K L : Submodule ℝ E) : ℝ :=
   singularValuePowerMinimum p (realTransportDisplacements K L)

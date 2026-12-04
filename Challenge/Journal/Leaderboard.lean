@@ -1,0 +1,15 @@
+/- # Production endpoints for the journal Comparator challenges -/
+module
+
+public import DavisKahan.Sources.DavisKahan1970.SineTheta.Presentation
+public import DavisKahan.FiniteDimensional.DirectRotation.TraceOptimality
+public import DavisKahan.FiniteDimensional.DirectRotation.RealNuclearMatching
+
+public section
+
+#print axioms TauCeti.DavisKahan1970.sinTheta_unbounded_estimate
+#print axioms TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample
+#print axioms TauCeti.DavisKahan.FiniteDimensional.RealTransport.real_nuclear_transport_matching
+#print axioms TauCeti.DavisKahan.FiniteDimensional.RealTransport.real_schatten_transport_matching
+
+#print axioms TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample_implies_not_proposition4_4

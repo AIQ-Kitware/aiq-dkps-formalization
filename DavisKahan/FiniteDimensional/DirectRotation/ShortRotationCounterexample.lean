@@ -5,7 +5,8 @@ Authors: Claude Fable 5, Jon Crall
 -/
 module
 
-public import DavisKahan.FiniteDimensional.DirectRotation.QNorm
+public import DavisKahan.FiniteDimensional.DirectRotation.Proposition44Vocabulary
+public import DavisKahan.FiniteDimensional.DirectRotation.CounterexampleVocabulary
 
 /-!
 # The short-rotation full-displacement claim is false
@@ -52,9 +53,6 @@ open scoped InnerProductSpace
 open Module (finrank)
 
 noncomputable section
-
-/-- The ambient space `ℝ⁴`. -/
-abbrev E4 := EuclideanSpace ℝ (Fin 4)
 
 /-- Standard basis vector. -/
 abbrev sv (i : Fin 4) : E4 := EuclideanSpace.single i 1
@@ -840,29 +838,6 @@ source claim *as stated* — "for every unitarily invariant norm" — that Ky Fa
 sum must be presented as an inhabitant of `UnitarilyInvariantSeminorm`, which is
 what `UnitarilyInvariantSeminorm.kyFan _ |>` supplies. -/
 
-/-- **The transcribed Davis--Kahan Proposition 4.4**, in the finite-dimensional
-specialization: over a real inner-product space, if the largest principal angle
-is at most `π/3`, then the direct rotation minimizes *every* unitarily
-invariant norm of the full displacement `1 - V`, over unitaries `V` carrying
-`U` onto `V`.
-
-This is a `Prop`-valued definition rather than a theorem because the assertion
-is false; see `not_davisKahanProposition4_4_Finite`.  The `Submodule.IsAcute` hypothesis
-is not an extra mathematical restriction: `Θ ≤ π/3` already excludes a right
-principal angle, and acuteness is what the direct-rotation constructor
-consumes. -/
-def DavisKahanProposition4_4_Finite : Prop :=
-  ∀ (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E]
-    (U V : Submodule ℝ E)
-    [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hacute : Submodule.IsAcute U V)
-    (_hshort : Submodule.principalAngles U V 0 ≤ Real.pi / 3)
-    (W : E ≃ₗᵢ[ℝ] E)
-    (_hmap : U.map W.toLinearMap = V)
-    (N : UnitarilyInvariantSeminorm ℝ E E),
-      N (LinearMap.id - (directRotation U V hacute).toLinearMap) ≤
-        N (LinearMap.id - W.toLinearMap)
 
 open ShortRotationCounterexample in
 /-- **The transcribed Proposition 4.4 is false**, in the "every unitarily

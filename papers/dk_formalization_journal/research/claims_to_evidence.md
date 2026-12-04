@@ -63,7 +63,7 @@ remains subject to the separate literature review.
 | All 29 targets have accepted semantic/source-correspondence review. | Same inventory: `semantic_certification = accepted` for every row; supporting audits under `DavisKahan/Sources/DavisKahan1970/Audits/`. | Semantic review is a separate claim from kernel acceptance. |
 | 28 Davis--Kahan targets are proved at reviewed source scope and Proposition 4.4 is refuted as printed. | Same inventory: 28 `disposition = proved_exact`; `DK-4.4-prop` has `disposition = refuted_as_transcribed`. | Do not summarize this as “29 theorems proved.” |
 | The selected sine-theta theorem covers the real/complex, unbounded, unitarily invariant norm formulation with finite and ordered half-infinite form-gap alternatives. | `DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean`, theorem `sinTheta_unbounded_formGap_whereDefinedUIN_rclike`; related definitions in the same source layer. | Describe only the hypotheses actually encoded. In particular, do not claim extra domain generality from the forward-inclusion formulation alone. |
-| The selected Lean sine-theta theorem is stated on a positive trial-coordinate `sin Theta0` operator, and its rectangular Sylvester representative has exactly that operator as its modulus. | `DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean`: `sourceDirectedSinThetaOperator`, `sourceDirectedSinThetaOperator_eq_modulus`, and `sinTheta_unbounded_formGap_whereDefinedUIN_rclike`; supporting review in `papers/dk_formalization_workshop/notes/SINE_THETA_NORM_SOURCE_REVIEW.md`. | Keep the operator types distinct: the rectangular block maps trial coordinates into the ambient space, while the positive sine is an endomorphism of trial coordinates. |
+| The selected Lean sine-theta theorem is stated on a positive trial-coordinate `sin Theta0` operator, and its rectangular Sylvester representative has exactly that operator as its modulus. | `DavisKahan/Sources/DavisKahan1970/SineTheta/PresentationVocabulary.lean`: `sourceDirectedSinThetaOperator`, `sourceDirectedSinThetaOperator_eq_modulus`; `Presentation.lean`: `sinTheta_unbounded_formGap_whereDefinedUIN_rclike`; supporting review in `papers/dk_formalization_workshop/notes/SINE_THETA_NORM_SOURCE_REVIEW.md`. | Keep the operator types distinct: the rectangular block maps trial coordinates into the ambient space, while the positive sine is an endomorphism of trial coordinates. |
 | Davis--Kahan Proposition 4.4 is false for every positive acute principal angle; every proposed positive angle cutoff is contradicted by an explicit real 4D pair. | `ShortRotationCounterexample.lean`; `SmallAngleCounterexample.lean`; `Section4SmallAngle.lean`, `arbitrarilySmall_fullDisplacement_refuted`. | The fixed `pi/4` example is a special case; the parameterized family is user-confirmed compiled. Phase adjustment itself occurs in Davis--Kahan Example 4.2. |
 | The printed proof of Proposition 4.4 uses an invalid full-displacement norm step. | `ShortRotationCounterexample.lean` and the source-review material surrounding Section 4. | State the failed inequality concretely rather than merely saying the proof has a gap. |
 | Four is the least real ambient dimension for a trace-norm counterexample under the printed short-angle hypotheses. | `DirectRotation/DimensionMinimality.lean`: `nuclear_directRotation_le_of_finrank_le_three`, `four_le_finrank_of_shortAngle_nuclear_counterexample`, `exists_four_dimensional_shortAngle_nuclear_counterexample`, and `isLeast_real_shortAngle_nuclear_counterexample_dimension`, all in `TauCeti.DavisKahan.FiniteDimensional`. | Acute pairs, largest principal angle at most `pi/3`, and all ambient real orthogonal transporters. The lower-dimensional comparison is specifically for the trace norm; the four-dimensional witnesses have arbitrarily small positive largest angle. This is a supplementary repair consequence, outside the 29-result denominator. |
@@ -107,7 +107,7 @@ its explicit separation of formal verification from source correspondence.
 
 | Claim | Evidence | Status in this revision |
 |---|---|---|
-| For every 0 < theta < pi/2 the two principal angles equal theta. | `counterexample.tex`, target frame and projection calculation; `SmallAngleCounterexample.explicit_traceNorm_counterexample` gives the named transport, angles and strict comparison. | Conventional proof and compiled Lean theorem; see submission/VALIDATION.md. |
+| For every 0 < theta < pi/2 the two principal angles equal theta. | `counterexample.tex`, target frame and projection calculation; `SmallAngleCounterexample.explicit_traceNorm_counterexample` gives the named transport, angles and strict comparison; `TraceOptimality.lean`, `directRotation_traceNorm_counterexample`, presents the corresponding existential statement with dimensions, exact costs and global optimality (see the journal verification checkpoint below). | Conventional proof and compiled Lean theorem; see submission/VALIDATION.md. |
 | The canonical direct displacement has trace norm 8 sin(theta/2); the competitor has 4 sin(theta). | `counterexample.tex`, polar-factor identification and singular-value lists. Lean lemmas `kyFanSum_displacement_R`, `kyFanSum_displacement_W` use the equivalent square-root form for the former. | Conventional proof, symbolic checks, and compiled Lean singular-value/trace lemmas. |
 | No positive largest-angle threshold repairs Proposition 4.4. | Mathematical corollary in `counterexample.tex`; `arbitrarilySmall_fullDisplacement_refuted`; source-facing alias in `Section4SmallAngle.lean`. | New result, separately tracked. Do not add a thirtieth historical source target. |
 | The 2005 Grassmann-space paper repeats the pi/3 extremal assertion. | Qiu--Zhang--Li, Section 5, item 3; `submission/LITERATURE_AUDIT.md`. | Particular item verified from author-uploaded text; no claim against the main metric theorems. |
@@ -641,3 +641,84 @@ These are research evidence updates for manuscript handoff. The checked
 manuscript, TeX fragments, bibliography, PDFs and visualizations were left
 unchanged in this iteration. Historical priority is not certified by the
 Lean proofs or the finite numerical diagnostic.
+
+
+## Journal presentation verification (4 December 2026)
+
+The second counterexample-implication overlay archive was not present under
+`/home/agent/Downloads`, and its named proposition/implication were absent from
+the initial working tree. The first overlay's vocabulary extraction and four
+presentation endpoints were present. This checkpoint repairs their module
+headers and completes the fifth comparison without changing the source claim.
+
+All five targets are listed in `comparator/challenge-journal.json`:
+
+| Declaration (namespace abbreviated) | Mathematical role |
+| --- | --- |
+| `DavisKahan1970.sinTheta_unbounded_estimate` | Real/complex separable Hilbert spaces, unbounded self-adjoint maps, trial residual, exact decomposition, all three form-gap alternatives, normalized symmetric ideal gauges where both operands belong to the ideal. |
+| `SmallAngleCounterexample.directRotation_traceNorm_counterexample` | Every positive acute angle; existential real planes in four dimensions with both principal angles, exact trace costs, strict improvement, and a global trace minimizer. |
+| `SmallAngleCounterexample.directRotation_traceNorm_counterexample_implies_not_proposition4_4` | Derives the refutation from the full counterexample hypothesis at π/6, using the Ky Fan 4 trace norm. |
+| `RealTransport.real_nuclear_transport_matching` | Attainment and global lower bound for the nuclear matching value on labelled positive principal angles. |
+| `RealTransport.real_schatten_transport_matching` | Attainment and global lower bound for real exponents 1 ≤ p < 2. |
+
+`CounterexampleVocabulary.DirectRotationTraceNormCounterexample` (in the
+`SmallAngleCounterexample` namespace) transparently states the complete
+parameterized specification. `directRotation_traceNorm_counterexample_spec`
+checks by direct application that the displayed theorem has that content.
+`journal_not_proposition4_4` applies the implication to this exhibited theorem.
+The implication imports only the counterexample vocabulary and the unchanged
+Proposition 4.4 transcription, now in `Proposition44Vocabulary.lean`. A Lean
+environment inspection after importing `CounterexampleImplication` confirmed
+that `ShortRotationCounterexample.U4`, `explicit_traceNorm_counterexample`, and
+`not_davisKahanProposition4_4_Finite` are absent. The proof therefore cannot invoke
+the independent fixed-angle refutation. It uses the hypothesis to obtain an
+acute pair at π/6, then contradicts the source claim's reverse trace inequality.
+
+The manuscript retains four displayed theorems in three Formalizations. The
+implication and its corollary are formal-development evidence, without another
+manuscript listing. Rendered pages 18, 24, and 29 were inspected for signatures,
+numbering, line breaks, and inline QED squares. The listings are readable ASCII
+transcriptions of the compiled declarations with surrounding typeclass context
+explained in their captions; they are not literal Unicode source copies.
+
+Verification commands and final results (all exit 0):
+
+```sh
+scripts/setup-lake-cache.sh --status
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 lake exe cache get
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 bash scripts/install_comparator_tools.sh
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 lake build Challenge.Journal.Conformance Challenge.Journal.Leaderboard
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 python3 scripts/check_comparator_signatures.py --no-build comparator/challenge-journal.json
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 bash scripts/run_challenge_comparator.sh --fake-landrun --config comparator/challenge-journal.json
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 lake build Challenge.MathlibCandidate.DavisKahan.Conformance Challenge.MathlibCandidate.DavisKahan.Leaderboard Challenge.DavisKahanSylvesterPiOverTwo.Conformance Challenge.DavisKahanSylvesterPiOverTwo.Leaderboard
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 python3 scripts/check_comparator_signatures.py --no-build comparator/candidate-03-davis-kahan.json comparator/challenge-davis-kahan-sylvester-pi-over-two.json
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 bash scripts/run_challenge_comparator.sh --fake-landrun --config comparator/candidate-03-davis-kahan.json --config comparator/challenge-davis-kahan-sylvester-pi-over-two.json
+make -C papers/dk_formalization_journal paper
+```
+
+The cache status reports an ext4 bind mount over virtiofs; it was preserved.
+Published Mathlib artifacts were restored into that cache, and missing Tau Ceti
+and local artifacts were built without changing dependency revisions.
+The installer initially failed on the exporter's obsolete internal JSON parser
+call; the installation script now substitutes the public `Json.parse` API
+before building, and installation was rerun successfully at this repository's
+Lean v4.37.0-rc1. Its output installs the usual environment file under
+`/home/agent/code/lean-tools/aiq-comparator-env.sh`.
+
+The journal preflight passes **5/5**, and actual Comparator execution passes the
+complete five-target configuration in 190 seconds. The unchanged production
+axiom allowlist is `propext`, `Quot.sound`, `Classical.choice`; every journal
+endpoint's `#print axioms` lists only these. There are no expected-failure targets.
+Intentional challenge holes remain only in Conformance. The two regression
+configs pass actual Comparator execution (64 and 100 seconds respectively),
+and their three configured theorem signatures pass preflight. Lean's default
+kernel accepts each exported solution.
+
+Environment limitation: Go/landrun is unavailable, so these runs use the
+repository's documented `--fake-landrun` option. This removes the exporter
+sandbox, not the type comparison or proof verification. `enable_nanoda: false`
+is unchanged in all three configurations; these results do not claim a second
+kernel replay. The paper builds to a 51-page PDF with no unresolved reference or
+citation failure. Comparator establishes exported type agreement and permitted
+proof dependencies; it does not replace semantic review of the mathematical
+vocabulary or authenticate historical priority.

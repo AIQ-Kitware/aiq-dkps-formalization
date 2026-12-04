@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge.Journal.Conformance",
+  "solution_module": "Challenge.Journal.Leaderboard",
+  "theorem_names": [
+    "TauCeti.DavisKahan1970.sinTheta_unbounded_estimate",
+    "TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample",
+    "TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample_implies_not_proposition4_4",
+    "TauCeti.DavisKahan.FiniteDimensional.RealTransport.real_nuclear_transport_matching",
+    "TauCeti.DavisKahan.FiniteDimensional.RealTransport.real_schatten_transport_matching"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
