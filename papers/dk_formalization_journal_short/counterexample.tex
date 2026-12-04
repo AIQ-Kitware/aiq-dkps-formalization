@@ -9,7 +9,7 @@ $\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$. Its full-displacement
 operator is $\sym{Identity}-\sym{Wcompetitor}$; the restricted-displacement
 operator $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$ tests only vectors
 in the source subspace.
-We use the trace norm $\dkTraceNorm{Z}=\sum_j \sym{SingularValue}(Z)$; the
+We use the trace norm $\dkTraceNorm{\sym{GenericNormOperator}}=\sum_j \sym{SingularValue}(\sym{GenericNormOperator})$; the
 trace-norm displacement of $\sym{Wcompetitor}$ is
 $\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}$.
 
@@ -29,9 +29,9 @@ The singular values of the overlap matrix are the principal cosines:
   \label{eq:history-principal-cosines}
 \end{equation}
 A singular value decomposition of the overlap matrix gives orthonormal
-bases of principal vectors $u_j\in\sym{Usource}$ and $v_j\in\sym{Vtarget}$
-with $\langle u_i,v_j\rangle=\delta_{ij}\cos\like{theta}{\symglyph{theta}_j}$.
-For each positive principal angle, $\sym{SpanOperator}\{u_j,v_j\}$ is the
+bases of principal vectors $\like{PrincipalSourceVector}{\symglyph{PrincipalSourceVector}_j}\in\sym{Usource}$ and $\like{PrincipalTargetVector}{\symglyph{PrincipalTargetVector}_j}\in\sym{Vtarget}$
+with $\langle \like{PrincipalSourceVector}{\symglyph{PrincipalSourceVector}_i},\like{PrincipalTargetVector}{\symglyph{PrincipalTargetVector}_j}\rangle=\like{KroneckerDelta}{\symglyph{KroneckerDelta}_{ij}}\cos\like{theta}{\symglyph{theta}_j}$.
+For each positive principal angle, $\sym{SpanOperator}\{\like{PrincipalSourceVector}{\symglyph{PrincipalSourceVector}_j},\like{PrincipalTargetVector}{\symglyph{PrincipalTargetVector}_j}\}$ is the
 corresponding principal plane.
 
 For a finite-dimensional acute pair, the direct rotation $\sym{Rrotation}$
@@ -57,8 +57,8 @@ $\sym{Usource},\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}\subset\sym{
 $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}} \sym{Usource}=\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$, such that both principal angles equal $\sym{theta}$ and
 the direct rotation $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ satisfies
 \begin{align}
- \|\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}\|_1&=4\sin\sym{theta},\label{eq:competitor-trace}\\
- \|\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}\|_1&=8\sin(\sym{theta}/2)>4\sin\sym{theta}.
+ \dkTraceNorm{\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}}&=4\sin\sym{theta},\label{eq:competitor-trace}\\
+ \dkTraceNorm{\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}}&=8\sin(\sym{theta}/2)>4\sin\sym{theta}.
  \label{eq:direct-trace}
 \end{align}
 Moreover, $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ attains
@@ -71,11 +71,11 @@ Put $\sym{CosAngle}=\cos\sym{theta}$, $\sym{SinAngle}=\sin\sym{theta}$, and let
 \[
  \sym{Jturn}=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\quad
  \sym{Cturn}=\cos(2\sym{theta})\sym{IdentityTwo}+\sin(2\sym{theta})\sym{Jturn},\quad
- \sym{Hmix}=\frac{1}{\sqrt2}\begin{pmatrix}\sym{IdentityTwo}&\sym{IdentityTwo}\\I_2&-\sym{IdentityTwo}\end{pmatrix}.
+ \sym{Hmix}=\frac{1}{\sqrt2}\begin{pmatrix}\sym{IdentityTwo}&\sym{IdentityTwo}\\\sym{IdentityTwo}&-\sym{IdentityTwo}\end{pmatrix}.
 \]
 Define
 \begin{equation}
- \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}=\sym{Hmix}\begin{pmatrix}\sym{Cturn}&0\\0&\sym{IdentityTwo}\end{pmatrix}\sym{Hmix}^T
+ \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}=\sym{Hmix}\begin{pmatrix}\sym{Cturn}&\sym{ZeroOperator}\\\sym{ZeroOperator}&\sym{IdentityTwo}\end{pmatrix}\sym{Hmix}^T
  =\begin{pmatrix}\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&-\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\\
                   -\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}+\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\end{pmatrix}.
  \label{eq:wtheta}
@@ -89,13 +89,13 @@ The first two columns of $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{t
 \]
 Since $\sym{CosAngle}\sym{IdentityTwo}+\sym{SinAngle}\sym{Jturn}$ is orthogonal, the columns of
 $\sym{Yframe}=\binom{\sym{CosAngle}\sym{IdentityTwo}}{\sym{SinAngle}\sym{Jturn}}$ form an orthonormal basis of $\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$.
-With $\sym{Xframe}=\binom{\sym{IdentityTwo}}{0}$, one has $\sym{Xframe}^T\sym{Yframe}=\sym{CosAngle}\sym{IdentityTwo}$.
+With $\sym{Xframe}=\binom{\sym{IdentityTwo}}{\sym{ZeroOperator}}$, one has $\sym{Xframe}^T\sym{Yframe}=\sym{CosAngle}\sym{IdentityTwo}$.
 Thus both principal cosines are $\sym{CosAngle}>0$, and both principal angles are
 $\sym{theta}$.
 
 The corresponding projections and canonical intertwiner are
 \[
- \sym{Psource}=\begin{pmatrix}\sym{IdentityTwo}&0\\0&0\end{pmatrix},\qquad
+ \sym{Psource}=\begin{pmatrix}\sym{IdentityTwo}&\sym{ZeroOperator}\\\sym{ZeroOperator}&\sym{ZeroOperator}\end{pmatrix},\qquad
  \sym{Qtarget}=\sym{Yframe}\sym{Yframe}^T=\begin{pmatrix}\like{CosAngle}{\symglyph{CosAngle}^2}\sym{IdentityTwo}&-\sym{SinAngle}\sym{CosAngle}\sym{Jturn}\\\sym{SinAngle}\sym{CosAngle}\sym{Jturn}&\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}\end{pmatrix},
 \]
 \begin{equation}
@@ -116,7 +116,7 @@ Consequently all four displacement singular values equal
 $\sqrt{2-2\sym{CosAngle}}=2\sin(\sym{theta}/2)$.
 
 On the other hand, \cref{eq:wtheta} shows that the singular values of
-$\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ are those of $(\sym{IdentityTwo}-\sym{Cturn})\oplus0_2$.
+$\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ are those of $(\sym{IdentityTwo}-\sym{Cturn})\oplus\sym{ZeroMatrixTwo}$.
 The identity
 $(\sym{IdentityTwo}-\sym{Cturn})^T(\sym{IdentityTwo}-\sym{Cturn})=4\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityTwo}$ gives the list
 $(2\sym{SinAngle},2\sym{SinAngle},0,0)$. The two trace formulas follow. Finally,
@@ -136,7 +136,7 @@ $\sym{Wcompetitor}\sym{Psource}=\sym{Qtarget}\sym{Wcompetitor}$ gives
 \]
 Since $2\sym{Psource}-\sym{Identity}$ is orthogonal, the triangle inequality
 and unitary invariance give
-$\|\sym{Psource}-\sym{Qtarget}\|_1\leq\|\sym{Identity}-\sym{Wcompetitor}\|_1$.
+$\dkTraceNorm{\sym{Psource}-\sym{Qtarget}}\leq\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}$.
 For our pair, the displayed projections satisfy
 $(\sym{Psource}-\sym{Qtarget})^2=\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityFour}$.
 Thus the trace-norm displacement is at least $4\sin\sym{theta}$, attained in
@@ -156,10 +156,10 @@ refutes our formal statement of Davis and Kahan's Proposition~4.4.
 \begin{lstlisting}[style=leanpaper,
   caption={The counterexample for every positive acute angle.
   \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its orthogonal
-  group. The hypothesis \texttt{hUV} states that the pair $U,V$ is acute, and
+  group. The hypothesis \texttt{hUV} states that the pair $\sym{Usource},\sym{Vtarget}$ is acute, and
   \texttt{directRotation U V hUV} is their direct rotation. Principal angles
   are indexed from zero. The function \texttt{traceDisplacement} gives the
-  trace-norm displacement $\dkTraceNorm{\sym{Identity}-W}$.},
+  trace-norm displacement $\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}$.},
   label={lst:prop44-refutation}]
 theorem directRotation_traceNorm_counterexample
     (theta : Real) (hpos : 0 < theta)
@@ -195,25 +195,25 @@ For $\sym{Kdisplacement}=\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor
 of the published comparison \citep[equation~(4.3)]{davis1970rotation}
 reads, in our notation,
 \[
- \|\sym{Kdisplacement}\|_{(\sym{KyFanEvenIndex})}\geq
- \sum_{k=1}^{\sym{KyFanEvenIndex}/2}\|\sym{Kdisplacement}\like{PrincipalPlaneProjectionBase}{\symglyph{PrincipalPlaneProjectionBase}_k}\|_{(2)},
+ \dkKyFanNorm{\sym{Kdisplacement}}{\sym{KyFanEvenIndex}}\geq
+ \sum_{k=1}^{\sym{KyFanEvenIndex}/2}\dkKyFanNorm{\sym{Kdisplacement}\like{PrincipalPlaneProjectionBase}{\symglyph{PrincipalPlaneProjectionBase}_k}}{2},
  \qquad \sym{KyFanEvenIndex}\ \text{even},
 \]
 where $\sym{KyFanNormNotation}$ is the Ky Fan $j$-norm and $\like{PrincipalPlaneProjectionBase}{\symglyph{PrincipalPlaneProjectionBase}_k}$ projects onto
 the $k$th principal plane. Choose $\sym{KyFanEvenIndex}=4$ and let
 $\sym{OmegaOne}$ and $\sym{OmegaTwo}$ project onto
-$\sym{SpanOperator}\{e_0,e_3\}$ and
-$\sym{SpanOperator}\{e_1,e_2\}$. These are principal planes for the pair.
+$\sym{SpanOperator}\{\like{StandardBasisVector}{\symglyph{StandardBasisVector}_0},\like{StandardBasisVector}{\symglyph{StandardBasisVector}_3}\}$ and
+$\sym{SpanOperator}\{\like{StandardBasisVector}{\symglyph{StandardBasisVector}_1},\like{StandardBasisVector}{\symglyph{StandardBasisVector}_2}\}$. These are principal planes for the pair.
 The comparison then requires
 \begin{equation}
- \|\sym{Kdisplacement}\|_{(4)}\geq
- \|\sym{Kdisplacement}\sym{OmegaOne}\|_{(2)}+\|\sym{Kdisplacement}\sym{OmegaTwo}\|_{(2)},
+ \dkKyFanNorm{\sym{Kdisplacement}}{4}\geq
+ \dkKyFanNorm{\sym{Kdisplacement}\sym{OmegaOne}}{2}+\dkKyFanNorm{\sym{Kdisplacement}\sym{OmegaTwo}}{2},
  \label{eq:dk43-false}
 \end{equation}
 Direct calculation gives
 \[
- \|\sym{Kdisplacement}\|_{(4)}=2\sqrt2,\qquad
- \|\sym{Kdisplacement}\sym{OmegaOne}\|_{(2)}=\|\sym{Kdisplacement}\sym{OmegaTwo}\|_{(2)}=2.
+ \dkKyFanNorm{\sym{Kdisplacement}}{4}=2\sqrt2,\qquad
+ \dkKyFanNorm{\sym{Kdisplacement}\sym{OmegaOne}}{2}=\dkKyFanNorm{\sym{Kdisplacement}\sym{OmegaTwo}}{2}=2.
 \]
 Thus \cref{eq:dk43-false} would imply $2\sqrt2\geq4$.
 The displayed matrix also gives
@@ -221,7 +221,7 @@ The displayed matrix also gives
  \DKRange(\sym{Kdisplacement}\sym{OmegaOne})
  =\DKRange(\sym{Kdisplacement}\sym{OmegaTwo})
  =\sym{CounterMovingPlane}
- =\sym{SpanOperator}\{e_0+e_2,e_1+e_3\}.
+ =\sym{SpanOperator}\{\like{StandardBasisVector}{\symglyph{StandardBasisVector}_0}+\like{StandardBasisVector}{\symglyph{StandardBasisVector}_2},\like{StandardBasisVector}{\symglyph{StandardBasisVector}_1}+\like{StandardBasisVector}{\symglyph{StandardBasisVector}_3}\}.
 \]
 The two restrictions have orthogonal input planes but the same output
 plane. Each has singular values $1,1$, whereas the full displacement has
@@ -234,7 +234,7 @@ ranges prevent that concatenation.
 Call a unitarily invariant norm $\sym{NormN}$ a $\sym{NormQ}$-norm when there is a unitarily
 invariant norm $\sym{NormM}$ satisfying
 \begin{equation}
- \sym{NormN}(Z)^2=\sym{NormM}(Z^*Z)\qquad\text{for every }Z.
+ \sym{NormN}(\sym{GenericNormOperator})^2=\sym{NormM}(\sym{GenericNormOperator}^*\sym{GenericNormOperator})\qquad\text{for every }\sym{GenericNormOperator}.
  \label{eq:qnorm-def}
 \end{equation}
 The Frobenius norm is a $\sym{NormQ}$-norm, with $\sym{NormM}$ the trace norm.

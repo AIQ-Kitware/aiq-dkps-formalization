@@ -197,8 +197,8 @@ which direct rotation fails to minimize trace-norm displacement. We identify
 the invalid singular-value comparison in their proof.
 For finite-dimensional acute pairs, direct rotation minimizes full displacement
 for Q-norms, including the Frobenius norm. A Q-norm is a unitarily invariant
-norm $N$ satisfying $N(Z)^2=M(Z^*Z)$ for some unitarily invariant norm $M$
-and all $Z$. We build on Mathlib and adapt
+norm $\sym{NormN}$ satisfying $\sym{NormN}(\sym{GenericNormOperator})^2=\sym{NormM}(\sym{GenericNormOperator}^*\sym{GenericNormOperator})$ for some unitarily invariant norm $\sym{NormM}$
+and all $\sym{GenericNormOperator}$. We build on Mathlib and adapt
 Spectra's projection-valued-measure and Borel-calculus constructions.
 Portions of our development were subsequently adapted into Tau Ceti.
 Using these foundations, we reduce minimization of trace-norm displacement
@@ -320,7 +320,7 @@ $\sym{F1}(\DKDom(\sym{Lambda1}))\subseteq\DKDom(\sym{Acurrent})$.
 The Lean structure \texttt{IsExactSpectralDecomposition} expresses these
 conditions together with
 \[
- \like{F0}{\symglyph{F0}^*}\sym{F1}=0,\qquad
+ \like{F0}{\symglyph{F0}^*}\sym{F1}=\sym{ZeroOperator},\qquad
  \sym{F0}\like{F0}{\symglyph{F0}^*}+\sym{F1}\like{F1}{\symglyph{F1}^*}=\sym{Identity}.
 \]
 
@@ -362,14 +362,14 @@ lies in
 
 \emph{Ordered separation:} for some real $b$, the operator forms satisfy either
 \[
- \sym{TrialOperator}\geq (b+\sym{delta})\sym{Identity},\quad \sym{Lambda1}\leq bI,
+ \sym{TrialOperator}\geq (b+\sym{delta})\sym{Identity},\quad \sym{Lambda1}\leq b\sym{Identity},
  \qquad\text{or}\qquad
- \sym{TrialOperator}\leq bI,\quad \sym{Lambda1}\geq (b+\sym{delta})\sym{Identity}.
+ \sym{TrialOperator}\leq b\sym{Identity},\quad \sym{Lambda1}\geq (b+\sym{delta})\sym{Identity}.
 \]
 The inequalities are quadratic-form inequalities on the respective operator
-domains. For example, $\sym{TrialOperator}\geq aI$ means
-$\langle \sym{TrialOperator}x,x\rangle\geq a\|x\|^2$ for every
-$x\in\DKDom(\sym{TrialOperator})$. Davis and Kahan's half-infinite spectral
+domains. For example, $\sym{TrialOperator}\geq a\sym{Identity}$ means
+$\langle \sym{TrialOperator}\sym{QuadraticFormVector},\sym{QuadraticFormVector}\rangle\geq a\|\sym{QuadraticFormVector}\|^2$ for every
+$\sym{QuadraticFormVector}\in\DKDom(\sym{TrialOperator})$. Davis and Kahan's half-infinite spectral
 interval hypotheses, such as $(-\infty,b]$ and $[b+\sym{delta},\infty)$,
 imply these form bounds
 \citep[Section~6, discussion of unbounded operators]{davis1970rotation}.
@@ -379,17 +379,17 @@ of interval/exterior and ordered separation. The Lean predicate
 
 We use a normalized symmetric operator-ideal norm $\sym{NormN}$ on operators
 between Hilbert spaces, with rank-one normalization
-$\sym{NormN}(uv^*)=\|u\|\,\|v\|$. The $j$th approximation number of a bounded
-operator $T$ is the infimum of $\dkOperatorNorm{T-B}$ over bounded operators
-$B$ of rank less than $j$, for $j\geq1$. The Ky Fan $k$-sum
-$\dkKyFanNorm{T}{k}$ is the sum of the first $k$ approximation numbers
+$\sym{NormN}(\sym{RankOneLeftVector}\sym{RankOneRightVector}^*)=\|\sym{RankOneLeftVector}\|\,\|\sym{RankOneRightVector}\|$. The $j$th approximation number of a bounded
+operator $\sym{GenericBoundedOperator}$ is the infimum of $\dkOperatorNorm{\sym{GenericBoundedOperator}-\sym{ApproximationOperator}}$ over bounded operators
+$\sym{ApproximationOperator}$ of rank less than $j$, for $j\geq1$. The Ky Fan $k$-sum
+$\dkKyFanNorm{\sym{GenericBoundedOperator}}{k}$ is the sum of the first $k$ approximation numbers
 (the $k$ largest singular values in finite dimension, padding with zeros if
 necessary). We assume Ky Fan dominance on the domain of $\sym{NormN}$:
 domination of all Ky Fan sums implies domination of the ideal norms when
 both are finite. This comparison does not assert
 ideal membership. The norm is invariant under isometries and taking the
 modulus, and satisfies the ideal law
-$\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. In particular,
+$\sym{NormN}(\sym{ApproximationOperator}\sym{GenericBoundedOperator})\leq\dkOperatorNorm{\sym{ApproximationOperator}}\sym{NormN}(\sym{GenericBoundedOperator})$. In particular,
 $\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ whenever the norm is finite.
 
 The symbol \laaettr{} denotes a proof omitted from the paper. The complete

@@ -30,7 +30,7 @@ for the set of orthogonal transporters.
 \label{thm:real-matching-example}
 For equal-dimensional real subspaces $\sym{MatchingSourceSubspace},\sym{MatchingTargetSubspace}$ as above,
 \begin{equation}\label{eq:real-nuclear-match}
-\min_{\substack{\sym{Wcompetitor}\in \sym{OrthogonalGroup}\\\sym{Wcompetitor}(\sym{MatchingSourceSubspace})=\sym{MatchingTargetSubspace}}}\|\sym{Identity}-\sym{Wcompetitor}\|_1
+\min_{\substack{\sym{Wcompetitor}\in \sym{OrthogonalGroup}\\\sym{Wcompetitor}(\sym{MatchingSourceSubspace})=\sym{MatchingTargetSubspace}}}\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}
 =
 \min_{\sym{Matching}\text{ a matching}}
 \left(
@@ -47,10 +47,10 @@ on the orthogonal transporters.
 For the corresponding Schatten norm problem, let $1\le p<2$ and define
 \[
  \like{PowerCost}{\symglyph{PowerCost}_p}(\sym{Wcompetitor})
-   =\|\sym{Identity}-\sym{Wcompetitor}\|_p^p
+   =\dkSchattenNorm{\sym{Identity}-\sym{Wcompetitor}}{p}^p
    =\sum_{j=1}^n \sym{TransportSingularValues}(\sym{Identity}-\sym{Wcompetitor})^p,
 \]
-where $\sym{TransportSingularValues}(T)$ is the $j$th singular value of $T$.
+where $\sym{TransportSingularValues}(\sym{GenericBoundedOperator})$ is the $j$th singular value of $\sym{GenericBoundedOperator}$.
 Write $\sym{MatchingPhaseCost}(t)=(2\sin(t/2))^p$ for $0\le t\le\sym{PiConstant}$.
 For each pair, order the labels so that
 $\like{theta}{\symglyph{theta}_i}\ge\like{theta}{\symglyph{theta}_j}$ and set
@@ -101,7 +101,7 @@ We formalized both theorems in Lean~4 (\cref{lst:real-transport-matching}).
   caption={The attained trace-norm and Schatten matching minima.
   Here \texttt{E} is a finite-dimensional real inner-product space.
   The set \texttt{realTransportCosts p K L} consists of the costs
-  $\|\sym{Identity}-\sym{Wcompetitor}\|_p^p$ for orthogonal transporters from $K$ onto $L$.
+  $\dkSchattenNorm{\sym{Identity}-\sym{Wcompetitor}}{p}^p$ for orthogonal transporters from $\sym{MatchingSourceSubspace}$ onto $\sym{MatchingTargetSubspace}$.
   The function \texttt{positivePrincipalAngles} indexes the positive angles
   with multiplicity. The matching minima are the right sides of
   \cref{eq:real-nuclear-match,eq:matching-power-equality}.
@@ -131,7 +131,7 @@ all-singleton cost $\sym{SingletonBaseline}=\sum_i \like{SingletonCost}{\symglyp
 \]
 Thus a matching $\sym{Matching}$ has cost
 \[
- \like{TraceCost}{\symglyph{TraceCost}(M)}=\sym{SingletonBaseline}-
+ \sym{TraceCost}(\sym{Matching})=\sym{SingletonBaseline}-
        \sum_{\{i,j\}\in\sym{Matching}}\sym{MatchingEdgeWeight}.
 \]
 Maximizing the sum of edge weights minimizes the cost. The empty matching
@@ -143,17 +143,17 @@ We prove the Schatten matching reduction for $1<p<2$ and then take the
 limit $p\downarrow1$.
 
 \emph{Step 1: Attainment.}
-Let $\like{Psource}{\symglyph{Psource}_K}$ and $\sym{MatchingTargetProjection}$ be the orthogonal
+Let $\sym{MatchingSourceProjection}$ and $\sym{MatchingTargetProjection}$ be the orthogonal
 projections onto the source and target subspaces. The nonempty set
 $\sym{FeasibleTransport}$ is compact by the closed constraint
-$\sym{Wcompetitor}\like{Psource}{\symglyph{Psource}_K}\sym{Wcompetitor}^T=\sym{MatchingTargetProjection}$
+$\sym{Wcompetitor}\sym{MatchingSourceProjection}\sym{Wcompetitor}^T=\sym{MatchingTargetProjection}$
 in $\sym{OrthogonalGroup}$. Continuity of
 $\like{PowerCost}{\symglyph{PowerCost}_p}$ gives a minimizer
 $\sym{Wcompetitor}\in\sym{FeasibleTransport}$.
 
 We seek an orthogonal decomposition
 $\sym{RealField}^n=\bigoplus_a\sym{MatchingBlock}$ in which each $\sym{MatchingBlock}$ is preserved by
-$\like{Psource}{\symglyph{Psource}_K}$, $\sym{MatchingTargetProjection}$, and $\sym{Wcompetitor}$.
+$\sym{MatchingSourceProjection}$, $\sym{MatchingTargetProjection}$, and $\sym{Wcompetitor}$.
 Consequently, the source and target split as the sums of their
 intersections with the $\sym{MatchingBlock}$, and
 \begin{equation}\label{eq:matching-block-additivity}
@@ -161,13 +161,13 @@ intersections with the $\sym{MatchingBlock}$, and
  =\sum_a\like{PowerCost}{\symglyph{PowerCost}_p}(\sym{Wcompetitor}|_{\sym{MatchingBlock}}).
 \end{equation}
 The principal angles likewise combine with multiplicity: the compression
-$\like{Psource}{\symglyph{Psource}_K}\sym{MatchingTargetProjection}\like{Psource}{\symglyph{Psource}_K}$
+$\sym{MatchingSourceProjection}\sym{MatchingTargetProjection}\sym{MatchingSourceProjection}$
 is block diagonal, and its restriction to $\sym{MatchingSourceSubspace}$ has the
 squared principal cosines as eigenvalues.
 
 \emph{Step 2: Stationarity.}
 For any skew-symmetric $\sym{SkewDirection}$ commuting with
-$\like{Psource}{\symglyph{Psource}_K}$, the curve
+$\sym{MatchingSourceProjection}$, the curve
 $\sym{Wcompetitor}\exp(t\sym{SkewDirection})$ lies in $\sym{FeasibleTransport}$,
 so the cost derivative vanishes at $t=0$.
 
@@ -189,7 +189,7 @@ define the skew-symmetric spectral gradient by
  \sym{SpectralGradient}|_{\mathrm{plane}}
    =\sym{MatchingPhaseCost}'(\sym{MatchingPlanarAngle})\sym{Jturn}.
 \]
-Set $\sym{SpectralGradient}=0$ on the $+1$ and $-1$ eigenspaces. Thus $\sym{SpectralGradient}\sym{Wcompetitor}
+Set $\sym{SpectralGradient}=\sym{ZeroOperator}$ on the $+1$ and $-1$ eigenspaces. Thus $\sym{SpectralGradient}\sym{Wcompetitor}
 =\sym{Wcompetitor}\sym{SpectralGradient}$ on the whole space.
 Then for every skew-symmetric $\sym{SkewDirection}$,
 \begin{equation}\label{eq:matching-first-variation}
@@ -210,25 +210,25 @@ on a scalar line it is zero. These are the corresponding trace pairings
 in \cref{eq:matching-first-variation}.
 
 Take
-$\sym{SkewDirection}=\like{Psource}{\symglyph{Psource}_K}\sym{SpectralGradient}\like{Psource}{\symglyph{Psource}_K}$.
-It is skew-symmetric and commutes with $\like{Psource}{\symglyph{Psource}_K}$, so stationarity
+$\sym{SkewDirection}=\sym{MatchingSourceProjection}\sym{SpectralGradient}\sym{MatchingSourceProjection}$.
+It is skew-symmetric and commutes with $\sym{MatchingSourceProjection}$, so stationarity
 and cyclicity of trace give
 \[
  0=-\sym{TraceOperator}\bigl(
-      (\like{Psource}{\symglyph{Psource}_K}\sym{SpectralGradient}\like{Psource}{\symglyph{Psource}_K})^2
+      (\sym{MatchingSourceProjection}\sym{SpectralGradient}\sym{MatchingSourceProjection})^2
      \bigr)
-   =\|\like{Psource}{\symglyph{Psource}_K}\sym{SpectralGradient}\like{Psource}{\symglyph{Psource}_K}\|_F^2.
+   =\dkFrobeniusNorm{\sym{MatchingSourceProjection}\sym{SpectralGradient}\sym{MatchingSourceProjection}}^2.
 \]
-The same argument with $\sym{Identity}-\like{Psource}{\symglyph{Psource}_K}$ gives a zero
+The same argument with $\sym{Identity}-\sym{MatchingSourceProjection}$ gives a zero
 complementary diagonal block. Relative to
 $\sym{MatchingSourceSubspace}\oplus\sym{MatchingSourceSubspace}^{\perp}$, the gradient and source
 reflection thus have the forms
 \[
  \sym{SpectralGradient}
-  =\begin{pmatrix}0&\sym{GradientOffDiagonal}\\-\like{GradientOffDiagonal}{\symglyph{GradientOffDiagonal}^T}&0\end{pmatrix},
+  =\begin{pmatrix}\sym{ZeroOperator}&\sym{GradientOffDiagonal}\\-\like{GradientOffDiagonal}{\symglyph{GradientOffDiagonal}^T}&\sym{ZeroOperator}\end{pmatrix},
  \qquad
- \sym{Jreflect}=2\like{Psource}{\symglyph{Psource}_K}-\sym{Identity}
-  =\begin{pmatrix}\sym{Identity}&0\\0&-\sym{Identity}\end{pmatrix}.
+ \sym{Jreflect}=2\sym{MatchingSourceProjection}-\sym{Identity}
+  =\begin{pmatrix}\sym{Identity}&\sym{ZeroOperator}\\\sym{ZeroOperator}&-\sym{Identity}\end{pmatrix}.
 \]
 Hence
 $\sym{Jreflect}\sym{SpectralGradient}\sym{Jreflect}
@@ -243,7 +243,7 @@ $\sym{GradientComplexStructure}=\sym{SpectralGradient}/\sym{GradientLevel}$.
 Since $\sym{GradientComplexStructure}^2=-\sym{Identity}$ and $\sym{GradientComplexStructure}$ is orthogonal,
 it defines a complex structure on $\sym{GradientLevelSpace}$ by
 \[
- (a+ib)x=ax+b\sym{GradientComplexStructure}x.
+ (a+ib)\sym{MatchingLevelVector}=a\sym{MatchingLevelVector}+b\sym{GradientComplexStructure}\sym{MatchingLevelVector}.
 \]
 Since the transporter commutes with $\sym{GradientComplexStructure}$, it is
 unitary in this complex structure. The source reflection satisfies
@@ -281,22 +281,22 @@ The equations $\sym{GradientPhaseProjection}^*=\sym{GradientPhaseProjection}$ an
  \sym{ProjectionRealPart}^2-\sym{ProjectionImaginaryPart}^2=\sym{ProjectionRealPart},\qquad \sym{ProjectionRealPart}\sym{ProjectionImaginaryPart}+\sym{ProjectionImaginaryPart}\sym{ProjectionRealPart}=\sym{ProjectionImaginaryPart}.
 \]
 Since $\sym{GradientPhaseProjection}$ is an orthogonal projection,
-$0\le\langle\sym{ProjectionRealPart}x,x\rangle\le\|x\|^2$ for real $x$.
+$0\le\langle\sym{ProjectionRealPart}\sym{MatchingLevelVector},\sym{MatchingLevelVector}\rangle\le\|\sym{MatchingLevelVector}\|^2$ for real $\sym{MatchingLevelVector}$.
 The eigenvalues of $\sym{ProjectionRealPart}$ lie in $[0,1]$.
-If $\sym{ProjectionRealPart}u=\sym{ProjectionEigenvalue} u$, the last two identities imply
+If $\sym{ProjectionRealPart}\sym{MatchingProjectionEigenvector}=\sym{ProjectionEigenvalue} \sym{MatchingProjectionEigenvector}$, the last two identities imply
 \[
- \sym{ProjectionRealPart}(\sym{ProjectionImaginaryPart}u)=(1-\sym{ProjectionEigenvalue})\sym{ProjectionImaginaryPart}u,\qquad
- \sym{ProjectionImaginaryPart}^2u=-\sym{ProjectionEigenvalue}(1-\sym{ProjectionEigenvalue})u.
+ \sym{ProjectionRealPart}(\sym{ProjectionImaginaryPart}\sym{MatchingProjectionEigenvector})=(1-\sym{ProjectionEigenvalue})\sym{ProjectionImaginaryPart}\sym{MatchingProjectionEigenvector},\qquad
+ \sym{ProjectionImaginaryPart}^2\sym{MatchingProjectionEigenvector}=-\sym{ProjectionEigenvalue}(1-\sym{ProjectionEigenvalue})\sym{MatchingProjectionEigenvector}.
 \]
-For a unit $u$ with $0<\sym{ProjectionEigenvalue}<1$, set
-$\sym{ProjectionCoupling}=\sqrt{\sym{ProjectionEigenvalue}(1-\sym{ProjectionEigenvalue})}$ and $v=\sym{ProjectionImaginaryPart}u/\sym{ProjectionCoupling}$.
-The vectors $u,v$ are orthonormal and satisfy
+For a unit $\sym{MatchingProjectionEigenvector}$ with $0<\sym{ProjectionEigenvalue}<1$, set
+$\sym{ProjectionCoupling}=\sqrt{\sym{ProjectionEigenvalue}(1-\sym{ProjectionEigenvalue})}$ and $\sym{MatchingProjectionPartner}=\sym{ProjectionImaginaryPart}\sym{MatchingProjectionEigenvector}/\sym{ProjectionCoupling}$.
+The vectors $\sym{MatchingProjectionEigenvector},\sym{MatchingProjectionPartner}$ are orthonormal and satisfy
 \[
- \sym{ProjectionRealPart}u=\sym{ProjectionEigenvalue} u,\quad \sym{ProjectionRealPart}v=(1-\sym{ProjectionEigenvalue})v,\quad
- \sym{ProjectionImaginaryPart}u=\sym{ProjectionCoupling} v,\quad \sym{ProjectionImaginaryPart}v=-\sym{ProjectionCoupling} u.
+ \sym{ProjectionRealPart}\sym{MatchingProjectionEigenvector}=\sym{ProjectionEigenvalue} \sym{MatchingProjectionEigenvector},\quad \sym{ProjectionRealPart}\sym{MatchingProjectionPartner}=(1-\sym{ProjectionEigenvalue})\sym{MatchingProjectionPartner},\quad
+ \sym{ProjectionImaginaryPart}\sym{MatchingProjectionEigenvector}=\sym{ProjectionCoupling} \sym{MatchingProjectionPartner},\quad \sym{ProjectionImaginaryPart}\sym{MatchingProjectionPartner}=-\sym{ProjectionCoupling} \sym{MatchingProjectionEigenvector}.
 \]
 Their real span is invariant under $\sym{ProjectionRealPart}$ and $\sym{ProjectionImaginaryPart}$.
-For $\sym{ProjectionEigenvalue}=0$ or $1$, $\sym{ProjectionImaginaryPart}u=0$ and a
+For $\sym{ProjectionEigenvalue}=0$ or $1$, $\sym{ProjectionImaginaryPart}\sym{MatchingProjectionEigenvector}=\sym{ZeroVector}$ and a
 single eigenvector gives an invariant real line.
 The orthogonal complement of each invariant line or plane is invariant
 under $\sym{ProjectionRealPart},\sym{ProjectionImaginaryPart}$ by symmetry and skew-symmetry, respectively.
@@ -304,9 +304,9 @@ Induction gives an orthogonal decomposition into such lines and planes.
 
 The complex spans of these lines and planes are invariant under
 $\sym{GradientPhaseProjection},\sym{Jreflect}$, and $\sym{Wcompetitor}$, and hence under
-$\like{Psource}{\symglyph{Psource}_K}=(\sym{Jreflect}+\sym{Identity})/2$ and
+$\sym{MatchingSourceProjection}=(\sym{Jreflect}+\sym{Identity})/2$ and
 $\sym{MatchingTargetProjection}
- =\sym{Wcompetitor}\like{Psource}{\symglyph{Psource}_K}\sym{Wcompetitor}^T$.
+ =\sym{Wcompetitor}\sym{MatchingSourceProjection}\sym{Wcompetitor}^T$.
 The real coordinate vectors lie in the fixed space of the source reflection,
 and their images under $\sym{GradientComplexStructure}$ lie in its $-1$
 eigenspace. Thus a complex line gives a real two-dimensional block with
@@ -317,7 +317,7 @@ On $\ker\sym{SpectralGradient}$ the transporter is symmetric orthogonal,
 since the scalar derivative vanishes only at phases $0,\sym{PiConstant}$.
 Apply the two-projection decomposition
 \citep{halmos1969two}
-to $\like{Psource}{\symglyph{Psource}_K}$ and the projection onto its $-1$ eigenspace:
+to $\sym{MatchingSourceProjection}$ and the projection onto its $-1$ eigenspace:
 this gives real lines and planes preserved by both projections and the
 transporter. Replacing a one-dimensional $-1$ block by $+1$ preserves the source and
 target and decreases the cost by $2^p$. Hence only fixed lines and planes
@@ -385,7 +385,7 @@ $((\sym{TraceOperator}\sym{Wcompetitor})^2
    -\sym{TraceOperator}(\sym{Wcompetitor}^2))/2$.
 Orthogonality and determinant one make this polynomial reciprocal, so
 \begin{align*}
- \det(zI-\sym{Wcompetitor})
+ \det(z\sym{Identity}-\sym{Wcompetitor})
    &=\prod_{\sym{PhaseSignChoice}=\pm1}
        \bigl(z^2-2\cos(\sym{PairPhaseX}+\sym{PhaseSignChoice}\sym{PairPhaseY})z+1\bigr).
 \end{align*}
@@ -476,7 +476,7 @@ Since $\sym{DisplacementSize}^p$ converges uniformly to $\sym{DisplacementSize}$
 \[
  \sup_{\sym{Wcompetitor}\in\sym{FeasibleTransport}}
    \left|\like{PowerCost}{\symglyph{PowerCost}_p}(\sym{Wcompetitor})
-                  -\|\sym{Identity}-\sym{Wcompetitor}\|_1\right|
+                  -\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}\right|
  \le n\sup_{0\le\sym{DisplacementSize}\le2}|\sym{DisplacementSize}^p-\sym{DisplacementSize}|\ \longrightarrow\ 0.
 \]
 The minimum over $\sym{FeasibleTransport}$ therefore converges to the
