@@ -105,7 +105,7 @@ theorem theorem63Residual_apply_eq
     (theorem63Residual_eq_complementaryProjection T W)
   simp only [ContinuousLinearMap.comp_apply] at h
   rw [h]
-  exact Submodule.starProjection_orthogonal_apply _ _
+  exact Submodule.starProjection_orthogonal_val _
 
 omit [CompleteSpace H] in
 /-- Distance to a subspace is bounded by the distance to any of its members. -/
@@ -128,8 +128,8 @@ theorem exists_finiteDimensional_le_lt_approximationSingularValue
       c < ((K ∘L F.subtypeL).singularValue n : ℝ) := by
   classical
   obtain ⟨s, hcs, v, hv, hmod⟩ :=
-    (TauCeti.HasMinMaxLowerBound.lt_approximationNumber_iff_exists_finiteDimensional_lowerBound
-      TauCeti.HasMinMaxLowerBound.of_completeSpace (K ∘L Z.subtypeL) n hc0).mp hlt
+    TauCeti.hasMinMaxLowerBound_iff.mp TauCeti.HasMinMaxLowerBound.of_completeSpace
+      (K ∘L Z.subtypeL) n hc0 hlt
   have hspanfin : FiniteDimensional ℂ (Submodule.span ℂ (Set.range v)) :=
     FiniteDimensional.span_of_finite ℂ (Set.finite_range v)
   refine ⟨(Submodule.span ℂ (Set.range v)).map Z.subtype, inferInstance,
@@ -183,10 +183,10 @@ theorem approximationSingularValue_sineBlock_lt_one_of_finite
     have hb := approximationSingularValue_eq_finiteSourceSingularValue
       (theorem63DirectedSineBlock F V) ⟨n, hn⟩
     exact hb.trans_lt hlt
-  · have h0 := approximationSingularValue_eq_zero_of_finrank_le_complex
-      (Z := F) (theorem63DirectedSineBlock F V) (le_of_not_gt hn)
-    rw [h0]
-    exact one_pos
+  · have hrank : Module.rank ℂ F ≤ (n : Cardinal) := by
+      rw [← Module.finrank_eq_rank ℂ F]
+      exact_mod_cast Nat.le_of_not_lt hn
+    simp [(theorem63DirectedSineBlock F V).singularValue_eq_zero_of_rank_domain_le hrank]
 
 omit [CompleteSpace H] in
 /-- The Ritz residual of a subspace `F ≤ Z` is the restriction of the residual of `Z` plus

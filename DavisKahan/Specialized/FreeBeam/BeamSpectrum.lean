@@ -222,46 +222,10 @@ theorem beamOperator_affine_mem_and_zero (a b : ℂ) :
       beamOperator ⟨affineLp a b, h⟩ = 0 := by
   -- the resolvent fixes affine elements
   have hres : beamCoerciveFormData.resolvent (affineLp a b) = affineLp a b := by
-    rw [show beamCoerciveFormData.resolvent
-        = beamCoerciveFormData.embed ∘L beamCoerciveFormData.solutionOperator from rfl]
-    have hsol : beamCoerciveFormData.solutionOperator (affineLp a b) = affineV a b := by
-      rw [show beamCoerciveFormData.solutionOperator
-          = beamCoerciveFormData.formInverse ∘L
-            (ContinuousLinearMap.adjoint beamCoerciveFormData.embed) from rfl]
-      have hinv : beamCoerciveFormData.formInverse = 1 := by
-        rw [show beamCoerciveFormData.formInverse
-            = Ring.inverse beamCoerciveFormData.formOperator from rfl]
-        rw [show beamCoerciveFormData.formOperator = 1 from rfl]
-        exact Ring.inverse_one _
-      rw [ContinuousLinearMap.comp_apply, hinv]
-      rw [show (ContinuousLinearMap.adjoint beamCoerciveFormData.embed)
-          (affineLp a b) = affineV a b from adjoint_beamEmbed_affine a b]
-      rfl
-    rw [ContinuousLinearMap.comp_apply, hsol]
-    exact beamEmbed_affineV a b
-  have hmem : affineLp a b ∈ beamOperator.domain := by
-    rw [show beamOperator.domain
-        = LinearMap.range (beamCoerciveFormData.resolvent :
-            BeamL2 →ₗ[ℂ] BeamL2) from rfl]
-    exact ⟨affineLp a b, hres⟩
-  refine ⟨hmem, ?_⟩
-  -- the shifted operator fixes affine elements, so the beam operator kills them
-  have hshift : beamShiftedFormData.shiftedOperator ⟨affineLp a b, hmem⟩
-      = affineLp a b := by
-    have := Abstract.inversePartialMap_apply_R beamCoerciveFormData.resolvent
-      beamCoerciveFormData.resolvent_isSelfAdjoint
-      beamCoerciveFormData.resolvent_injective (affineLp a b)
-    have hsub : (⟨beamCoerciveFormData.resolvent (affineLp a b),
-        LinearMap.mem_range_self _ (affineLp a b)⟩ :
-          beamShiftedFormData.shiftedOperator.domain)
-        = ⟨affineLp a b, hmem⟩ := Subtype.ext hres
-    rw [← hsub]
-    exact this
-  have happly : beamOperator ⟨affineLp a b, hmem⟩
-      = beamShiftedFormData.shiftedOperator ⟨affineLp a b, hmem⟩
-        - affineLp a b :=
-    beamShiftedFormData.beamOperator_apply _
-  rw [happly, hshift, sub_self]
+    have h := DFunLike.congr_fun (Scalar.beamResolvent_eq (𝕜 := ℂ)) (affineLp a b)
+    exact h.trans (congrArg beamEmbed (adjoint_beamEmbed_affine a b)) |>.trans (beamEmbed_affineV a b)
+  obtain ⟨hmem, hB⟩ := beamShiftedFormData.exists_beamOperator_apply_of_resolvent_eq hres
+  exact ⟨hmem, hB.trans (sub_self _)⟩
 
 /-- Conversely, an element of the kernel is affine. -/
 theorem exists_affine_of_beamOperator_eq_zero {x : beamOperator.domain}
@@ -786,25 +750,13 @@ theorem nonneg_of_beamOperator_eigen {lam : ℝ} {x : beamOperator.domain}
 /-- The variational resolvent is the embedding composed with its own adjoint. -/
 theorem beamResolvent_eq :
     beamCoerciveFormData.resolvent
-      = beamEmbed.comp (ContinuousLinearMap.adjoint beamEmbed) := by
-  have h1 : beamCoerciveFormData.resolvent
-      = beamCoerciveFormData.embed ∘L beamCoerciveFormData.solutionOperator := rfl
-  have h2 : beamCoerciveFormData.solutionOperator
-      = beamCoerciveFormData.formInverse ∘L
-        ContinuousLinearMap.adjoint beamCoerciveFormData.embed := rfl
-  have h3 : beamCoerciveFormData.formInverse = 1 := by
-    rw [show beamCoerciveFormData.formInverse
-        = Ring.inverse beamCoerciveFormData.formOperator from rfl]
-    rw [show beamCoerciveFormData.formOperator = 1 from rfl]
-    exact Ring.inverse_one _
-  rw [h1, h2, h3]
-  rfl
+      = beamEmbed.comp (ContinuousLinearMap.adjoint beamEmbed) :=
+  Scalar.beamResolvent_eq (𝕜 := ℂ)
 
 /-- The variational resolvent is a compact operator. -/
 theorem isCompactOperator_beamResolvent :
-    IsCompactOperator beamCoerciveFormData.resolvent := by
-  rw [beamResolvent_eq]
-  exact isCompactOperator_beamEmbed.comp_clm (ContinuousLinearMap.adjoint beamEmbed)
+    IsCompactOperator beamCoerciveFormData.resolvent :=
+  beamCoerciveFormData.isCompactOperator_resolvent isCompactOperator_beamEmbed
 
 /-- **Inverting the resolvent eigenvalue relation.**  A nonzero scalar `mu` with
 `R u = mu • u` places `u` in the operator domain and makes it an eigenvector of the beam
@@ -814,30 +766,10 @@ theorem exists_beamOperator_apply_of_beamResolvent_smul {mu : ℂ} (hmu : mu ≠
     {u : BeamL2} (huv : beamCoerciveFormData.resolvent u = mu • u) :
     ∃ h : u ∈ beamOperator.domain,
       beamOperator ⟨u, h⟩ = (mu⁻¹ - 1) • u := by
-  set R := beamCoerciveFormData.resolvent with hR
-  -- the eigenvector is in the domain of the shifted operator
-  have humem : u ∈ beamOperator.domain := by
-    have hmem : u ∈ LinearMap.range ((R : BeamL2 →ₗ[ℂ] BeamL2)) := by
-      refine ⟨mu⁻¹ • u, ?_⟩
-      rw [show ((R : BeamL2 →ₗ[ℂ] BeamL2)) (mu⁻¹ • u) = R (mu⁻¹ • u) from rfl,
-        map_smul, huv, smul_smul, inv_mul_cancel₀ hmu, one_smul]
-    exact hmem
-  refine ⟨humem, ?_⟩
-  -- the shifted operator scales the eigenvector by `mu⁻¹`
-  have hRmu : R (mu⁻¹ • u) = u := by
+  have hRmu : beamCoerciveFormData.resolvent (mu⁻¹ • u) = u := by
     rw [map_smul, huv, smul_smul, inv_mul_cancel₀ hmu, one_smul]
-  have hshift : beamShiftedFormData.shiftedOperator ⟨u, humem⟩
-      = mu⁻¹ • u := by
-    have happ := Abstract.inversePartialMap_apply_R R
-      beamCoerciveFormData.resolvent_isSelfAdjoint
-      beamCoerciveFormData.resolvent_injective (mu⁻¹ • u)
-    have hsub : (⟨R (mu⁻¹ • u), LinearMap.mem_range_self _ _⟩ :
-        beamShiftedFormData.shiftedOperator.domain) = ⟨u, humem⟩ := Subtype.ext hRmu
-    exact (congrArg beamShiftedFormData.shiftedOperator hsub).symm.trans happ
-  have h : beamOperator ⟨u, humem⟩
-      = beamShiftedFormData.shiftedOperator ⟨u, humem⟩ - u :=
-    beamShiftedFormData.beamOperator_apply _
-  rw [h, hshift, sub_smul, one_smul]
+  obtain ⟨humem, hB⟩ := beamShiftedFormData.exists_beamOperator_apply_of_resolvent_eq hRmu
+  exact ⟨humem, hB.trans (by rw [sub_smul, one_smul])⟩
 
 /-- A fixed vector of the variational resolvent is affine: `1` is the resolvent eigenvalue
 that corresponds to the operator's zero mode. -/
@@ -874,8 +806,7 @@ theorem beamResolvent_eigenvalue_classify {mu : ℂ} (hmu : mu ≠ 0)
     exact inner_self_eq_norm_sq_to_K u
   have hsymm : ⟪beamOperator ⟨u, humem⟩, u⟫_ℂ
       = ⟪u, beamOperator ⟨u, humem⟩⟫_ℂ :=
-    ((TauCeti.LinearPMap.isSymmetric_iff _).mp
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint beamOperator_isSelfAdjoint))
+    beamOperator_isSelfAdjoint.isFormalAdjoint
         ⟨u, humem⟩ ⟨u, humem⟩
   have hreal : (starRingEnd ℂ) (mu⁻¹ - 1) = mu⁻¹ - 1 := by
     have hchain : (starRingEnd ℂ) (mu⁻¹ - 1) * ((‖u‖ : ℂ)) ^ 2
@@ -924,139 +855,37 @@ theorem beamResolvent_eigenvalue_classify {mu : ℂ} (hmu : mu ≠ 0)
     rw [show ((((1 + beta ^ 4)⁻¹ : ℝ)) : ℂ) = (((1 + beta ^ 4 : ℝ) : ℂ))⁻¹ from by
       push_cast; ring, ← hmuinv, inv_inv]
 
-/-- **Every real spectral point of the free beam is an eigenvalue.**  The free beam has no
-continuous or residual real spectrum at all: if `lam` is in `_root_.LinearPMap.realSpectrum beamOperator` then
-`B x = lam x` for some nonzero `x` in the domain.
-
-This is the Fredholm alternative for the compact variational resolvent, run in the direction
-that produces the eigenvector rather than in the direction that produces a containment.  If
-`(1 + lam)⁻¹` is *not* an eigenvalue of the resolvent it lies in the resolvent set, and
-rescaling turns the inverse of `(1+lam)⁻¹ - R` into a bounded two-sided inverse of `B - lam`,
-contradicting `lam ∈ realSpectrum`; if it *is* an eigenvalue, then
-`exists_beamOperator_apply_of_beamResolvent_smul` inverts it to an eigenvector of `B` for
-`((1+lam)⁻¹)⁻¹ - 1 = lam`. -/
+/-- Every real spectral point of the free beam is an eigenvalue. The spectral
+parameter of the shifted operator is `lam + 1`, and the compact variational
+resolvent has the corresponding eigenvalue `(lam + 1)⁻¹`. -/
 theorem exists_eigenvector_of_mem_realSpectrum_beamOperator {lam : ℝ}
     (hlam : lam ∈ _root_.LinearPMap.realSpectrum beamOperator) :
     ∃ x : beamOperator.domain, (x : BeamL2) ≠ 0 ∧
       beamOperator x = (lam : ℂ) • (x : BeamL2) := by
-  rw [TauCeti.LinearPMap.canonical_realSpectrum_eq_compl_realResolventSet] at hlam
-  by_contra hcon
-  push Not at hcon
-  set R := beamCoerciveFormData.resolvent with hRdef
-  set c : ℂ := 1 + (lam : ℂ) with hcdef
-  -- the shift operator `1 - c R` is invertible
-  have hunit : IsUnit ((1 : BeamL2 →L[ℂ] BeamL2) - c • R) := by
-    by_cases hc : c = 0
-    · rw [hc, zero_smul, sub_zero]
-      exact isUnit_one
-    · have hmu : c⁻¹ ≠ 0 := inv_ne_zero hc
-      rcases isCompactOperator_beamResolvent.hasEigenvalue_or_mem_resolventSet hmu with
-        hev | hres
-      · -- an eigenvalue at `c⁻¹` inverts to an eigenvector of `B` for `lam`
-        exfalso
-        obtain ⟨v, hvmem, hv0⟩ := hev.exists_hasEigenvector
-        have hveq : R v = c⁻¹ • v := by
-          have hv := hvmem
-          simp only [Module.End.mem_genEigenspace_one] at hv
-          exact hv
-        obtain ⟨hvdom, hbeam⟩ := exists_beamOperator_apply_of_beamResolvent_smul hmu hveq
-        have hcc : c⁻¹⁻¹ - 1 = (lam : ℂ) := by
-          rw [inv_inv, hcdef]
-          ring
-        refine hcon ⟨v, hvdom⟩ hv0 ?_
-        rw [← hcc]
-        exact hbeam
-      · -- otherwise `c⁻¹` is in the resolvent set, and we rescale
-        have hres' := spectrum.mem_resolventSet_iff.mp hres
-        have hkey : (1 : BeamL2 →L[ℂ] BeamL2) - c • R
-            = c • (algebraMap ℂ (BeamL2 →L[ℂ] BeamL2) c⁻¹ - R) := by
-          rw [smul_sub]
-          congr 1
-          rw [Algebra.algebraMap_eq_smul_one, smul_smul, mul_inv_cancel₀ hc, one_smul]
-        rw [hkey]
-        have hcu : IsUnit (algebraMap ℂ (BeamL2 →L[ℂ] BeamL2) c) :=
-          (IsUnit.map _ (isUnit_iff_ne_zero.mpr hc))
-        have := hcu.mul hres'
-        rwa [show algebraMap ℂ (BeamL2 →L[ℂ] BeamL2) c
-              * (algebraMap ℂ (BeamL2 →L[ℂ] BeamL2) c⁻¹ - R)
-            = c • (algebraMap ℂ (BeamL2 →L[ℂ] BeamL2) c⁻¹ - R) from by
-          rw [Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]] at this
-  -- assemble the two-sided inverse of `B - lam`
-  obtain ⟨U, hU⟩ := hunit
-  set S : BeamL2 →L[ℂ] BeamL2 := ↑U⁻¹ with hSdef
-  have hcommU : Commute R ↑U := by
-    rw [hU]
-    show R * ((1 : BeamL2 →L[ℂ] BeamL2) - c • R)
-      = ((1 : BeamL2 →L[ℂ] BeamL2) - c • R) * R
-    rw [mul_sub, sub_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc]
-  have hcommS : Commute R S := hcommU.units_inv_right
-  have hSU : S * ↑U = 1 := U.inv_mul
-  have hUS : (↑U : BeamL2 →L[ℂ] BeamL2) * S = 1 := U.mul_inv
-  apply hlam
-  rw [TauCeti.LinearPMap.mem_realResolventSet_iff]
-  refine ⟨R * S, ?_, ?_⟩
-  · -- left inverse on the domain
-    intro x
-    have hxdom : (x : BeamL2) ∈ beamOperator.domain := x.2
-    have hz := Abstract.R_inversePartialMap_apply R
-      beamCoerciveFormData.resolvent_isSelfAdjoint
-      beamCoerciveFormData.resolvent_injective x
-    set z : BeamL2 := beamShiftedFormData.shiftedOperator x with hzdef
-    have hRz : R z = (x : BeamL2) := hz
-    have hBx : beamOperator x - ((lam : ℝ) : ℂ) • (x : BeamL2)
-        = (↑U : BeamL2 →L[ℂ] BeamL2) z := by
-      have h1 : beamOperator x
-          = beamShiftedFormData.shiftedOperator x - (x : BeamL2) :=
-        beamShiftedFormData.beamOperator_apply x
-      have hUz : ((1 : BeamL2 →L[ℂ] BeamL2) - c • R) z = z - c • (x : BeamL2) := by
-        rw [sub_apply]
-        rw [show ((1 : BeamL2 →L[ℂ] BeamL2)) z = z from rfl,
-          show (c • R) z = c • (R z) from rfl, hRz]
-      rw [h1, hU, hUz, hcdef]
-      rw [add_smul, one_smul]
-      abel
-    calc (R * S) (beamOperator x - ((lam : ℝ) : ℂ) • (x : BeamL2))
-        = (R * S) ((↑U : BeamL2 →L[ℂ] BeamL2) z) := congrArg (R * S) hBx
-      _ = R ((S * ↑U) z) := rfl
-      _ = R z := by rw [hSU]; rfl
-      _ = (x : BeamL2) := hRz
-  · -- right inverse
-    intro y
-    have hmem : (R * S) y ∈ beamOperator.domain := by
-      have : (R * S) y = R (S y) := rfl
-      rw [this]
-      exact LinearMap.mem_range_self _ _
-    refine ⟨hmem, ?_⟩
-    have hshifted : beamShiftedFormData.shiftedOperator ⟨(R * S) y, hmem⟩
-        = S y := by
-      have happ := Abstract.inversePartialMap_apply_R R
-        beamCoerciveFormData.resolvent_isSelfAdjoint
-        beamCoerciveFormData.resolvent_injective (S y)
-      have hsub : (⟨R (S y), LinearMap.mem_range_self _ _⟩ :
-          beamShiftedFormData.shiftedOperator.domain) = ⟨(R * S) y, hmem⟩ :=
-        Subtype.ext rfl
-      exact (congrArg beamShiftedFormData.shiftedOperator hsub).symm.trans happ
-    have h1 : beamOperator ⟨(R * S) y, hmem⟩
-        = beamShiftedFormData.shiftedOperator ⟨(R * S) y, hmem⟩
-          - (R * S) y :=
-      beamShiftedFormData.beamOperator_apply _
-    have hfinal : S y - (R * S) y - ((lam : ℝ) : ℂ) • (R * S) y
-        = ((↑U : BeamL2 →L[ℂ] BeamL2) * S) y := by
-      rw [hU]
-      rw [show (((1 : BeamL2 →L[ℂ] BeamL2) - c • R) * S) y
-          = S y - c • (R (S y)) from by
-        rw [sub_mul, one_mul]
-        rfl]
-      rw [show ((R * S) y : BeamL2) = R (S y) from rfl, hcdef]
-      rw [add_smul, one_smul]
-      abel
-    calc beamOperator ⟨(R * S) y, hmem⟩
-          - ((lam : ℝ) : ℂ) • ((R * S) y)
-        = beamShiftedFormData.shiftedOperator ⟨(R * S) y, hmem⟩
-            - (R * S) y - ((lam : ℝ) : ℂ) • ((R * S) y) := by rw [h1]
-      _ = S y - (R * S) y - ((lam : ℝ) : ℂ) • (R * S) y := by rw [hshifted]
-      _ = ((↑U : BeamL2 →L[ℂ] BeamL2) * S) y := hfinal
-      _ = y := by rw [hUS]; rfl
+  let R := beamCoerciveFormData.resolvent
+  have hinj : Function.Injective R := beamCoerciveFormData.resolvent_injective
+  let c : ℂ := (lam : ℂ) + 1
+  have hshift : c ∈ (R.toLinearMap.toPMap ⊤).inverse.spectrum := by
+    have h := _root_.LinearPMap.mem_realSpectrum_iff.mp hlam
+    change (lam : ℂ) ∈ beamShiftedFormData.beamOperator.spectrum at h
+    rw [beamShiftedFormData.beamOperator_eq_subScalar, _root_.LinearPMap.mem_spectrum_iff,
+      TauCeti.LinearPMap.mem_resolventSet_subScalar_iff] at h
+    change (lam : ℂ) + 1 ∉ beamCoerciveFormData.associatedOperator.resolventSet at h
+    rw [beamCoerciveFormData.associatedOperator_eq_inverse] at h
+    exact (_root_.LinearPMap.mem_spectrum_iff _ _).mpr h
+  have hc : c ≠ 0 := by
+    intro h0
+    rw [h0] at hshift
+    exact (_root_.LinearPMap.mem_spectrum_iff _ _).mp hshift
+      (R.zero_mem_resolventSet_inverse_toPMap_top hinj)
+  have hev := (R.mem_spectrum_inverse_toPMap_top_iff_hasEigenvalue hinj
+    isCompactOperator_beamResolvent hc).mp hshift
+  obtain ⟨v, hvmem, hv0⟩ := hev.exists_hasEigenvector
+  have hveq : R v = c⁻¹ • v := by
+    simpa only [Module.End.mem_genEigenspace_one, ContinuousLinearMap.coe_coe] using hvmem
+  obtain ⟨hvdom, hbeam⟩ := exists_beamOperator_apply_of_beamResolvent_smul (inv_ne_zero hc) hveq
+  refine ⟨⟨v, hvdom⟩, hv0, ?_⟩
+  simpa only [inv_inv, c, add_sub_cancel_right] using hbeam
 
 /-- **The real spectrum of the free-beam operator**: contained in `{0}` together with the
 fourth powers of the characteristic roots.  Every spectral point is now an eigenvalue

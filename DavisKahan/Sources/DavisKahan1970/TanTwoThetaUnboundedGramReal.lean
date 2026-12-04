@@ -14,6 +14,10 @@ public import ForTauCeti.Analysis.InnerProductSpace.LinearPMap.Complexification
 
 public section
 
+open ContinuousLinearMap (toPointwiseConvergenceCLM)
+open scoped Topology
+open Filter
+
 open TauCeti.DavisKahan.Angle
 
 
@@ -31,7 +35,7 @@ its real sibling.
 
 ## Route
 
-The interior of the complex proof runs through `gramSpectralPVM`, whose model
+The interior of the complex proof runs through the Gram spectral measure, whose model
 operator is the Cayley transform `1 - (2 i) • resolvent A`; at `RCLike.I = 0`
 that formula degenerates rather than generalises, so an in-place `RCLike` edit of
 the complex argument is not available.  Instead the *data* is complexified and
@@ -80,7 +84,7 @@ Neither `IsCompressedDoubleAngleEigenbasis` nor any other attainment condition
 occurs in the hypotheses or in the transitive constant closure of any of the
 three (checked by traversing `ConstantInfo.value? (allowOpaque := true)` from the
 three endpoints: 56793 constants, zero hits, while the controls
-`gramSpectralPVM`, `GramSpectralBandModel` and `BoundedCutoff` are all present).
+the Gram spectral measure, `GramSpectralBandModel` and `BoundedCutoff` are all present).
 
 ## References
 
@@ -343,13 +347,19 @@ coordinates converge separately and `‖z‖ ≤ ‖re z‖ + ‖im z‖`. -/
 theorem stronglyTendsto_complexify {ι : Type*} {l : Filter ι}
     {F : Type v} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
     {T : ι → F →L[ℝ] F} {S : F →L[ℝ] F}
-    (h : TauCeti.ApproximationNumber.StronglyTendsto T l S) :
-    TauCeti.ApproximationNumber.StronglyTendsto (fun i => complexify (T i)) l
-      (complexify S) := by
+    (h : Tendsto
+      (toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) F F ∘ T) l
+      (𝓝 (toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) F F S))) :
+    Tendsto (fun i => toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) _ _ (complexify (T i))) l
+      (𝓝 (toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) _ _ (complexify S))) := by
+  apply PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mpr
   intro u
+  change Tendsto (fun i => complexify (T i) u) l (𝓝 (complexify S u))
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hre := h (re u)
-  have him := h (im u)
+  have hv (x : F) : Tendsto (fun i => T i x) l (𝓝 (S x)) :=
+    PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mp h x
+  have hre := hv (re u)
+  have him := hv (im u)
   rw [tendsto_iff_norm_sub_tendsto_zero] at hre him
   refine squeeze_zero (fun i => norm_nonneg _) (fun i => ?_)
     (by simpa using hre.add him)
@@ -437,14 +447,14 @@ omit [CompleteSpace E] [U.HasOrthogonalProjection] in
 `A + B` has `A`'s domain and acts coordinatewise, and so does its
 complexification, so the two ways of forming `(A + B)_ℂ` agree on the nose. -/
 theorem complexifyReal_addBounded (A : E →ₗ.[ℝ] E) (B : E →L[ℝ] E) :
-    TauCeti.LinearPMap.complexifyReal (TauCeti.LinearPMap.addBounded A B) =
-      TauCeti.LinearPMap.addBounded (TauCeti.LinearPMap.complexifyReal A) (complexify B) := by
+    TauCeti.LinearPMap.complexifyReal (B.toLinearMap +ᵥ A) =
+      ((complexify B).toLinearMap +ᵥ (TauCeti.LinearPMap.complexifyReal A)) := by
   refine _root_.LinearPMap.ext rfl ?_
   intro z hf hg
   refine RealComplexification.ext ?_ ?_
-  · change A ⟨re z, hg.1⟩ + B (re z) = A ⟨re z, hg.1⟩ + re (complexify B z)
+  · change B (re z) + A ⟨re z, hg.1⟩ = re (complexify B z) + A ⟨re z, hg.1⟩
     rw [re_complexify]
-  · change A ⟨im z, hg.2⟩ + B (im z) = A ⟨im z, hg.2⟩ + im (complexify B z)
+  · change B (im z) + A ⟨im z, hg.2⟩ = im (complexify B z) + A ⟨im z, hg.2⟩
     rw [im_complexify]
 
 omit [CompleteSpace E] in
@@ -452,9 +462,9 @@ omit [CompleteSpace E] in
 This is the transport of the paper's "`V` reduces `A + H`" hypothesis. -/
 theorem reducesSubspace_addBounded_complexifyReal
     {V : Submodule ℝ E} [V.HasOrthogonalProjection]
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V) :
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V) :
     _root_.LinearPMap.IsReducing
-      (TauCeti.LinearPMap.addBounded (TauCeti.LinearPMap.complexifyReal A) (complexify B))
+      ((complexify B).toLinearMap +ᵥ (TauCeti.LinearPMap.complexifyReal A))
       (complexifySubmodule V) := by
   rw [← complexifyReal_addBounded]
   exact reducesSubspace_complexifyReal hV
@@ -584,8 +594,9 @@ theorem gap_mul_kyFan_reflectionTangentCorner_le_two_mul_kyFan_real
     (hab : a < b) (hS1 : ‖U.offDiagBlock Z‖ < 1)
     {ι : Type*} {l : Filter ι} [l.NeBot] {σ : ι → ℝ} (hσ : ∀ i, 0 ≤ σ i)
     (Ω : ∀ i, TauCeti.BoundedCutoff A U (σ i))
-    (hstrong : TauCeti.ApproximationNumber.StronglyTendsto
-      (fun i => cutoffCorner (Ω i)) l (ContinuousLinearMap.id ℝ U))
+    (hstrong : Tendsto
+      (fun i => toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (cutoffCorner (Ω i))) l
+      (𝓝 (toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (ContinuousLinearMap.id ℝ U))))
     (k : ℕ) :
     (b - a) * ((reflectionTangentCorner U Z).kyFanGauge k : ℝ) ≤
       2 * ((reflectionResidualCorner U B).kyFanGauge k : ℝ) := by
@@ -657,12 +668,17 @@ theorem gap_mul_kyFan_reflectionTangentCorner_le_two_mul_kyFan_real
   have hS1' : ‖(complexifySubmodule U).offDiagBlock (complexify Z)‖ < 1 := by
     rw [offDiagonalPart_complexifySubmodule, norm_complexify]
     exact hS1
-  have hstrong' : TauCeti.ApproximationNumber.StronglyTendsto
-      (fun i => cutoffCorner (complexifyBoundedCutoff (Ω i))) l
-      (ContinuousLinearMap.id ℂ (complexifySubmodule U)) := by
+  have hstrong' : Tendsto
+      (fun i => toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) _ _
+        (cutoffCorner (complexifyBoundedCutoff (Ω i)))) l
+      (𝓝 (toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) _ _
+        (ContinuousLinearMap.id ℂ (complexifySubmodule U)))) := by
+    apply PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mpr
     intro z
-    have hbase := stronglyTendsto_complexify hstrong ((complexifySubmoduleEquiv U).symm z)
-    rw [complexify_id] at hbase
+    have hcomplexify := stronglyTendsto_complexify hstrong
+    rw [complexify_id] at hcomplexify
+    have hbase := PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mp hcomplexify
+      ((complexifySubmoduleEquiv U).symm z)
     have hcont := ((complexifySubmoduleEquiv U).continuous.continuousAt
       (x := (complexifySubmoduleEquiv U).symm z)).tendsto.comp hbase
     rw [(complexifySubmoduleEquiv U).apply_symm_apply z] at hcont
@@ -706,8 +722,9 @@ theorem gap_mul_kyFan_reflectionTangentCorner_le_two_mul_kyFan_ambient_real
     (hab : a < b) (hS1 : ‖U.offDiagBlock Z‖ < 1)
     {ι : Type*} {l : Filter ι} [l.NeBot] {σ : ι → ℝ} (hσ : ∀ i, 0 ≤ σ i)
     (Ω : ∀ i, TauCeti.BoundedCutoff A U (σ i))
-    (hstrong : TauCeti.ApproximationNumber.StronglyTendsto
-      (fun i => cutoffCorner (Ω i)) l (ContinuousLinearMap.id ℝ U))
+    (hstrong : Tendsto
+      (fun i => toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (cutoffCorner (Ω i))) l
+      (𝓝 (toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (ContinuousLinearMap.id ℝ U))))
     (k : ℕ) :
     (b - a) * ((reflectionTangentCorner U Z).kyFanGauge k : ℝ) ≤
       2 * (B.kyFanGauge k : ℝ) := by
@@ -740,8 +757,9 @@ theorem mem_and_gauge_le_reflectionTangentCorner_real
     (hab : a < b) (hS1 : ‖U.offDiagBlock Z‖ < 1)
     {ι : Type*} {l : Filter ι} [l.NeBot] {σ : ι → ℝ} (hσ : ∀ i, 0 ≤ σ i)
     (Ω : ∀ i, TauCeti.BoundedCutoff A U (σ i))
-    (hstrong : TauCeti.ApproximationNumber.StronglyTendsto
-      (fun i => cutoffCorner (Ω i)) l (ContinuousLinearMap.id ℝ U))
+    (hstrong : Tendsto
+      (fun i => toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (cutoffCorner (Ω i))) l
+      (𝓝 (toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) U U (ContinuousLinearMap.id ℝ U))))
     (hBmem : N.Mem (reflectionResidualCorner U B)) :
     N.Mem (((b - a) / 2 : ℝ) • reflectionTangentCorner U Z) ∧
       N.gaugeReal (((b - a) / 2 : ℝ) • reflectionTangentCorner U Z) ≤
@@ -849,11 +867,11 @@ theorem tanTwoTheta_unbounded_residual_opNorm_real
     TauCeti.LinearPMap.isSelfAdjoint_complexifyReal hA
   have hUeq : complexifySubmodule
         (TauCeti.LinearPMap.realSpecRange hA (Set.Iic c) measurableSet_Iic) =
-      TauCeti.LinearPMap.specRange hAc (Set.Iic c) measurableSet_Iic :=
+      ((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c) measurableSet_Iic).range :=
     complexifySubmodule_realSpecRange hA (Set.Iic c) measurableSet_Iic
   -- the transported hypotheses
   have hB' : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hAc (Set.Iic c) measurableSet_Iic)
+      (((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c) measurableSet_Iic).range)
       (complexify B) := hUeq ▸ isOddFor_complexifySubmodule hB
   have hZdom' := mapsDomainTo_complexifyReal hZdom
   have hZcomm' : ∀ x : (TauCeti.LinearPMap.complexifyReal A).domain,
@@ -870,7 +888,7 @@ theorem tanTwoTheta_unbounded_residual_opNorm_real
     · exact hZcomm ⟨im (y : RealComplexification E), hcoord.2⟩
   have hUa' : ∀ y : (TauCeti.LinearPMap.complexifyReal A).domain,
       (y : RealComplexification E) ∈
-        TauCeti.LinearPMap.specRange hAc (Set.Iic c) measurableSet_Iic →
+        ((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c) measurableSet_Iic).range →
       (⟪TauCeti.LinearPMap.complexifyReal A y,
           (y : RealComplexification E)⟫_ℂ).re ≤
         a * ‖(y : RealComplexification E)‖ ^ 2 := by
@@ -890,7 +908,7 @@ theorem tanTwoTheta_unbounded_residual_opNorm_real
     linarith
   have hUb' : ∀ y : (TauCeti.LinearPMap.complexifyReal A).domain,
       (y : RealComplexification E) ∈
-        (TauCeti.LinearPMap.specRange hAc (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(y : RealComplexification E)‖ ^ 2 ≤
         (⟪TauCeti.LinearPMap.complexifyReal A y,
           (y : RealComplexification E)⟫_ℂ).re := by
@@ -909,7 +927,7 @@ theorem tanTwoTheta_unbounded_residual_opNorm_real
     rw [hsplit, RealComplexification.norm_sq, mul_add]
     linarith
   have hxc : (ofReal x : RealComplexification E) ∈
-      TauCeti.LinearPMap.specRange hAc (Set.Iic c) measurableSet_Iic := by
+      ((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c) measurableSet_Iic).range := by
     rw [← hUeq, mem_complexifySubmodule]
     exact ⟨hx, Submodule.zero_mem _⟩
   -- the complex pointwise theorems, applied to the complexified data
@@ -920,14 +938,14 @@ theorem tanTwoTheta_unbounded_residual_opNorm_real
     ((complexify_isSelfAdjoint_iff Z).2 hZsa)
     (by rw [← complexify_mul, hZ2, complexify_one]) hZdom' hZcomm' hUa' hUb' hab hxc
   -- and the descent
-  have hoff : (TauCeti.LinearPMap.specRange hAc (Set.Iic c)
-        measurableSet_Iic).offDiagBlock (complexify Z) =
+  have hoff : (((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c)
+      measurableSet_Iic).range).offDiagBlock (complexify Z) =
       complexify ((TauCeti.LinearPMap.realSpecRange hA (Set.Iic c)
         measurableSet_Iic).offDiagBlock Z) := by
     rw [← offDiagonalPart_congr hUeq (complexify Z)]
     exact offDiagonalPart_complexifySubmodule _ Z
-  have hdiag : (TauCeti.LinearPMap.specRange hAc (Set.Iic c)
-        measurableSet_Iic).diagBlock (complexify Z) =
+  have hdiag : (((_root_.LinearPMap.spectralPVM _ hAc).proj (Set.Iic c)
+      measurableSet_Iic).range).diagBlock (complexify Z) =
       complexify ((TauCeti.LinearPMap.realSpecRange hA (Set.Iic c)
         measurableSet_Iic).diagBlock Z) := by
     rw [← diagonalPart_congr hUeq (complexify Z)]

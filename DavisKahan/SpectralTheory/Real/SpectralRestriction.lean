@@ -5,6 +5,7 @@ Authors: Jon Crall, OpenAI GPT-5.6 Thinking
 -/
 module
 
+public import ForTauCeti.Analysis.InnerProductSpace.BorelCalculus.Polarization
 public import DavisKahan.SpectralTheory.PartialMap.Complexification
 public import ForTauCeti.Analysis.InnerProductSpace.Complexification.FunctionalCalculus
 public import DavisKahan.SpectralTheory.Complexification.Subspace
@@ -294,17 +295,25 @@ fixes the diagonal measures; since indicator symbols are real, the four
 integrals are real and the polarisation sum is its own conjugate. -/
 theorem conjugateOperator_specProjection (A : E →ₗ.[ℝ] E) (hA : IsSelfAdjoint A)
     (S : Set ℝ) (hS : MeasurableSet S) :
-    conjugateOperator (TauCeti.LinearPMap.specProjection
-        (PartialMapComplexification.isSelfAdjoint_complexify hA) S hS)
-      = TauCeti.LinearPMap.specProjection
-          (PartialMapComplexification.isSelfAdjoint_complexify hA) S hS := by
+    conjugateOperator ((_root_.LinearPMap.spectralPVM _
+        (PartialMapComplexification.isSelfAdjoint_complexify hA)).proj S hS)
+      = (_root_.LinearPMap.spectralPVM _ (PartialMapComplexification.isSelfAdjoint_complexify
+          hA)).proj S hS := by
   set hAℂ := PartialMapComplexification.isSelfAdjoint_complexify hA with hhAc
   set hU := hAℂ.isStarNormal_cayley with hhU
-  set κ := TauCeti.LinearPMap.cayleyInv (PartialMapComplexification.complexify A) with hκ
-  have hSm : MeasurableSet (κ ⁻¹' S) := TauCeti.LinearPMap.measurable_cayleyInv (PartialMapComplexification.complexify A) hS
+  set κ : _root_.spectrum ℂ ((PartialMapComplexification.complexify A).cayley) → ℝ :=
+    Complex.inverseCayleyCoord ∘ Subtype.val with hκ
+  have hSm : MeasurableSet (κ ⁻¹' S) :=
+    (Complex.measurable_inverseCayleyCoord.comp measurable_subtypeVal) hS
   set ind : _root_.spectrum ℂ ((PartialMapComplexification.complexify A).cayley) → ℂ :=
     (κ ⁻¹' S).indicator (fun _ => (1 : ℂ)) with hind
-  -- the four polarisation integrals are real
+  have := hU
+  have hInd (w : _root_.spectrum ℂ ((PartialMapComplexification.complexify A).cayley)) :
+      BoundedBorelFunction.indicator
+        ((fun w : _root_.spectrum ℂ ((PartialMapComplexification.complexify A).cayley) =>
+          Complex.inverseCayleyCoord (w : ℂ)) ⁻¹' S)
+        ((Complex.measurable_inverseCayleyCoord.comp measurable_subtypeVal) hS) 1 w = ind w := by
+    by_cases hw : Complex.inverseCayleyCoord (w : ℂ) ∈ S <;> simp [hind, hκ, hw]
   have hIreal : ∀ η : Eℂ,
       (starRingEnd ℂ) (∫ w, ind w ∂((cfcHom hU).representationDiagMeasure η))
         = ∫ w, ind w ∂((cfcHom hU).representationDiagMeasure η) := by
@@ -315,12 +324,8 @@ theorem conjugateOperator_specProjection (A : E →ₗ.[ℝ] E) (hA : IsSelfAdjo
   -- Left as a `rw` chain on purpose: `simp only` with this same list fails to synthesize an
   -- instance that `rw` obtains from the rewritten form; simp normalises before the instance
   -- argument is determined.
-  -- The four unfolding steps that used to be spelled as bare definition names
-  -- (`specProjection`, `spectralPVM`, `toProjValMeasure_proj`, `specProj`) are now the single
-  -- `specProjection_eq_borelCalculus`: `rw` with a definition name needs that definition's
-  -- equation theorems, which are no longer generated for these module-system definitions.
   rw [conjugateOperator_apply, inner_conjugation_right, ← inner_conj_symm,
-    TauCeti.LinearPMap.specProjection_eq_borelCalculus hAℂ S hS,
+    hAℂ.spectralPVM_proj, ← ContinuousLinearMap.borelCalculus_indicator,
     TauCeti.BorelCalculus.inner_borelCalculus, TauCeti.BorelCalculus.inner_borelCalculus]
   -- move the conjugation through the four diagonal measures
   have h1 : conjugation ξ + conjugation ψ = conjugation (ξ + ψ) := (map_add _ _ _).symm
@@ -335,7 +340,9 @@ theorem conjugateOperator_specProjection (A : E →ₗ.[ℝ] E) (hA : IsSelfAdjo
     module
   -- The `rw` chain this replaced listed `pair` twice and `diagMeasure_conjugation` four
   -- times, once per occurrence; `simp only` reaches them all in one pass.
-  simp only [TauCeti.BorelCalculus.pair_def, h1, h2, h3, h4, diagMeasure_conjugation A hA]
+  simp only [ContinuousLinearMap.pair_def, ← ContinuousLinearMap.spectralPVM_diag,
+    ContinuousLinearMap.spectralPVM_eq_ofRepresentation, TauCeti.ProjValMeasure.ofRepresentation_diag,
+    hInd, h1, h2, h3, h4, diagMeasure_conjugation A hA]
   have e1 := hIreal (ξ + ψ)
   have e2 := hIreal (ξ + Complex.I • ψ)
   have e3 := hIreal (ξ - ψ)
@@ -358,11 +365,14 @@ theorem conjugatePVM_spectralPVM
   by
     apply TauCeti.ProjValMeasure.ext_of_diag
     intro ξ
-    rw [conjugatePVM_diag, TauCeti.LinearPMap.spectralPVM_def,
-      TauCeti.BorelCalculus.toProjValMeasure_diag, TauCeti.BorelCalculus.specDiag_def]
-    rw [TauCeti.BorelCalculus.toProjValMeasure_diag, TauCeti.BorelCalculus.specDiag_def]
-    exact congrArg (MeasureTheory.Measure.map (TauCeti.LinearPMap.cayleyInv
-      (PartialMapComplexification.complexify A)))
+    have hC := PartialMapComplexification.isSelfAdjoint_complexify hA
+    have := hC.isStarNormal_cayley
+    rw [conjugatePVM_diag, hC.spectralPVM_eq_map, TauCeti.ProjValMeasure.map_diag,
+      TauCeti.ProjValMeasure.map_diag, ContinuousLinearMap.spectralPVM_eq_ofRepresentation]
+    simp only [TauCeti.ProjValMeasure.ofRepresentation_diag]
+    exact congrArg (MeasureTheory.Measure.map fun
+      w : _root_.spectrum ℂ (PartialMapComplexification.complexify A).cayley =>
+        Complex.inverseCayleyCoord (w : ℂ))
       (diagMeasure_conjugation A hA ξ)
 
 /-- Every measurable spectral projection of a complexified real self-adjoint
@@ -435,7 +445,7 @@ theorem realSelfAdjointSpectralProjection_idem
     selfAdjointSpectralProjection
       (PartialMapComplexification.complexify A)
       (PartialMapComplexification.isSelfAdjoint_complexify hA) S hS = _
-  simp only [selfAdjointSpectralProjection, TauCeti.LinearPMap.specProjection_def]
+  simp only [selfAdjointSpectralProjection]
   exact (_root_.LinearPMap.spectralPVM _
     (PartialMapComplexification.isSelfAdjoint_complexify hA)).proj_idem S hS
 
@@ -448,7 +458,7 @@ theorem realSelfAdjointSpectralProjection_isSelfAdjoint
   apply RealComplexification.complexify_injective
   rw [TauCeti.RealComplexification.complexify_adjoint,
     complexify_realSelfAdjointSpectralProjection]
-  simp only [selfAdjointSpectralProjection, TauCeti.LinearPMap.specProjection_def]
+  simp only [selfAdjointSpectralProjection]
   exact (_root_.LinearPMap.spectralPVM _
     (PartialMapComplexification.isSelfAdjoint_complexify hA)).isSelfAdjoint_proj S hS
     |>.adjoint_eq
@@ -566,7 +576,7 @@ theorem realSelfAdjointSpectralProjection_compl
     RealComplexification.complexify_sub,
     RealComplexification.complexify_id,
     complexify_realSelfAdjointSpectralProjection]
-  simp only [selfAdjointSpectralProjection, TauCeti.LinearPMap.specProjection_def]
+  simp only [selfAdjointSpectralProjection]
   exact (_root_.LinearPMap.spectralPVM _
     (PartialMapComplexification.isSelfAdjoint_complexify hA)).proj_compl S hS
 

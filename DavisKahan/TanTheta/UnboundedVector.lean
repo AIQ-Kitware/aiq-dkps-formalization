@@ -63,7 +63,7 @@ opposite block of a symmetric partial map.  Closedness is not needed and is not
 assumed; only the particular vector in the orthogonal complement is required to
 lie in the operator domain. -/
 theorem norm_starProjection_symmetricPMap_le_of_mem_orthogonal
-    (A : H →ₗ.[ℂ] H) (hA : TauCeti.LinearPMap.IsSymmetric A)
+    (A : H →ₗ.[ℂ] H) (hA : A.IsFormalAdjoint A)
     {Z : Submodule ℂ H} [Z.HasOrthogonalProjection]
     (hZdom : Z ≤ A.domain)
     {ρ : ℝ} (hρ0 : 0 ≤ ρ)
@@ -86,7 +86,7 @@ theorem norm_starProjection_symmetricPMap_le_of_mem_orthogonal
       calc
         ⟪A ⟨w, hwdom⟩, z⟫_ℂ =
             ⟪w, A ⟨z, hzdom⟩⟫_ℂ :=
-          (LinearPMap.isSymmetric_iff _).mp hA ⟨w, hwdom⟩ ⟨z, hzdom⟩
+          hA ⟨w, hwdom⟩ ⟨z, hzdom⟩
         _ = ⟪w, A ⟨z, hzdom⟩ -
             Z.starProjection (A ⟨z, hzdom⟩)⟫_ℂ := by
           rw [inner_sub_right,
@@ -126,7 +126,7 @@ of the bounded proof, so the conclusion is unchanged:
 `delta * ‖x - P_V x‖ <= rho * ‖P_V x‖` for every `x` in `Z`.
 -/
 theorem tanTheta_unbounded_vector_of_centered_bounds
-    (A : H →ₗ.[ℂ] H) (hA : TauCeti.LinearPMap.IsSymmetric A)
+    (A : H →ₗ.[ℂ] H) (hA : A.IsFormalAdjoint A)
     {Z V : Submodule ℂ H} [Z.HasOrthogonalProjection]
     [V.HasOrthogonalProjection]
     (hZdom : Z ≤ A.domain)
@@ -423,7 +423,7 @@ theorem tanTheta_unbounded_exactSpectralIcc
     rw [hdomEq]
     exact h
   exact tanTheta_unbounded_vector_of_centered_bounds
-    (V := Wᗮ) (Z := Z) A (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hA) hZdom hVperpdom hVperpinv
+    (V := Wᗮ) (Z := Z) A hA.isFormalAdjoint hZdom hVperpdom hVperpinv
       (halfWidth := (β - α) / 2)
       (center := (α + β) / 2)
       (δ := δ) (ρ := ρ)

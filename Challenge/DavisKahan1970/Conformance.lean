@@ -78,13 +78,8 @@ universe u
 
 section SinThetaFinite
 
--- The binder order here is not the one the rest of this namespace uses, and it
--- must not be changed to match.  `partIII_sinTheta_residual_uiNorm` is an alias
--- for `TauCeti.sinTheta_residual_le`, whose module declares `𝕜` and `E` in
--- separate `variable` lines, so `[RCLike 𝕜]` occupies an earlier telescope slot
--- than it would under the combined `variable {𝕜 E : Type*}` below.  The
--- comparator compares the fully explicit type, in which that slot is visible, so
--- the two layouts are different statements to it.
+-- The separate variable declarations preserve the binder order of the
+-- paper-facing `partIII_sinTheta_residual_uiNorm` theorem for comparison.
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [FiniteDimensional 𝕜 E]
@@ -99,7 +94,7 @@ theorem partIII_sinTheta_residual_uiNorm
     {A : E →ₗ[𝕜] E} (hA : A.IsSymmetric) {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {a b δ : ℝ} (hδ : 0 < δ)
+    {a b δ : ℝ} (_hδ : 0 < δ)
     (hMspec : Module.End.PointSpectrumIn M ⊤ (Set.Icc a b))
     (hAspec : Module.End.PointSpectrumIn A Uᗮ {lam | lam ∉ Set.Ioo (a - δ) (b + δ)}) :
     δ * N (_root_.TauCeti.sinThetaEmbedding U X) ≤
@@ -149,7 +144,7 @@ theorem partIII_tanTheta_uiNorm
     (hAspec : Module.End.PointSpectrumIn A Uᗮ (Set.Ici (α + δ)))
     (tanTheta0 : F →ₗ[𝕜] E)
     (htan : tanTheta0.singularValues =
-      (approximateSubspace X).principalTangents U) :
+      X.toLinearMap.range.principalTangents U) :
     δ * N tanTheta0 ≤ N (ritzResidual A X) := by
   sorry
 
@@ -422,10 +417,10 @@ theorem sinTwoTheta_directed_boundedResidual_blockRepresentative_symmetricNormin
     (hUspec' : ∀ x ∈ spectrum ℝ (compressOperator Uᗮ A),
       x ≤ a - d ∨ b + d ≤ x)
     (M : V →L[ℂ] V)
-    (hMem : N.Mem (DavisKahan.residual A V.subtypeL M)) :
+    (hMem : N.Mem (A.sylvester M V.subtypeL)) :
     N.Mem (sinTwoThetaIdealBlock U V) ∧
       d * N.gauge (sinTwoThetaIdealBlock U V) ≤
-        2 * N.gauge (DavisKahan.residual A V.subtypeL M) := by
+        2 * N.gauge (A.sylvester M V.subtypeL) := by
   sorry
 
 section SinTwoThetaWholeSpace
@@ -524,32 +519,32 @@ theorem tanTwoTheta_unbounded_directedResidual_symmetricNorming_exactPaper
     {A : G →ₗ.[ℂ] G} {B Z : G →L[ℂ] G} {a b c : ℝ}
     (hA : IsSelfAdjoint A)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hZsa : IsSelfAdjoint Z) (hZ2 : Z * Z = 1)
     (hZdom : TauCeti.LinearPMap.MapsDomainTo A A Z)
     (hZcomm : ∀ x : A.domain,
       A ⟨Z (x : G), hZdom x⟩ + B (Z (x : G)) = Z (A x) + Z (B (x : G)))
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b)
     (hRmem : N.Mem (blockCompression
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)) :
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)) :
     IsUnit
-        ((TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock Z *
-          (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock Z) ∧
+        ((((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock Z *
+          (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock Z) ∧
       N.Mem (reflectionTangentCorner
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) Z) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) Z) ∧
       (b - a) * N.gauge (reflectionTangentCorner
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) Z) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) Z) ≤
         2 * N.gauge (blockCompression
-          (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ
-          (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B) := by
+          (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ
+          (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B) := by
   sorry
 
 /-- Best currently proved ambient branch-free `tan 2Theta` endpoint.  The

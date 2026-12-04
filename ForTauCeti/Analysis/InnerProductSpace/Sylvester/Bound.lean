@@ -5,6 +5,8 @@ Authors: Jon Crall, Claude Fable 5
 -/
 module
 
+public import TauCeti.Analysis.InnerProductSpace.QuadraticForm.OpNorm
+public import TauCeti.Analysis.InnerProductSpace.Sylvester.Basic
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 /-! # An operator-norm bound for the Sylvester equation
@@ -37,11 +39,8 @@ taken in the `LinearMap.IsSymmetric` sense, with no reference to adjoints.
 
 ## Main results
 
-* `TauCeti.ContinuousLinearMap.norm_le_of_abs_re_inner_map_self_le`: a
-  symmetric operator with `|re ⟪C x, x⟫| ≤ κ * ‖x‖ ^ 2` has `‖C‖ ≤ κ`.
-* `TauCeti.ContinuousLinearMap.opNorm_le_div_of_comp_add_comp_eq`: the
-  coercive (Lyapunov) form, `‖X‖ ≤ ‖Y‖ / (2 * δ)`.
-* The separated operator-norm case is provided directly by Tau Ceti's
+* The Lyapunov and separated operator-norm cases use TauCeti's
+  `add_mul_norm_le_norm_comp_add_comp` and
   `mul_norm_le_norm_sylvester_apply_of_le_re_inner_of_re_inner_le`.
 
 ## References
@@ -64,21 +63,6 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
 
 namespace ContinuousLinearMap
-
-/-- A symmetric operator whose quadratic form is bounded by `κ * ‖x‖ ^ 2` in
-absolute value has operator norm at most `κ`.  Quantitative counterpart of
-`ContinuousLinearMap.norm_eq_iSup_rayleighQuotient`. -/
-theorem norm_le_of_abs_re_inner_map_self_le {C : E →L[𝕜] E} (hC : C.IsSymmetric)
-    {κ : ℝ} (hκ : 0 ≤ κ) (h : ∀ x, |RCLike.re ⟪C x, x⟫_𝕜| ≤ κ * ‖x‖ ^ 2) : ‖C‖ ≤ κ := by
-  rw [C.norm_eq_iSup_rayleighQuotient hC]
-  refine ciSup_le fun x => ?_
-  -- names the application so the norm bound applies to it directly.
-  change |C.reApplyInnerSelf x / ‖x‖ ^ 2| ≤ κ
-  rcases eq_or_ne x 0 with rfl | hx
-  · simpa [ContinuousLinearMap.reApplyInnerSelf_apply] using hκ
-  · rw [ContinuousLinearMap.reApplyInnerSelf_apply, abs_div, abs_sq,
-      div_le_iff₀ (by positivity)]
-    exact h x
 
 section SylvesterBound
 
@@ -121,16 +105,18 @@ Sylvester bounds. -/
 private theorem norm_opNorm_smul_one_sub_le (hA : A.IsSymmetric) {δ : ℝ} (hδA : δ ≤ ‖A‖)
     (hAc : ∀ x, δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪A x, x⟫_𝕜) :
     ‖(‖A‖ : 𝕜) • (1 : E →L[𝕜] E) - A‖ ≤ ‖A‖ - δ := by
-  refine norm_le_of_abs_re_inner_map_self_le (isSymmetric_ofReal_smul_one_sub hA ‖A‖)
-    (by linarith) fun x => ?_
+  refine _root_.ContinuousLinearMap.norm_le_of_forall_norm_eq_one_abs_re_inner_map_self_le
+    _ (isSymmetric_ofReal_smul_one_sub hA ‖A‖) (sub_nonneg.mpr hδA) fun x hx => ?_
   rw [re_inner_ofReal_smul_one_sub_apply_self]
   have hupper : RCLike.re ⟪A x, x⟫_𝕜 ≤ ‖A‖ * ‖x‖ ^ 2 :=
     calc RCLike.re ⟪A x, x⟫_𝕜 ≤ ‖⟪A x, x⟫_𝕜‖ := RCLike.re_le_norm _
       _ ≤ ‖A x‖ * ‖x‖ := norm_inner_le_norm _ _
       _ ≤ ‖A‖ * ‖x‖ * ‖x‖ := by gcongr; exact A.le_opNorm x
       _ = ‖A‖ * ‖x‖ ^ 2 := by ring
-  rw [abs_of_nonneg (by linarith)]
-  linarith [hAc x]
+  have hlower := hAc x
+  simp only [hx, one_pow, mul_one] at hupper hlower ⊢
+  rw [abs_of_nonneg (sub_nonneg.mpr hupper)]
+  linarith
 
 /-- The correction term in the absorption identity is small: if the quadratic
 form of `A` is at least `δ * ‖·‖ ^ 2`, then `(‖A‖ : 𝕜) • w - A w` has norm at
@@ -441,54 +427,17 @@ theorem le_div_of_comp_sub_comp_eq_rectangular
     linarith [hBc x]
   have hXY' : (A - (r : 𝕜) • (1 : F →L[𝕜] F)) ∘L X
       + X ∘L ((r : 𝕜) • (1 : E →L[𝕜] E) - B) = Y := by
-    ext v
-    have hv : A (X v) - X (B v) = Y v := by
-      simpa [sub_apply, ContinuousLinearMap.comp_apply] using
-        congrArg (fun W : E →L[𝕜] F => W v) hXY
-    simp only [add_apply, ContinuousLinearMap.comp_apply, sub_apply, smul_apply,
-      one_apply_eq_self, map_sub, map_smul, ← hv]
-    module
+    rw [show (r : 𝕜) • (1 : E →L[𝕜] E) - B = -(B - (r : 𝕜) • 1) from (neg_sub _ _).symm,
+      ContinuousLinearMap.comp_neg, ← sub_eq_add_neg,
+      ← ContinuousLinearMap.sylvester_apply,
+      ContinuousLinearMap.sub_smul_one_sylvester_sub_smul_one,
+      ContinuousLinearMap.sylvester_apply]
+    exact hXY
   have hfin := le_div_of_comp_add_comp_eq_rectangular hadd hsmul hidealL hidealR
     hA' hB' (by linarith : (0 : ℝ) < g / 2) hAc' hBc' hXY'
   rwa [show 2 * (g / 2) = g by ring] at hfin
 
 end RectangularAbstractSylvesterBound
-
-/-! ### The operator-norm case
-
-The operator-norm bounds are the rectangular abstract bounds at `N = ‖·‖`,
-whose four hypotheses are `norm_add_le`, `norm_smul` and `opNorm_comp_le`
-twice.  Two of the three are stated below as exactly that instantiation.
-
-The third, `gap_mul_opNorm_le_of_comp_sub_comp_eq`, stays a direct proof above
-because the abstract bounds *use* it: the polar absorption is where the
-operator norm is genuinely needed, and the seminorm `N` never enters it. -/
-
-section OperatorNormSylvesterBound
-
-variable {A : E →L[𝕜] E} {B : F →L[𝕜] F} {X Y : F →L[𝕜] E}
-
-/-- **Operator-norm bound for the Sylvester equation, coercive (Lyapunov)
-form.**  If `A` and `B` are symmetric with quadratic forms at least
-`δ * ‖·‖ ^ 2`, and `A ∘L X + X ∘L B = Y`, then `‖X‖ ≤ ‖Y‖ / (2 * δ)`.
-
-The argument is integral-free: from the equation,
-`((‖A‖ + ‖B‖ : ℝ) : 𝕜) • X = Y + ((‖A‖ : 𝕜) • 1 - A) ∘L X + X ∘L ((‖B‖ : 𝕜) • 1 - B)`,
-the two correction operators have norms at most `‖A‖ - δ` and `‖B‖ - δ`, and
-taking norms lets `‖X‖` be solved for.  It is carried out once, in
-`le_div_of_comp_add_comp_eq_rectangular`; this is that bound at `N = ‖·‖`. -/
-theorem opNorm_le_div_of_comp_add_comp_eq (hA : A.IsSymmetric) (hB : B.IsSymmetric)
-    {δ : ℝ} (hδ : 0 < δ)
-    (hAc : ∀ x, δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪A x, x⟫_𝕜)
-    (hBc : ∀ v, δ * ‖v‖ ^ 2 ≤ RCLike.re ⟪B v, v⟫_𝕜)
-    (hXY : A ∘L X + X ∘L B = Y) : ‖X‖ ≤ ‖Y‖ / (2 * δ) :=
-  le_div_of_comp_add_comp_eq_rectangular (N := fun f : F →L[𝕜] E => ‖f‖)
-    (fun f g => norm_add_le f g) (fun a f => norm_smul a f)
-    (fun C f => ContinuousLinearMap.opNorm_comp_le C f)
-    (fun f C => ContinuousLinearMap.opNorm_comp_le f C)
-    hA hB hδ hAc hBc hXY
-
-end OperatorNormSylvesterBound
 
 /-! ### The square case
 

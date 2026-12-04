@@ -17,6 +17,9 @@ public import DavisKahan.Sources.DavisKahan1970.SymmetricNormingFanDominance
 
 public section
 
+open ContinuousLinearMap (toPointwiseConvergenceCLM)
+open scoped Topology
+
 open TauCeti.DavisKahan.Angle
 
 
@@ -275,29 +278,29 @@ theorem tanTwoTheta_ambient_unbounded_blockRepresentative_symmetricNorming_compl
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hZsa : IsSelfAdjoint Z) (hZ2 : Z * Z = 1)
     (hZdom : TauCeti.LinearPMap.MapsDomainTo A A Z)
     (hZcomm : ∀ x : A.domain,
       A ⟨Z (x : G), hZdom x⟩ + B (Z (x : G)) = Z (A x) + Z (B (x : G)))
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b) (hBmem : N.Mem B) :
     IsUnit
-        ((TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock Z *
-          (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock Z) ∧
+        ((((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock Z *
+          (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock Z) ∧
       N.Mem (unboundedReflectionTangent
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) Z) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) Z) ∧
       (b - a) * N.gauge (unboundedReflectionTangent
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) Z) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) Z) ≤
         2 * N.gauge B := by
   let U : Submodule ℂ G :=
-    TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic
+    ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range
   have hred : _root_.LinearPMap.IsReducing A U :=
     hA.isReducing_range_spectralPVM_proj (Set.Iic c) measurableSet_Iic
   have hgU : ∀ y ∈ U,
@@ -314,9 +317,10 @@ theorem tanTwoTheta_ambient_unbounded_blockRepresentative_symmetricNorming_compl
   have hS1 : ‖U.offDiagBlock Z‖ < 1 := lt_of_le_of_lt hSle hg1
   have hCC : IsUnit (U.diagBlock Z * U.diagBlock Z) :=
     isUnit_diagonalPart_sq_of_forall_mem hZsa hZ2 hg0 hg1 hgU
-  have hstrong : StronglyTendsto
-      (fun n : ℕ => cutoffCorner (TauCeti.spectralCutoffSeq hA c n)) atTop
-      (ContinuousLinearMap.id ℂ U) := by
+  have hstrong : Tendsto
+    (fun n : ℕ => toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) U U
+      (cutoffCorner (TauCeti.spectralCutoffSeq hA c n))) atTop
+    (𝓝 (toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) U U (ContinuousLinearMap.id ℂ U))) := by
     simpa [U] using stronglyTendsto_cutoffCorner_spectralCutoffSeq hA c
   have hcorner : ∀ k : ℕ,
       (b - a) * ((reflectionTangentCorner U Z).kyFanGauge k : ℝ) ≤
@@ -552,8 +556,8 @@ theorem tanTwoTheta_ambient_unbounded_reducing_symmetricNorming_complex
         2 * N.gauge B := by
   obtain ⟨hunit, hmem, hle⟩ :=
     tanTwoTheta_ambient_unbounded_blockRepresentative_reducing_symmetricNorming_complex
-      hA hred hB (TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V)
-      (TauCeti.DavisKahan.reflectionOperator_mul_self_complex V)
+      hA hred hB (Submodule.isSelfAdjoint_reflection V)
+      (Submodule.reflection_mul_self V)
       hV.mapsDomain hV.commutes hUa hUb hab N hBsa hBmem
   have hcos := DavisKahan.cos_two_ne_zero_of_isUnit_diagonalPart_reflection_sq
     U V hunit
@@ -575,11 +579,11 @@ reflection intertwines the perturbed operator -- and they belong to the subspace
 not to a caller-built operator.
 
 `ReflectionIntertwines A B V` carries exactly those two, and the theorem below
-takes the reducing subspace `V`, builds `Z = V.reflectionOperator` internally, and
+takes the reducing subspace `V`, builds `Z = (V.reflection : G →L[ℂ] G)` internally, and
 supplies the two structural facts itself.
 
 What is *not* internalized here is the conclusion: it still names
-`unboundedReflectionTangent U (V.reflectionOperator)`, the block tangent, rather
+`unboundedReflectionTangent U ((V.reflection : G →L[ℂ] G))`, the block tangent, rather
 than the paper's canonical double-angle tangent.  Bringing it to the canonical
 object needs the tan-2Θ analogue of
 `DavisKahan.sinTwoThetaIdealBlock_hasSameApproximationNumbers`, which is not
@@ -588,7 +592,8 @@ proved here. -/
 /-- **Davis--Kahan 1970, `tan 2Θ`, unbounded ambient form, taking the reducing
 subspace rather than a reflection witness.**
 
-`tanTwoTheta_ambient_unbounded_blockRepresentative_symmetricNorming_complex` with `Z = V.reflectionOperator`
+`tanTwoTheta_ambient_unbounded_blockRepresentative_symmetricNorming_complex` with `Z =
+  (V.reflection : G →L[ℂ] G)`
 and with `Z` self-adjoint and involutive supplied by the library. -/
 theorem tanTwoTheta_ambient_unbounded_blockRepresentative_derivedReflection_symmetricNorming_complex
     (N : SymmetricNormingFunction)
@@ -597,31 +602,31 @@ theorem tanTwoTheta_ambient_unbounded_blockRepresentative_derivedReflection_symm
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hV : DavisKahan.ReflectionIntertwines A B V)
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b) (hBmem : N.Mem B) :
     IsUnit
-        ((TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock
-            (V.reflectionOperator) *
-          (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic).diagBlock
-            (V.reflectionOperator)) ∧
+        ((((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock
+            ((V.reflection : G →L[ℂ] G)) *
+          (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range).diagBlock
+            ((V.reflection : G →L[ℂ] G))) ∧
       N.Mem (unboundedReflectionTangent
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)
-        (V.reflectionOperator)) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)
+        ((V.reflection : G →L[ℂ] G))) ∧
       (b - a) * N.gauge (unboundedReflectionTangent
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)
-        (V.reflectionOperator)) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)
+        ((V.reflection : G →L[ℂ] G))) ≤
         2 * N.gauge B :=
   tanTwoTheta_ambient_unbounded_blockRepresentative_symmetricNorming_complex N hA hBsa hB
-    (TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V)
-    (TauCeti.DavisKahan.reflectionOperator_mul_self_complex V)
+    (Submodule.isSelfAdjoint_reflection V)
+    (Submodule.reflection_mul_self V)
     hV.mapsDomain hV.commutes hUa hUb hab hBmem
 
 /-- **Davis--Kahan 1970, `tan 2Θ`, unbounded ambient form, on the paper's angle
@@ -654,32 +659,32 @@ theorem tanTwoTheta_ambient_unbounded_symmetricNorming_complex
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hV : DavisKahan.ReflectionIntertwines A B V)
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b) (hBmem : N.Mem B) :
     (∀ t ∈ spectrum ℝ (TauCeti.DavisKahan.Angle.angleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V),
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V),
         Real.cos (2 * t) ≠ 0) ∧
       N.Mem (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ∧
       (b - a) * N.gauge (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ≤
         2 * N.gauge B := by
   obtain ⟨hunit, hmem, hle⟩ :=
     tanTwoTheta_ambient_unbounded_blockRepresentative_derivedReflection_symmetricNorming_complex N
       V hA hBsa hB hV hUa hUb
       hab hBmem
   have hcos := DavisKahan.cos_two_ne_zero_of_isUnit_diagonalPart_reflection_sq
-    (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V hunit
+    (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V hunit
   have hgauge := DavisKahan.extendedGauge_unboundedReflectionTangent_complex
-    (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V N hcos
+    (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V N hcos
   refine ⟨hcos, ?_, ?_⟩
   · unfold SymmetricNormingFunction.Mem at hmem ⊢
     rwa [← hgauge]
@@ -701,23 +706,23 @@ theorem tanTwoTheta_ambient_unbounded_normalizedUIN_complex
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hV : DavisKahan.ReflectionIntertwines A B V)
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b) (hBmem : N.Mem B) :
     (∀ t ∈ spectrum ℝ (TauCeti.DavisKahan.Angle.angleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V),
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V),
         Real.cos (2 * t) ≠ 0) ∧
       N.Mem (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ∧
       (b - a) * N.gauge (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ≤
         2 * N.gauge B := by
   obtain ⟨hcos, -, -⟩ :=
     tanTwoTheta_ambient_unbounded_symmetricNorming_complex
@@ -745,7 +750,7 @@ attribute [local instance] Submodule.completeSpace_coe_of_hasOrthogonalProjectio
 /-- **The canonical directed tangent corner IS the paper's directed corner.**
 
 The Section 2 directed `tan 2Θ` theorems conclude on
-`reflectionTangentCorner U V.reflectionOperator`, while Davis and Kahan state the
+`reflectionTangentCorner U (V.reflection : Ea →L[ℂ] Ea)`, while Davis and Kahan state the
 bound on the directed `tan 2Θ₀` object, whose block spelling is the `U → Uᗮ`
 corner of the paper's own double-angle representative.  Hostile review asked for
 registered evidence that these are the same thing rather than prose asserting
@@ -764,7 +769,7 @@ which is what the source-facing bound needs. -/
 theorem reflectionTangentCorner_reflection_eq_tanTwoBlockCompression
     (hinv : IsUnit ((1 : Ea →L[ℂ] Ea) - 2 *
       (projectorDifference U V * projectorDifference U V))) :
-    reflectionTangentCorner U V.reflectionOperator
+    reflectionTangentCorner U (V.reflection : Ea →L[ℂ] Ea)
       = blockCompression Uᗮ U (tanTwoBlockRepresentative U V) := by
   unfold reflectionTangentCorner
   rw [TauCeti.DavisKahan.unboundedReflectionTangent_reflection_eq U V hinv,
@@ -795,7 +800,7 @@ theorem tanTwoDirectedCornerC_sameApproximationSingularSequence_reflectionTangen
     ContinuousLinearMap.SameSingularValues
       (projectionBlock Uᗮ U
         (2 * (projectorDifference U V * doubleSecant U V)))
-      (reflectionTangentCorner U V.reflectionOperator) := by
+      (reflectionTangentCorner U (V.reflection : Ea →L[ℂ] Ea)) := by
   rw [reflectionTangentCorner_reflection_eq_tanTwoBlockCompression U V hinv,
     tanTwoBlockRepresentative, blockCompression_diagonalPair]
   exact projectionBlock_same_compression Uᗮ U _
@@ -827,16 +832,16 @@ theorem tanTwoTheta_directed_unboundedResidual_reducing_blockCompression_symmetr
     N.Mem (blockCompression Uᗮ U (tanTwoBlockRepresentative U V)) ∧
       (b - a) * N.gauge (blockCompression Uᗮ U (tanTwoBlockRepresentative U V)) ≤
         2 * N.gauge (blockCompression Uᗮ U B) := by
-  have hZsa := TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V
-  have hZ2 := TauCeti.DavisKahan.reflectionOperator_mul_self_complex V
-  have hS1 : ‖U.offDiagBlock V.reflectionOperator‖ < 1 :=
+  have hZsa := Submodule.isSelfAdjoint_reflection V
+  have hZ2 := Submodule.reflection_mul_self V
+  have hS1 : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1 :=
     norm_offDiagonalPart_lt_one_reducing_exact hA hred hB hZsa hZ2 hV.mapsDomain
       hV.commutes hUa hUb hab
-  have hsq : ‖U.offDiagBlock V.reflectionOperator *
-      U.offDiagBlock V.reflectionOperator‖ < 1 := by
-    have h := norm_mul_le (U.offDiagBlock V.reflectionOperator)
-      (U.offDiagBlock V.reflectionOperator)
-    nlinarith [norm_nonneg (U.offDiagBlock V.reflectionOperator)]
+  have hsq : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea) *
+      U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1 := by
+    have h := norm_mul_le (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+      (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+    nlinarith [norm_nonneg (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))]
   have hinv := TauCeti.DavisKahan.isUnit_signedCosTwo_of_isUnit_diagonalPart_sq U V
     (isUnit_diagonalPart_sq hZ2 hsq)
   obtain ⟨-, -, hmem, hle⟩ :=
@@ -923,21 +928,21 @@ ambient spelling; `approximationNumber_reflectionTangentCorner` and
 `hasSameApproximationNumbers_reflectionSineCorner_sinTwoThetaIdealBlock` read
 off the singular values. -/
 theorem approximationNumber_tanTwoDirectedCorner
-    (hS1 : ‖U.offDiagBlock V.reflectionOperator‖ < 1) (n : ℕ) :
+    (hS1 : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1) (n : ℕ) :
     ((projectionBlock Uᗮ U
         (2 * (projectorDifference U V * doubleSecant U V))).singularValue n : ℝ) =
       Real.tan (Real.arcsin
         (((DavisKahan.sinTwoThetaIdealBlock U V).singularValue n : ℝ))) := by
-  have hZsa := TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V
-  have hZ2 := TauCeti.DavisKahan.reflectionOperator_mul_self_complex V
-  have hsq : ‖U.offDiagBlock V.reflectionOperator *
-      U.offDiagBlock V.reflectionOperator‖ < 1 := by
-    have h := norm_mul_le (U.offDiagBlock V.reflectionOperator)
-      (U.offDiagBlock V.reflectionOperator)
-    nlinarith [norm_nonneg (U.offDiagBlock V.reflectionOperator)]
+  have hZsa := Submodule.isSelfAdjoint_reflection V
+  have hZ2 := Submodule.reflection_mul_self V
+  have hsq : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea) *
+      U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1 := by
+    have h := norm_mul_le (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+      (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+    nlinarith [norm_nonneg (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))]
   have hinv := TauCeti.DavisKahan.isUnit_signedCosTwo_of_isUnit_diagonalPart_sq U V
     (isUnit_diagonalPart_sq hZ2 hsq)
-  have hcorner : reflectionTangentCorner U V.reflectionOperator =
+  have hcorner : reflectionTangentCorner U (V.reflection : Ea →L[ℂ] Ea) =
       blockCompression Uᗮ U (2 * (projectorDifference U V * doubleSecant U V)) := by
     rw [reflectionTangentCorner_reflection_eq_tanTwoBlockCompression U V hinv,
       tanTwoBlockRepresentative, blockCompression_diagonalPair]
@@ -976,7 +981,7 @@ theorem tanTwoTheta_directed_unboundedResidual_symmetricNorming_complex
     {A : Ea →ₗ.[ℂ] Ea} {B : Ea →L[ℂ] Ea} {a b : ℝ}
     (hA : IsSelfAdjoint A) (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : Ea) ∈ U →
       RCLike.re ⟪A x, (x : Ea)⟫_ℂ ≤ a * ‖(x : Ea)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : Ea) ∈ Uᗮ →
@@ -994,19 +999,19 @@ theorem tanTwoTheta_directed_unboundedResidual_symmetricNorming_complex
         2 * N.gauge (projectionBlock Uᗮ U B) := by
   have hV' : DavisKahan.ReflectionIntertwines A B V :=
     DavisKahan.ReflectionIntertwines.ofReducesSubspace hV
-  have hZsa := TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V
-  have hZ2 := TauCeti.DavisKahan.reflectionOperator_mul_self_complex V
-  have hS1 : ‖U.offDiagBlock V.reflectionOperator‖ < 1 :=
+  have hZsa := Submodule.isSelfAdjoint_reflection V
+  have hZ2 := Submodule.reflection_mul_self V
+  have hS1 : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1 :=
     norm_offDiagonalPart_lt_one_reducing_exact hA hred hB hZsa hZ2 hV'.mapsDomain
       hV'.commutes hUa hUb hab
-  have hsq : ‖U.offDiagBlock V.reflectionOperator *
-      U.offDiagBlock V.reflectionOperator‖ < 1 := by
-    have h := norm_mul_le (U.offDiagBlock V.reflectionOperator)
-      (U.offDiagBlock V.reflectionOperator)
-    nlinarith [norm_nonneg (U.offDiagBlock V.reflectionOperator)]
+  have hsq : ‖U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea) *
+      U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea)‖ < 1 := by
+    have h := norm_mul_le (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+      (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))
+    nlinarith [norm_nonneg (U.offDiagBlock (V.reflection : Ea →L[ℂ] Ea))]
   have hinv := TauCeti.DavisKahan.isUnit_signedCosTwo_of_isUnit_diagonalPart_sq U V
     (isUnit_diagonalPart_sq hZ2 hsq)
-  have hcorner : reflectionTangentCorner U V.reflectionOperator =
+  have hcorner : reflectionTangentCorner U (V.reflection : Ea →L[ℂ] Ea) =
       blockCompression Uᗮ U (2 * (projectorDifference U V * doubleSecant U V)) := by
     rw [reflectionTangentCorner_reflection_eq_tanTwoBlockCompression U V hinv,
       tanTwoBlockRepresentative, blockCompression_diagonalPair]
@@ -1035,7 +1040,7 @@ theorem tanTwoTheta_directed_unboundedResidual_normalizedUIN_complex
     {A : Ea →ₗ.[ℂ] Ea} {B : Ea →L[ℂ] Ea} {a b : ℝ}
     (hA : IsSelfAdjoint A) (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : Ea) ∈ U →
       RCLike.re ⟪A x, (x : Ea)⟫_ℂ ≤ a * ‖(x : Ea)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : Ea) ∈ Uᗮ →

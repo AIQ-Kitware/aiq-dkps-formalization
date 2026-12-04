@@ -41,17 +41,19 @@ theorem norm_reflectionDefect_isometricRange_le_two_mul_residual
     (A : H →L[ℂ] H) (hA : IsSelfAdjoint A)
     (X : F →L[ℂ] H) (M : F →L[ℂ] F)
     (hX : IsometricEmbedding X) :
-    letI := rangeHasOrthogonalProjection X hX
+    letI := ContinuousLinearMap.hasOrthogonalProjection_range_of_isometry
+      (AddMonoidHomClass.isometry_of_norm X hX)
     let V : Submodule ℂ H := LinearMap.range X.toLinearMap
-    ‖reflectionDefect V A‖ ≤ 2 * ‖residual A X M‖ := by
-  let := rangeHasOrthogonalProjection X hX
+    ‖reflectionDefect V A‖ ≤ 2 * ‖A.sylvester M X‖ := by
+  let := ContinuousLinearMap.hasOrthogonalProjection_range_of_isometry
+    (AddMonoidHomClass.isometry_of_norm X hX)
   let V : Submodule ℂ H := LinearMap.range X.toLinearMap
   calc
     ‖reflectionDefect V A‖
         ≤ 2 * ‖Vᗮ.starProjection ∘L A ∘L V.starProjection‖ :=
       norm_reflectionDefect_le_two_mul_norm_cross V hA
     _ = 2 * ‖isometricRangeCrossBlock A X hX‖ := by rfl
-    _ ≤ 2 * ‖residual A X M‖ := by
+    _ ≤ 2 * ‖A.sylvester M X‖ := by
       gcongr
       exact norm_isometricRangeCrossBlock_le_residual A X M hX
 

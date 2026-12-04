@@ -12,6 +12,9 @@ public import ForTauCeti.Analysis.OperatorIdeal.ApproximationNumber.ScalarTransp
 
 public section
 
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
+
 open TauCeti.DavisKahan.Angle
 
 
@@ -32,7 +35,7 @@ What the four ask for, in the vocabulary of the subject:
   `IsSelfAdjoint A` -- unbounded, with an explicit domain;
 * **the trial or spectral subspace** is a `Submodule 𝕜 H` carrying
   `[HasOrthogonalProjection]`, or is selected from `A` by a measurable set of
-  reals through `TauCeti.LinearPMap.specRange` / `realSpecRange`;
+  reals through the range of the native PVM projection and `realSpecRange`;
 * **the gap** is either a `FormBoundedSylvesterGap` between two self-adjoint
   restrictions, or the printed ordered/interval separation written out;
 * **the residual or perturbation** is bounded where it appears on the right-hand
@@ -117,7 +120,7 @@ theorem sinTwoTheta_from_shared_reducing_setup
         δ * N.gaugeReal (sourceDirectedSinTwoThetaOperator P Q) ≤
           2 * N.gaugeReal R) ∧
     (∀ Hop : H →L[𝕜] H, Hop.IsSymmetric →
-      T = TauCeti.LinearPMap.addBounded A Hop →
+      T = (Hop.toLinearMap +ᵥ A) →
       N.Mem (TauCeti.DavisKahan.Angle.sinTwoAngleOperator P Q) →
       N.Mem Hop →
         δ * N.gaugeReal (TauCeti.DavisKahan.Angle.sinTwoAngleOperator P Q) ≤
@@ -324,12 +327,12 @@ theorem sinTwoTheta_from_printed_separation
     (hEmem : N.Mem Eop) :
     N.Mem (DavisKahan1970.sourceDirectedSinTwoThetaOperator
         (DavisKahan.selfAdjointSpectralSubspace A hA B hB)
-        (DavisKahan.selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (DavisKahan.addBounded_isSelfAdjoint A hA Eop hEop) S hS)) ∧
+        (DavisKahan.selfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS)) ∧
       δ * N.gauge (DavisKahan1970.sourceDirectedSinTwoThetaOperator
         (DavisKahan.selfAdjointSpectralSubspace A hA B hB)
-        (DavisKahan.selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (DavisKahan.addBounded_isSelfAdjoint A hA Eop hEop) S hS)) ≤
+        (DavisKahan.selfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS)) ≤
         2 * N.gauge Eop := by
   rw [DavisKahan1970.sourceDirectedSinTwoThetaOperator_eq_directedSinTwoAngleOperator,
     TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator_complex]
@@ -358,12 +361,12 @@ theorem sinTwoTheta_from_halfInfinite_separation
     (hEmem : N.Mem Eop) :
     N.Mem (DavisKahan1970.sourceDirectedSinTwoThetaOperator
         (DavisKahan.selfAdjointSpectralSubspace A hA B hB)
-        (DavisKahan.selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (DavisKahan.addBounded_isSelfAdjoint A hA Eop hEop) S hS)) ∧
+        (DavisKahan.selfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS)) ∧
       δ * N.gauge (DavisKahan1970.sourceDirectedSinTwoThetaOperator
         (DavisKahan.selfAdjointSpectralSubspace A hA B hB)
-        (DavisKahan.selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (DavisKahan.addBounded_isSelfAdjoint A hA Eop hEop) S hS)) ≤
+        (DavisKahan.selfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS)) ≤
         2 * N.gauge Eop := by
   rw [DavisKahan1970.sourceDirectedSinTwoThetaOperator_eq_directedSinTwoAngleOperator,
     TauCeti.DavisKahan.Angle.directedSinTwoAngleOperator_complex]
@@ -395,26 +398,26 @@ theorem tanTwoTheta_from_reducingSubspace
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hVred : _root_.LinearPMap.IsReducing
-      (TauCeti.LinearPMap.addBounded A B) V)
+      (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain,
-      (x : E) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : E) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : E) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hab : a < b) (hBmem : N.Mem B) :
     (∀ t ∈ spectrum ℝ (angleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V),
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V),
         Real.cos (2 * t) ≠ 0) ∧
       N.Mem (tanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ∧
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ∧
       (b - a) * N.gauge (tanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ≤
         2 * N.gauge B := by
-  have hUred : A.IsReducing (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) :=
+  have hUred : A.IsReducing (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) :=
     hA.isReducing_range_spectralPVM_proj (Set.Iic c) measurableSet_Iic
   have hAlg : ContinuousLinearMap.realAlgebra (𝕜 := ℂ) (E := E) =
       (ContinuousLinearMap.algebra : Algebra ℝ (E →L[ℂ] E)) :=
@@ -448,7 +451,7 @@ theorem tanTwoTheta_from_reducingSubspaces_rclike
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor U B)
     (hVred : _root_.LinearPMap.IsReducing
-      (TauCeti.LinearPMap.addBounded A B) V)
+      (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : E) ∈ U →
       RCLike.re ⟪A x, (x : E)⟫_𝕜 ≤ a * ‖(x : E)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : E) ∈ Uᗮ →

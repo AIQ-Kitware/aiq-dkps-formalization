@@ -9,10 +9,10 @@ public import TauCeti.Analysis.InnerProductSpace.Projection.Completeness
 public import DavisKahan.Sources.DavisKahan1970.SineTheta.AngleIdentity
 public import DavisKahan.Sources.DavisKahan1970.SineTheta.FullAngleReal
 public import DavisKahan.Sources.DavisKahan1970.SineTheta.Norms.SingularValueTransport
-public import ForTauCeti.Analysis.OperatorIdeal.ApproximationNumber.SubspaceTransport
 public import DavisKahan.Geometry.Angle.OperatorAngleGeneric
 public import DavisKahan.SpectralTheory.OperatorAngle
 public import DavisKahan.SpectralTheory.Complexification.Subspace
+import DavisKahan.InfiniteDimensional.SinTheta.Restriction
 
 /-!
 # Presentation bridges for the full Davis--Kahan operator angle
@@ -123,42 +123,13 @@ noncomputable local instance instCStarAlgebraSubspaceCoordinateFullAnglePresenta
     CStarAlgebra (↥U →L[ℂ] ↥U) :=
   inferInstance
 
-private theorem subtype_comp_adjoint_subtype
-    (W : Submodule ℂ E) [W.HasOrthogonalProjection] :
-    W.subtypeL ∘L W.subtypeL.adjoint = W.starProjection := by
-  rw [Submodule.adjoint_subtypeL]
-  rfl
-
 /-- The source sine block has operator norm equal to the directed projection gap. -/
 theorem norm_sineBlockC_eq_directedProjectionGap
     (U V : Submodule ℂ E)
     [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
     ‖sineBlockC U V‖ = U.directedProjectionGap V := by
-  have hseq := ContinuousLinearMap.sameSingularValues_ambientSubspaceBlock
-    U Vᗮ (sineBlockC U V)
-  have h0 := (congrArg NNReal.toReal ((ContinuousLinearMap.sameSingularValues_iff _ _).mp hseq 0))
-  rw [ContinuousLinearMap.singularValue_zero, coe_nnNorm,
-    ContinuousLinearMap.singularValue_zero, coe_nnNorm] at h0
-  have hamb :
-      Vᗮ.subtypeL ∘L sineBlockC U V ∘L U.subtypeL.adjoint =
-        Vᗮ.starProjection ∘L U.starProjection := by
-    rw [sineBlockC]
-    have hV :
-        Vᗮ.subtypeL ∘L Vᗮ.subtypeL.adjoint = Vᗮ.starProjection :=
-      subtype_comp_adjoint_subtype Vᗮ
-    have hU :
-        U.subtypeL ∘L U.subtypeL.adjoint = U.starProjection :=
-      subtype_comp_adjoint_subtype U
-    calc
-      (Vᗮ.subtypeL ∘L Vᗮ.subtypeL.adjoint ∘L U.subtypeL) ∘L
-          U.subtypeL.adjoint =
-          (Vᗮ.subtypeL ∘L Vᗮ.subtypeL.adjoint) ∘L
-            (U.subtypeL ∘L U.subtypeL.adjoint) := by
-        ext x
-        rfl
-      _ = Vᗮ.starProjection ∘L U.starProjection := by rw [hV, hU]
-  rw [hamb] at h0
-  simpa only [Submodule.directedProjectionGap_def] using h0.symm
+  rw [sineBlockC, Submodule.adjoint_subtypeL]
+  exact DavisKahanExt.directedGap_eq_restrictedBlock_norm U V
 
 /-- The source positive sine modulus has the same norm as the directed gap. -/
 theorem norm_sineBlockModulusC_eq_directedProjectionGap
@@ -179,33 +150,6 @@ theorem norm_directedAngleBlockC
     norm_cfc_arcsin_of_nonneg (sineBlockModulusC U V)
       (ContinuousLinearMap.modulus_nonneg _),
     norm_sineBlockModulusC_eq_directedProjectionGap]
-
-/-- Orthogonal complementation swaps the orientation of the directed gap. -/
-theorem directedProjectionGap_orthogonal
-    (U V : Submodule ℂ E)
-    [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
-    Uᗮ.directedProjectionGap Vᗮ = V.directedProjectionGap U := by
-  rw [Submodule.directedProjectionGap_def, Submodule.directedProjectionGap_def]
-  have hdouble : Vᗮᗮ.starProjection = V.starProjection := by
-    calc
-      Vᗮᗮ.starProjection = (1 : E →L[ℂ] E) - Vᗮ.starProjection :=
-        Submodule.starProjection_orthogonal' Vᗮ
-      _ = (1 : E →L[ℂ] E) - ((1 : E →L[ℂ] E) - V.starProjection) := by
-        rw [Submodule.starProjection_orthogonal' V]
-      _ = V.starProjection := by module
-  rw [hdouble]
-  let T : E →L[ℂ] E := V.starProjection ∘L Uᗮ.starProjection
-  have hadj : T.adjoint = Uᗮ.starProjection ∘L V.starProjection := by
-    rw [show T = V.starProjection ∘L Uᗮ.starProjection from rfl,
-      ContinuousLinearMap.adjoint_comp,
-      (isSelfAdjoint_starProjection V).adjoint_eq,
-      (isSelfAdjoint_starProjection Uᗮ).adjoint_eq]
-  have h : (T.adjoint.singularValue 0 : ℝ) = (T.singularValue 0 : ℝ) := by
-    rw [
-      ContinuousLinearMap.singularValue_adjoint]
-  rw [ContinuousLinearMap.singularValue_zero, coe_nnNorm,
-    ContinuousLinearMap.singularValue_zero, coe_nnNorm, hadj] at h
-  exact h.symm
 
 /-- The source cosine-defined directed angle is a positive operator. -/
 theorem directedAngleBlockC_nonneg
@@ -276,7 +220,7 @@ theorem norm_fullAngleBlockC_eq_maximalAngle
   rw [fullAngleBlockC, norm_continuousOrthogonalBlockSum,
     norm_directedAngleBlockC U V,
     norm_directedAngleBlockC Uᗮ Vᗮ,
-    directedProjectionGap_orthogonal U V,
+    Submodule.directedProjectionGap_orthogonal V U,
     maximalAngle,
     Submodule.projectionGap_eq_max]
   rcases le_total (U.directedProjectionGap V) (V.directedProjectionGap U) with h | h

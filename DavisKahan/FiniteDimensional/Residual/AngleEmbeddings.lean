@@ -8,9 +8,10 @@ module
 public import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 public import ForTauCeti.Analysis.InnerProductSpace.Spectral.Gap
+public import ForTauCeti.Analysis.InnerProductSpace.Positive.SquareRoot.Eigenspace
 public import ForTauCeti.Analysis.InnerProductSpace.Residual.AngleEmbedding
 public import DavisKahan.FiniteDimensional.TanTheta.RitzResidual
-public import ForTauCeti.Analysis.InnerProductSpace.Sylvester.Internal.SpectralBounds
+public import TauCeti.Analysis.InnerProductSpace.CourantFischer
 public import ForTauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm
 public import TauCeti.Analysis.InnerProductSpace.MoorePenrose
 
@@ -69,7 +70,7 @@ transversality into injectivity. -/
 theorem cosThetaMagnitude_injective_of_isTransverse
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗᵢ[𝕜] E)
-    (htrans : Disjoint (approximateSubspace X) Uᗮ) :
+    (htrans : Disjoint X.toLinearMap.range Uᗮ) :
     Function.Injective (cosThetaMagnitude U X) :=
   cosThetaMagnitude_injective U X
     (LinearMap.ker_eq_bot.mp ((tanThetaEmbedding_defined_iff U X).mp htrans))
@@ -181,15 +182,15 @@ private theorem cosThetaMagnitude_apply_rightSingularBasis
   have hsq' : C (C v) = (((c : ℝ) : 𝕜) * ((c : ℝ) : 𝕜)) • v := by
     rw [hsq, ← RCLike.ofReal_mul, hcSq]
   have hpos : C.IsPositive := by
-    simpa [C, cosThetaMagnitude, trialGramSqrt] using
-      (cosThetaEmbedding U X).isPositive_adjoint_comp_self.sqrt_isPositive
+    simpa [C, cosThetaMagnitude] using
+      (cosThetaEmbedding U X).isPositive_operatorAbs
   simpa [C, v, c, S, σ] using
     hpos.apply_eq_smul_of_apply_apply_eq_smul hc0 hsq'
 
 private theorem moorePenroseInverse_cosThetaMagnitude_apply_rightSingularBasis
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗᵢ[𝕜] E)
-    (htrans : Disjoint (approximateSubspace X) Uᗮ)
+    (htrans : Disjoint X.toLinearMap.range Uᗮ)
     (i : Fin (finrank 𝕜 F)) :
     LinearMap.moorePenroseInverse (cosThetaMagnitude U X)
         (LinearMap.rightSingularBasis (sinThetaEmbedding U X) i) =
@@ -229,7 +230,7 @@ private theorem moorePenroseInverse_cosThetaMagnitude_apply_rightSingularBasis
 private theorem tanThetaEmbedding_apply_rightSingularBasis
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗᵢ[𝕜] E)
-    (htrans : Disjoint (approximateSubspace X) Uᗮ)
+    (htrans : Disjoint X.toLinearMap.range Uᗮ)
     (i : Fin (finrank 𝕜 F)) :
     tanThetaEmbedding U X (LinearMap.rightSingularBasis (sinThetaEmbedding U X) i) =
       ((((Real.sqrt
@@ -245,9 +246,9 @@ singular-value sequence. -/
 theorem singularValues_tanThetaEmbedding
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗᵢ[𝕜] E)
-    (htrans : Disjoint (approximateSubspace X) Uᗮ) :
+    (htrans : Disjoint X.toLinearMap.range Uᗮ) :
     (tanThetaEmbedding U X).singularValues =
-      (approximateSubspace X).principalTangents U := by
+      X.toLinearMap.range.principalTangents U := by
   classical
   let S := sinThetaEmbedding U X
   let T := tanThetaEmbedding U X
@@ -323,7 +324,7 @@ theorem singularValues_tanThetaEmbedding
           Matrix.singularValues_toLin_diagonal b (fun j => (d j : 𝕜)) (Equiv.refl _) ha i
       _ = Real.tan (Real.arcsin (S.singularValues k)) := by
         rw [Real.tan_arcsin]
-      _ = (approximateSubspace X).principalTangents U k := by
+      _ = X.toLinearMap.range.principalTangents U k := by
         simpa [S] using
           (principalTangents_approximateSubspace_apply U X k).symm
   · rw [T.singularValues_of_finrank_le hk]
@@ -339,47 +340,37 @@ private theorem exists_intervalGap_of_orderedGap
     {A : E →ₗ[𝕜] E} {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] [Nontrivial F]
     {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {δ : ℝ} (hgap : OrderedGap M ⊤ A Uᗮ δ) :
+    {δ : ℝ} (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
     ∃ β α, β ≤ α ∧ Module.End.PointSpectrumIn M ⊤ (Set.Icc β α) ∧
       Module.End.PointSpectrumIn A Uᗮ (Set.Ici (α + δ)) := by
   let : NeZero (finrank 𝕜 F) := ⟨Nat.ne_of_gt Module.finrank_pos⟩
   let iTop : Fin (finrank 𝕜 F) := ⟨0, Module.finrank_pos⟩
   let α : ℝ := hM.eigenvalues rfl iTop
   let β : ℝ := -‖M.toContinuousLinearMap‖
-  have hupper : ∀ x : F, RCLike.re ⟪M x, x⟫_𝕜 ≤ α * ‖x‖ ^ 2 :=
-    re_inner_le_of_eigenvalues_le hM fun i =>
-      hM.eigenvalues_antitone rfl (Fin.zero_le i)
+  have hupper : Module.End.PointSpectrumIn M ⊤ (Set.Iic α) := by
+    refine Module.End.pointSpectrumIn_Iic_of_re_inner_apply_self_le fun x _ => ?_
+    exact hM.re_inner_apply_self_le_of_mem_spanIndices rfl (s := Set.univ)
+      (fun i _ => hM.eigenvalues_antitone rfl (Fin.zero_le i))
+      (by simp [OrthonormalBasis.mem_spanIndices_iff])
   have hlowerSpec : ∀ lam, lam ∈ Module.End.restrictedPointSpectrum M ⊤ → β ≤ lam := by
     intro lam hlam
-    rcases Module.End.mem_restrictedPointSpectrum_iff.mp hlam with ⟨x, -, hx0, hxEig⟩
-    have hxnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx0
-    have hbound := M.toContinuousLinearMap.le_opNorm x
-    change ‖M x‖ ≤ ‖M.toContinuousLinearMap‖ * ‖x‖ at hbound
-    rw [hxEig, norm_smul, RCLike.norm_ofReal] at hbound
-    -- cancel the strictly positive norm factor before comparing
-    have habs : |lam| ≤ ‖M.toContinuousLinearMap‖ :=
-      le_of_mul_le_mul_right hbound hxnorm
-    dsimp [β]
+    have habs := ContinuousLinearMap.abs_le_norm_of_mem_restrictedPointSpectrum
+      (T := M.toContinuousLinearMap) hlam
+    change -‖M.toContinuousLinearMap‖ ≤ lam
     linarith [neg_abs_le lam]
-  have hβα : β ≤ α :=
-    hlowerSpec α (eigenvalue_mem_restrictedPointSpectrum_top hM iTop)
+  have hα : α ∈ Module.End.restrictedPointSpectrum M ⊤ := by
+    rw [Module.End.restrictedPointSpectrum_top]
+    exact hM.hasEigenvalue_eigenvalues rfl iTop
   have hMspec : Module.End.PointSpectrumIn M ⊤ (Set.Icc β α) := by
     apply Module.End.pointSpectrumIn_iff_restrictedPointSpectrum_subset.mpr
     intro lam hlam
-    rcases Module.End.mem_restrictedPointSpectrum_iff.mp hlam with ⟨x, hxTop, hx0, hxEig⟩
-    have hxnorm : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx0)
-    have hray : RCLike.re ⟪M x, x⟫_𝕜 = lam * ‖x‖ ^ 2 := by
-      rw [hxEig, inner_smul_left, RCLike.conj_ofReal,
-        RCLike.re_ofReal_mul, inner_self_eq_norm_sq]
-    have hu := hupper x
-    rw [hray] at hu
-    exact ⟨hlowerSpec lam (Module.End.mem_restrictedPointSpectrum hxTop hx0 hxEig), by nlinarith⟩
+    exact ⟨hlowerSpec lam hlam,
+      Module.End.pointSpectrumIn_iff_restrictedPointSpectrum_subset.mp hupper hlam⟩
   have hAspec : Module.End.PointSpectrumIn A Uᗮ (Set.Ici (α + δ)) := by
     apply Module.End.pointSpectrumIn_iff_restrictedPointSpectrum_subset.mpr
     intro μ hμ
-    exact hgap α μ
-      (eigenvalue_mem_restrictedPointSpectrum_top hM iTop) hμ
-  exact ⟨β, α, hβα, hMspec, hAspec⟩
+    exact hgap.add_le hα hμ
+  exact ⟨β, α, hlowerSpec α hα, hMspec, hAspec⟩
 
 /-- An ordered Ritz-to-unwanted-spectrum gap forces transversality. -/
 theorem isTransverse_of_orderedRitzGap
@@ -387,8 +378,8 @@ theorem isTransverse_of_orderedRitzGap
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     (hGalerkin : M = compression A X)
-    {δ : ℝ} (hδ : 0 < δ) (hgap : OrderedGap M ⊤ A Uᗮ δ) :
-    Disjoint (approximateSubspace X) Uᗮ := by
+    {δ : ℝ} (hδ : 0 < δ) (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
+    Disjoint X.toLinearMap.range Uᗮ := by
   rcases subsingleton_or_nontrivial F with _ | _
   · rw [Submodule.disjoint_def]
     intro x hx _hxperp
@@ -409,7 +400,7 @@ theorem tanThetaEmbedding_residual_le_of_orderedGap
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     (hGalerkin : M = compression A X)
-    {δ : ℝ} (hδ : 0 < δ) (hgap : OrderedGap M ⊤ A Uᗮ δ) :
+    {δ : ℝ} (hδ : 0 < δ) (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
     δ * N (tanThetaEmbedding U X) ≤ N (residual A X M) := by
   rcases subsingleton_or_nontrivial F with _ | _
   · have hT : tanThetaEmbedding U X = 0 := by
@@ -440,16 +431,16 @@ noncomputable def graphOperator (U : Submodule 𝕜 E)
 /-- The public graph name agrees definitionally with the coordinate tangent. -/
 theorem graphOperator_eq_tanThetaEmbedding (U : Submodule 𝕜 E)
     [U.HasOrthogonalProjection] (X : F →ₗᵢ[𝕜] E)
-    (_htrans : Disjoint (approximateSubspace X) Uᗮ) :
+    (_htrans : Disjoint X.toLinearMap.range Uᗮ) :
     graphOperator U X = tanThetaEmbedding U X :=
   rfl
 
 /-- The graph operator has the directed principal-tangent singular values. -/
 theorem singularValues_graphOperator (U : Submodule 𝕜 E)
     [U.HasOrthogonalProjection] (X : F →ₗᵢ[𝕜] E)
-    (htrans : Disjoint (approximateSubspace X) Uᗮ) :
+    (htrans : Disjoint X.toLinearMap.range Uᗮ) :
     (graphOperator U X).singularValues =
-      (approximateSubspace X).principalTangents U := by
+      X.toLinearMap.range.principalTangents U := by
   simpa [graphOperator] using singularValues_tanThetaEmbedding U X htrans
 
 /-- **Davis--Kahan `tan Θ`, ordered residual form, every UI norm.** -/
@@ -459,7 +450,7 @@ theorem tanTheta_residual_le
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     (hGalerkin : M = compression A X)
-    {δ : ℝ} (hδ : 0 < δ) (hgap : OrderedGap M ⊤ A Uᗮ δ) :
+    {δ : ℝ} (hδ : 0 < δ) (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
     δ * N (tanThetaEmbedding U X) ≤ N (residual A X M) :=
   tanThetaEmbedding_residual_le_of_orderedGap
     N hA hU X hM hGalerkin hδ hgap
@@ -471,8 +462,8 @@ theorem isTransverse_of_tanTheta_residual_gap
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     (hGalerkin : M = compression A X)
-    {δ : ℝ} (hδ : 0 < δ) (hgap : OrderedGap M ⊤ A Uᗮ δ) :
-    Disjoint (approximateSubspace X) Uᗮ :=
+    {δ : ℝ} (hδ : 0 < δ) (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
+    Disjoint X.toLinearMap.range Uᗮ :=
   isTransverse_of_orderedRitzGap
     hA hU X hM hGalerkin hδ hgap
 
@@ -486,7 +477,7 @@ theorem tanTheta_vector_le
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     (hGalerkin : M = compression A X)
     {δ ρ : ℝ} (hδ : 0 < δ)
-    (hgap : OrderedGap M ⊤ A Uᗮ δ)
+    (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ)
     (hres : ∀ y, ‖residual A X M y‖ ≤ ρ * ‖y‖) :
     ∀ y, δ * ‖sinThetaEmbedding U X y‖ ≤
       ρ * ‖cosThetaEmbedding U X y‖ := by
@@ -541,7 +532,7 @@ theorem tanTheta_vector_le
       _ ≤ ρ * ‖cosThetaMagnitude U X y‖ :=
         mul_le_mul_of_nonneg_right hTbound (norm_nonneg _)
       _ = ρ * ‖cosThetaEmbedding U X y‖ := by
-        rw [cosThetaMagnitude, norm_trialGramSqrt_apply]
+        rw [cosThetaMagnitude, LinearMap.norm_operatorAbs_apply]
 
 end DavisKahan.FiniteDimensional
 end TauCeti

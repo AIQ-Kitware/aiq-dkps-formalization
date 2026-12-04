@@ -51,6 +51,8 @@ inverse `G = C⁻¹` that Section 6.2 supplies.  Writing `S = A + H − c`,
 
 public section
 
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+
 namespace TauCeti
 namespace DavisKahan
 
@@ -85,31 +87,30 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
     {a b : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hred : _root_.LinearPMap.IsReducing A U)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) V)
+    (hV : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) V)
     (hUhigh : ∀ x : A.domain, (x : E) ∈ U →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hUperpLow : ∀ x : A.domain, (x : E) ∈ Uᗮ →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
-    (hVhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ V →
+    (hVhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ V →
       b * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
-    (hVperpLow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Vᗮ →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
+    (hVperpLow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Vᗮ →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         a * ‖(x : E)‖ ^ 2)
     (hHU : ∀ x ∈ U, Hop x ∈ Uᗮ) (hHUperp : ∀ x ∈ Uᗮ, Hop x ∈ U)
     (hab : a < b) :
-    ∀ y : E, y ≠ 0 → 0 < RCLike.re ⟪(V.reflectionOperator * U.reflectionOperator
-      + U.reflectionOperator * V.reflectionOperator) y, y⟫_ℂ := by
+    ∀ y : E, y ≠ 0 → 0 < RCLike.re ⟪((V.reflection : E →L[ℂ] E) * (U.reflection : E →L[ℂ] E)
+      + (U.reflection : E →L[ℂ] E) * (V.reflection : E →L[ℂ] E)) y, y⟫_ℂ := by
   classical
-  set Aop : E →ₗ.[ℂ] E := TauCeti.LinearPMap.addBounded A Hop with hAopdef
-  set J : E →L[ℂ] E := U.reflectionOperator with hJdef
-  set K : E →L[ℂ] E := V.reflectionOperator with hKdef
+  set Aop : E →ₗ.[ℂ] E := (Hop.toLinearMap +ᵥ A) with hAopdef
+  set J : E →L[ℂ] E := (U.reflection : E →L[ℂ] E) with hJdef
+  set K : E →L[ℂ] E := (V.reflection : E →L[ℂ] E) with hKdef
   set c : ℝ := (a + b) / 2 with hcdef
   set δ : ℝ := (b - a) / 2 with hδdef
   have hδpos : 0 < δ := by rw [hδdef]; linarith
   have hAop : IsSelfAdjoint Aop :=
-    TauCeti.DavisKahan.addBounded_isSelfAdjoint A hA Hop
-      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hH)
+    isSelfAdjoint_perturb_bounded hA hH
   -- the two coercivity statements
   have hcoerU : ∀ x : Aop.domain,
       δ * ‖(x : E)‖ ^ 2 ≤
@@ -124,7 +125,7 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
     simp only [ContinuousLinearMap.comp_apply] at hskew
     have hsplit : Aop x - ((c : ℝ) : ℂ) • (x : E)
         = (A ⟨(x : E), hx⟩ - ((c : ℝ) : ℂ) • (x : E)) + Hop (x : E) := by
-      have hap : Aop x = A ⟨(x : E), hx⟩ + Hop (x : E) := rfl
+      have hap : Aop x = A ⟨(x : E), hx⟩ + Hop (x : E) := add_comm _ _
       rw [hap]
       abel
     rw [hsplit, map_add, inner_add_left, map_add]
@@ -137,31 +138,24 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
   -- the bounded inverse of the shifted operator
   obtain ⟨R, hRdom, hRleft, hRright, hRnorm⟩ :=
     TauCeti.DavisKahan.twoSidedShiftedInverseBound_of_coercive_comp hAop
-      (J := J) (by rw [hJdef]; exact Submodule.reflectionOperator_norm_map U) hδpos hcoerU
+      (J := J) (by rw [hJdef]; exact U.reflection.norm_map) hδpos hcoerU
   -- `K` is an involution and preserves the domain, commuting with the shift
   have hKK : ∀ y : E, K (K y) = y := by
     intro y
-    have := congrArg (fun T : E →L[ℂ] E => T y) (Submodule.reflectionOperator_involutive V)
-    simpa [hKdef] using this
+    simpa only [hKdef, LinearIsometryEquiv.coe_coe''] using V.reflection_reflection y
   have hKadj : ∀ y z : E, ⟪K y, z⟫_ℂ = ⟪y, K z⟫_ℂ := by
     intro y z
     have hKsa : star K = K := by
       rw [hKdef]
-      exact TauCeti.DavisKahan.star_reflectionOperator_complex V
+      exact (V.isSelfAdjoint_reflection).star_eq
     conv_lhs => rw [← hKsa]
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
-  have hRI : ReflectionIntertwines A Hop V := ReflectionIntertwines.ofReducesSubspace hV
-  have hKdom : ∀ x : Aop.domain, K (x : E) ∈ Aop.domain := fun x => hRI.mapsDomain ⟨(x : E), x.2⟩
-  have hKcomm : ∀ x : Aop.domain, Aop ⟨K (x : E), hKdom x⟩ = K (Aop x) := by
-    intro x
-    have hx := hRI.commutes ⟨(x : E), x.2⟩
-    have hl : Aop ⟨K (x : E), hKdom x⟩ = A ⟨K (x : E), hRI.mapsDomain ⟨(x : E), x.2⟩⟩
-        + Hop (K (x : E)) := rfl
-    have hr : K (Aop x) = K (A ⟨(x : E), x.2⟩ + Hop (x : E)) := rfl
-    rw [hl, hr, map_add]
-    simpa [hKdef] using hx
-  have hsym : TauCeti.LinearPMap.IsSymmetric Aop :=
-    TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hAop
+  have hreflection := reflection_commutes_of_reducesSubspace hV
+  have hKdom : ∀ x : Aop.domain, K (x : E) ∈ Aop.domain := hreflection.1
+  have hKcomm : ∀ x : Aop.domain, Aop ⟨K (x : E), hKdom x⟩ = K (Aop x) :=
+    hreflection.2
+  have hsym : Aop.IsFormalAdjoint Aop :=
+    hAop.isFormalAdjoint
   -- the bounded inverse of `C = K (Aop - c)`
   set G : E →L[ℂ] E := R ∘L K with hGdef
   have hGdom : ∀ y : E, G y ∈ Aop.domain := fun y => hRdom (K y)
@@ -179,7 +173,7 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
       _ = ⟪K (G y), Aop ⟨G z, hGdom z⟩ - ((c : ℝ) : ℂ) • G z⟫_ℂ := (hKadj _ _).symm
       _ = ⟪Aop ⟨K (G y), hKdom ⟨G y, hGdom y⟩⟩ - ((c : ℝ) : ℂ) • K (G y), G z⟫_ℂ := by
           rw [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-            (TauCeti.LinearPMap.isSymmetric_iff Aop).mp hsym
+            hsym
               ⟨K (G y), hKdom ⟨G y, hGdom y⟩⟩ ⟨G z, hGdom z⟩]
           simp
       _ = ⟪K (Aop ⟨G y, hGdom y⟩ - ((c : ℝ) : ℂ) • G y), G z⟫_ℂ := by
@@ -211,13 +205,12 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
   set W : E →L[ℂ] E := K ∘L J with hWdef
   have hJK : ∀ y : E, J (J y) = y := by
     intro y
-    have := congrArg (fun T : E →L[ℂ] E => T y) (Submodule.reflectionOperator_involutive U)
-    simpa [hJdef] using this
+    simpa only [hJdef, LinearIsometryEquiv.coe_coe''] using U.reflection_reflection y
   have hJadj : ∀ y z : E, ⟪J y, z⟫_ℂ = ⟪y, J z⟫_ℂ := by
     intro y z
     have hJsa : star J = J := by
       rw [hJdef]
-      exact TauCeti.DavisKahan.star_reflectionOperator_complex U
+      exact (U.isSelfAdjoint_reflection).star_eq
     conv_lhs => rw [← hJsa]
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
   have hWadj : ∀ y z : E, ⟪W y, z⟫_ℂ = ⟪y, J (K z)⟫_ℂ := by
@@ -352,15 +345,15 @@ theorem reflectionProduct_form_pos_of_orderedFormGap_unbounded
         mul_pos hδpos (pow_pos (norm_pos_iff.mpr hGy) 2)
       linarith [hXGquant y, hzero (G y)]
   intro y hy
-  have hXeq : V.reflectionOperator * U.reflectionOperator
-      + U.reflectionOperator * V.reflectionOperator = X := by
+  have hXeq : (V.reflection : E →L[ℂ] E) * (U.reflection : E →L[ℂ] E)
+      + (U.reflection : E →L[ℂ] E) * (V.reflection : E →L[ℂ] E) = X := by
     rw [hXdef, hWdef, hJdef, hKdef]
     congr 1
     refine ContinuousLinearMap.ext fun z => ?_
     refine ext_inner_right ℂ fun w => ?_
     rw [ContinuousLinearMap.adjoint_inner_left]
-    change ⟪U.reflectionOperator (V.reflectionOperator z), w⟫_ℂ
-      = ⟪z, V.reflectionOperator (U.reflectionOperator w)⟫_ℂ
+    change ⟪(U.reflection : E →L[ℂ] E) ((V.reflection : E →L[ℂ] E) z), w⟫_ℂ
+      = ⟪z, (V.reflection : E →L[ℂ] E) ((U.reflection : E →L[ℂ] E) w)⟫_ℂ
     rw [← hJdef, ← hKdef, hJadj (K z) w, hKadj z (J w)]
   rw [hXeq]
   exact hXstrict y hy
@@ -378,16 +371,16 @@ theorem norm_starProjection_sub_sq_lt_of_orderedFormGap_unbounded
     {a b : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hred : _root_.LinearPMap.IsReducing A U)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) V)
+    (hV : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) V)
     (hUhigh : ∀ x : A.domain, (x : E) ∈ U →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hUperpLow : ∀ x : A.domain, (x : E) ∈ Uᗮ →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
-    (hVhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ V →
+    (hVhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ V →
       b * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
-    (hVperpLow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Vᗮ →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
+    (hVperpLow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Vᗮ →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         a * ‖(x : E)‖ ^ 2)
     (hHU : ∀ x ∈ U, Hop x ∈ Uᗮ) (hHUperp : ∀ x ∈ Uᗮ, Hop x ∈ U)
     (hab : a < b) :
@@ -414,21 +407,21 @@ theorem reflectionProduct_form_nonneg_of_orderedFormGap_unbounded
     {a b : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hred : _root_.LinearPMap.IsReducing A U)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) V)
+    (hV : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) V)
     (hUhigh : ∀ x : A.domain, (x : E) ∈ U →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hUperpLow : ∀ x : A.domain, (x : E) ∈ Uᗮ →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
-    (hVhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ V →
+    (hVhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ V →
       b * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
-    (hVperpLow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Vᗮ →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
+    (hVperpLow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Vᗮ →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         a * ‖(x : E)‖ ^ 2)
     (hHU : ∀ x ∈ U, Hop x ∈ Uᗮ) (hHUperp : ∀ x ∈ Uᗮ, Hop x ∈ U)
     (hab : a < b) :
-    ∀ y : E, 0 ≤ RCLike.re ⟪(V.reflectionOperator * U.reflectionOperator
-      + U.reflectionOperator * V.reflectionOperator) y, y⟫_ℂ := by
+    ∀ y : E, 0 ≤ RCLike.re ⟪((V.reflection : E →L[ℂ] E) * (U.reflection : E →L[ℂ] E)
+      + (U.reflection : E →L[ℂ] E) * (V.reflection : E →L[ℂ] E)) y, y⟫_ℂ := by
   intro y
   rcases eq_or_ne y 0 with rfl | hy
   · simp
@@ -443,16 +436,16 @@ theorem maximalAngle_le_pi_div_four_of_orderedFormGap_unbounded
     {a b : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hred : _root_.LinearPMap.IsReducing A U)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) V)
+    (hV : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) V)
     (hUhigh : ∀ x : A.domain, (x : E) ∈ U →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hUperpLow : ∀ x : A.domain, (x : E) ∈ Uᗮ →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
-    (hVhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ V →
+    (hVhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ V →
       b * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
-    (hVperpLow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Vᗮ →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
+    (hVperpLow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Vᗮ →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         a * ‖(x : E)‖ ^ 2)
     (hHU : ∀ x ∈ U, Hop x ∈ Uᗮ) (hHUperp : ∀ x ∈ Uᗮ, Hop x ∈ U)
     (hab : a < b) :
@@ -470,16 +463,16 @@ theorem subspaceGap_le_of_orderedFormGap_unbounded
     {a b : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hred : _root_.LinearPMap.IsReducing A U)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) V)
+    (hV : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) V)
     (hUhigh : ∀ x : A.domain, (x : E) ∈ U →
       b * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
     (hUperpLow : ∀ x : A.domain, (x : E) ∈ Uᗮ →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
-    (hVhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ V →
+    (hVhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ V →
       b * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
-    (hVperpLow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Vᗮ →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
+    (hVperpLow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Vᗮ →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         a * ‖(x : E)‖ ^ 2)
     (hHU : ∀ x ∈ U, Hop x ∈ Uᗮ) (hHUperp : ∀ x ∈ Uᗮ, Hop x ∈ U)
     (hab : a < b) :
@@ -497,17 +490,17 @@ theorem subspaceGap_le_of_orderedFormGap_unbounded_printed
     {alpha delta : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hredP : _root_.LinearPMap.IsReducing A Pᗮ)
-    (hQ : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) Qᗮ)
+    (hQ : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) Qᗮ)
     (hPlow : ∀ x : A.domain, (x : E) ∈ P →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ alpha * ‖(x : E)‖ ^ 2)
     (hPhigh : ∀ x : A.domain, (x : E) ∈ Pᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
-    (hQlow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Q →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+    (hQlow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Q →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         alpha * ‖(x : E)‖ ^ 2)
-    (hQhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Qᗮ →
+    (hQhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Qᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
     P.projectionGap Q ≤ Real.sqrt 2 / 2 := by
@@ -533,7 +526,7 @@ theorem subspaceGap_le_of_orderedFormGap_unbounded_printed
       exact hHP x hx)
     (by linarith)
   have hgap : Pᗮ.projectionGap Qᗮ = P.projectionGap Q :=
-    TauCeti.DavisKahan.subspaceGap_orthogonal P Q
+    Submodule.projectionGap_orthogonal P Q
   rw [← hgap]
   exact hcompl
 
@@ -552,17 +545,17 @@ theorem maximalAngle_le_pi_div_four_of_orderedFormGap_unbounded_printed
     {alpha delta : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hredP : _root_.LinearPMap.IsReducing A Pᗮ)
-    (hQ : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) Qᗮ)
+    (hQ : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) Qᗮ)
     (hPlow : ∀ x : A.domain, (x : E) ∈ P →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ alpha * ‖(x : E)‖ ^ 2)
     (hPhigh : ∀ x : A.domain, (x : E) ∈ Pᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
-    (hQlow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Q →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+    (hQlow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Q →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         alpha * ‖(x : E)‖ ^ 2)
-    (hQhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Qᗮ →
+    (hQhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Qᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
     TauCeti.DavisKahanExt.maximalAngle P Q ≤ Real.pi / 4 := by
@@ -588,7 +581,7 @@ theorem maximalAngle_le_pi_div_four_of_orderedFormGap_unbounded_printed
       exact hHP x hx)
     (by linarith)
   have hgap : Pᗮ.projectionGap Qᗮ = P.projectionGap Q :=
-    TauCeti.DavisKahan.subspaceGap_orthogonal P Q
+    Submodule.projectionGap_orthogonal P Q
   change Real.arcsin (P.projectionGap Q) ≤ Real.pi / 4
   rw [← hgap]
   exact hcompl
@@ -603,17 +596,17 @@ theorem norm_starProjection_sub_sq_lt_of_orderedFormGap_unbounded_printed
     {alpha delta : ℝ}
     (hA : IsSelfAdjoint A) (hH : IsSelfAdjoint Hop)
     (hredP : _root_.LinearPMap.IsReducing A Pᗮ)
-    (hQ : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) Qᗮ)
+    (hQ : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) Qᗮ)
     (hPlow : ∀ x : A.domain, (x : E) ∈ P →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ alpha * ‖(x : E)‖ ^ 2)
     (hPhigh : ∀ x : A.domain, (x : E) ∈ Pᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : E)⟫_ℂ)
-    (hQlow : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Q →
-      RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ ≤
+    (hQlow : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Q →
+      RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ ≤
         alpha * ‖(x : E)‖ ^ 2)
-    (hQhigh : ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : E) ∈ Qᗮ →
+    (hQhigh : ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : E) ∈ Qᗮ →
       (alpha + delta) * ‖(x : E)‖ ^ 2 ≤
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : E)⟫_ℂ)
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : E)⟫_ℂ)
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
     ∀ y : E, y ≠ 0 →
@@ -642,8 +635,8 @@ theorem norm_starProjection_sub_sq_lt_of_orderedFormGap_unbounded_printed
     (by linarith) y hy
   have hnorm : ‖Pᗮ.starProjection y - Qᗮ.starProjection y‖
       = ‖P.starProjection y - Q.starProjection y‖ := by
-    rw [Submodule.starProjection_orthogonal_apply,
-      Submodule.starProjection_orthogonal_apply,
+    rw [Submodule.starProjection_orthogonal_val,
+      Submodule.starProjection_orthogonal_val,
       show y - P.starProjection y - (y - Q.starProjection y)
         = Q.starProjection y - P.starProjection y by abel, norm_sub_rev]
   rwa [hnorm] at hcompl

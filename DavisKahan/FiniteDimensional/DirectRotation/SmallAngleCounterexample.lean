@@ -304,7 +304,7 @@ theorem singularValues_displacement_R (theta : Real) (hc : 0 < Real.cos theta) (
   let D := LinearMap.id - (directRotation U4 (V4 theta) (acute theta hc)).toLinearMap
   have hfr : finrank Real E4 = 4 := finrank_euclideanSpace_fin
   have heig := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
-    D.isSymmetric_adjoint_comp_self hfr (EuclideanSpace.basisFun (Fin 4) Real)
+    D.isSymmetric_adjoint_comp_self hfr (EuclideanSpace.basisFun (Fin 4) Real).toBasis
     (μ := fun _ => 2 - 2 * Real.cos theta) (fun _ _ _ => le_rfl)
     (fun i => by
       rw [show LinearMap.adjoint D ∘ₗ D =
@@ -365,7 +365,7 @@ theorem singularValues_displacement_W (theta : Real) (j : Fin 4) :
   let D := LinearMap.id - Wlin theta
   have hfr : finrank Real E4 = 4 := finrank_euclideanSpace_fin
   have heig := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
-    D.isSymmetric_adjoint_comp_self hfr mbasis
+    D.isSymmetric_adjoint_comp_self hfr mbasis.toBasis
     (μ := ![4 * Real.sin theta ^ 2, 4 * Real.sin theta ^ 2, 0, 0])
     (antitone_pair _ (by positivity)) (gram_displacement_W_basis theta)
   rw [D.singularValues_of_lt hfr j.isLt, congrFun heig ⟨(j : Nat), j.isLt⟩]
@@ -444,7 +444,7 @@ theorem principalSines_eq (theta : Real) (hs : 0 ≤ Real.sin theta)
   have hfr : finrank Real E4 = 4 := finrank_euclideanSpace_fin
   have heig := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
     ((U4.sinThetaMap (V4 theta)).toLinearMap).isSymmetric_adjoint_comp_self hfr
-    (EuclideanSpace.basisFun (Fin 4) Real)
+    (EuclideanSpace.basisFun (Fin 4) Real).toBasis
     (μ := ![Real.sin theta ^ 2, Real.sin theta ^ 2, 0, 0])
     (antitone_pair _ (sq_nonneg _)) (gram_sinThetaMap_basis theta)
   rw [Submodule.principalSines_def]
@@ -495,9 +495,23 @@ abbrev Ortho4 := E4 ≃ₗᵢ[ℝ] E4
 def traceDisplacement (W : Ortho4) : ℝ :=
   (LinearMap.id - W.toLinearMap).kyFanSum 4
 
-/-- A presentation of the counterexample at every positive acute angle.
-The two largest principal angles equal `theta`, and the competitor carries
-`U` onto `V` with strictly smaller trace displacement than the direct rotation. -/
+/-- The explicit four-dimensional competitor transports the source plane to
+its image, with both principal angles equal to `theta` and strictly less
+trace displacement than the canonical direct rotation. -/
+theorem explicit_traceNorm_counterexample
+    (theta : ℝ) (hpos : 0 < theta) (hangle : theta < Real.pi / 2) :
+    let V := V4 theta
+    let W := Wequiv theta
+    let R := directRotation U4 V (acute theta (cos_pos theta hpos hangle))
+    U4.map W.toLinearMap = V ∧
+      U4.principalAngles V 0 = theta ∧
+      U4.principalAngles V 1 = theta ∧
+      traceDisplacement W < traceDisplacement R := by
+  refine ⟨rfl, ?_, ?_, kyFanSum_lt theta hpos hangle⟩
+  · simpa using principalAngles_eq theta hpos hangle (0 : Fin 4) (by norm_num)
+  · simpa using principalAngles_eq theta hpos hangle (1 : Fin 4) (by norm_num)
+
+/-- The trace-norm counterexample at every positive acute angle. -/
 theorem directRotation_not_traceNorm_optimal
     (theta : ℝ) (hpos : 0 < theta) (hangle : theta < Real.pi / 2) :
     ∃ (U V : Submodule ℝ E4) (hUV : Submodule.IsAcute U V) (W : Ortho4),
@@ -505,11 +519,8 @@ theorem directRotation_not_traceNorm_optimal
       Submodule.principalAngles U V 0 = theta ∧
       Submodule.principalAngles U V 1 = theta ∧
       traceDisplacement W < traceDisplacement (directRotation U V hUV) := by
-  refine ⟨U4, V4 theta, acute theta (cos_pos theta hpos hangle), Wequiv theta,
-    rfl, ?_, ?_, ?_⟩
-  · simpa using principalAngles_eq theta hpos hangle (0 : Fin 4) (by norm_num)
-  · simpa using principalAngles_eq theta hpos hangle (1 : Fin 4) (by norm_num)
-  · exact kyFanSum_lt theta hpos hangle
+  exact ⟨U4, V4 theta, acute theta (cos_pos theta hpos hangle), Wequiv theta,
+    explicit_traceNorm_counterexample theta hpos hangle⟩
 
 /-- Recovering the sign-matrix competitor at the original angle. -/
 theorem Wmat_pi_div_four : Wmat (Real.pi / 4) = ShortRotationCounterexample.Wmat := by

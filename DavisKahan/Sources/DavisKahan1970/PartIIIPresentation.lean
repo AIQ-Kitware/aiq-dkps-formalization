@@ -93,8 +93,20 @@ alias unbounded_sylvester_intervalExterior_uiNorm_of_spectra :=
   DavisKahan.unbounded_sylvester_mem_and_gauge_le_of_spectra_intervalLeft_exteriorRight
 alias real_sinTheta_symmetric_of_restriction_spectra :=
   TauCeti.SpectralOrder.opNorm_starProjection_sub_le_of_restriction_spectra
-alias real_upperFormBound_of_spectrum :=
-  TauCeti.SpectralOrder.upperFormBoundOn_top_of_spectrum_subset_Iic
+section SpectralFormBound
+
+attribute [local instance 100] ContinuousLinearMap.realAlgebra
+
+/-- A real spectral upper half-line gives the global upper form bound. -/
+theorem real_upperFormBound_of_spectrum
+    {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
+    (T : H →L[𝕜] H) (hT : IsSelfAdjoint T) {c : ℝ}
+    (hσ : spectrum ℝ T ⊆ Set.Iic c) : T.UpperFormBoundOn ⊤ c :=
+  (ContinuousLinearMap.upperFormBoundOn_iff T ⊤ c).mpr fun x _ =>
+    ContinuousLinearMap.re_inner_le_of_spectrum_subset_Iic T hT hσ x
+
+end SpectralFormBound
+
 alias bounded_sinAngleOperatorC_norm := DavisKahan.Angle.norm_sinAngleOperatorC
 alias bounded_directedSinAngleOperatorC_norm :=
   DavisKahan.Angle.norm_directedSinAngleOperatorC
@@ -280,24 +292,43 @@ alias banach_sylvester_lower_bound_unboundedA :=
   DavisKahan1970.theorem5_1_banach_sylvester_unboundedA
 
 /-! ## Graph and Riccati theory (continued) -/
-/-- Bounded coercive invertibility, using Mathlib's canonical Hilbert-space criterion. -/
+/-- Bounded coercive invertibility, using the native quadratic-form criterion. -/
 theorem bounded_coercive_isUnit {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
     {N : E →L[𝕜] E} {c : ℝ} (hc : 0 < c)
     (hcoer : ∀ z, c * ‖z‖ ^ 2 ≤ RCLike.re (inner 𝕜 (N z) z)) : IsUnit N :=
-  _root_.ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map _
-      (c := ⟨c, by positivity⟩) hc
-      (fun z => (mul_comm _ _).le.trans ((hcoer z).trans (RCLike.re_le_norm _)))
-alias bounded_one_add_star_mul_self_isUnit :=
-  TauCeti.ContinuousLinearMap.isUnit_one_add_star_mul_self
-alias bounded_positive_cauchy_schwarz :=
-  TauCeti.ContinuousLinearMap.norm_apply_sq_le_of_positive
+  _root_.ContinuousLinearMap.isUnit_of_coercive N hc hcoer
+
+/-- The positive Gram perturbation of the identity is invertible. -/
+theorem bounded_one_add_star_mul_self_isUnit {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+    (W : E →L[𝕜] E) : IsUnit (1 + star W * W) := by
+  rw [_root_.ContinuousLinearMap.star_eq_adjoint]
+  exact W.isPositive_adjoint_comp_self.isUnit_one_add
+
+/-- The positive-operator Cauchy–Schwarz bound in operator-norm form. -/
+theorem bounded_positive_cauchy_schwarz {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {B : E →L[𝕜] E}
+    (hB : (B : E →ₗ[𝕜] E).IsSymmetric)
+    (hBpos : ∀ z, 0 ≤ RCLike.re (inner 𝕜 (B z) z)) (y : E) :
+    ‖B y‖ ^ 2 ≤ ‖B‖ * RCLike.re (inner 𝕜 (B y) y) := by
+  have hpositive : B.IsPositive := ⟨hB, fun z => by
+    rw [_root_.ContinuousLinearMap.reApplyInnerSelf_apply]
+    exact hBpos z⟩
+  exact _root_.ContinuousLinearMap.norm_apply_sq_le_of_nonneg_of_le hpositive.nonneg le_rfl y
+
 alias bounded_inverse_defect_norm :=
   TauCeti.ContinuousLinearMap.norm_one_sub_inverse_one_add
 
 /-! ## Unbounded and form theorems -/
-alias unbounded_boundedPerturbation_selfAdjoint_spectra :=
-  DavisKahan.addBounded_isSelfAdjoint
+/-- A bounded symmetric perturbation preserves self-adjointness on the original domain. -/
+theorem unbounded_boundedPerturbation_selfAdjoint_spectra
+    {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    [CompleteSpace H] (A : H →ₗ.[𝕜] H) (hA : IsSelfAdjoint A)
+    (V : H →L[𝕜] H) (hV : V.IsSymmetric) :
+    IsSelfAdjoint (V.toLinearMap +ᵥ A) :=
+  _root_.LinearPMap.isSelfAdjoint_perturb_bounded hA
+    (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hV)
 alias unbounded_spectralRestriction :=
   DavisKahan.selfAdjointSpectralRestriction
 alias unbounded_spectralRestriction_selfAdjoint :=

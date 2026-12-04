@@ -6,6 +6,7 @@ Authors: Jon Crall, OpenAI GPT-5.6 Sol
 
 module
 
+public import TauCeti.Analysis.Normed.Operator.Compact.Spectrum
 public import DavisKahan.Specialized.FreeBeam.BeamTrialReal
 public import ForTauCeti.MeasureTheory.LpInfiniteDimensional
 public import ForTauCeti.Order.DiscreteEnumeration
@@ -159,8 +160,7 @@ theorem beamResolvent_apply_of_beamOperator_eigen {lam : ℝ} (hlam : 0 < lam)
     {x : beamOperator.domain} (heig : beamOperator x = lam • (x : BeamL2)) :
     beamCoerciveFormData.resolvent (x : BeamL2) = (1 + lam)⁻¹ • (x : BeamL2) := by
   have hne : 1 + lam ≠ 0 := by linarith
-  have hz := Abstract.R_inversePartialMap_apply beamCoerciveFormData.resolvent
-    beamCoerciveFormData.resolvent_isSelfAdjoint beamCoerciveFormData.resolvent_injective x
+  have hz := beamCoerciveFormData.resolvent_associatedOperator_apply x
   have hsplit : beamShiftedFormData.shiftedOperator x =
       beamOperator x + (x : BeamL2) := shifted_apply_of_beam
   have hshift : beamShiftedFormData.shiftedOperator x =
@@ -184,8 +184,7 @@ theorem finite_beamEigenvalues_inter_Iic (M : ℝ) :
   · have hMpos : (0 : ℝ) < 1 + M := by linarith
     have hc : (0 : ℝ) < (1 + M)⁻¹ := inv_pos.mpr hMpos
     set F : ℝ → ℝ := fun lam => (1 + lam)⁻¹ with hFdef
-    have hfinS := TauCeti.finite_setOf_hasEigenvalue_le_norm
-      isCompactOperator_beamResolvent beamCoerciveFormData.resolvent_isSelfAdjoint hc
+    have hfinS := isCompactOperator_beamResolvent.finite_eigenvalues_norm_ge hc
     have himg : F '' (beamEigenvalues ∩ Set.Iic M) ⊆
         {mu : ℝ | Module.End.HasEigenvalue beamCoerciveFormData.resolvent.toLinearMap mu ∧
           (1 + M)⁻¹ ≤ ‖mu‖} := by

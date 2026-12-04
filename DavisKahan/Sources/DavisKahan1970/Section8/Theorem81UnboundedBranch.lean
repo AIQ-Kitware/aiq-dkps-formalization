@@ -18,7 +18,7 @@ projector `Q` with `Λ₀ ≤ α` and `Λ₁ ≥ α + δ` — "take the spectral
 `A + H` on the appropriate side of `α`".  This module takes it, at the paper's
 inherited unbounded scope.
 
-The branch is `specRange (A + H) (Iic α)`.  Its two ordered form bounds are the
+The branch is the spectral range of `A + H` on `Iic α`. Its two ordered form bounds are the
 pointwise half-line energy bounds of the spectral measure, applied through a
 one-sided limit:
 
@@ -34,6 +34,9 @@ the unbounded half already proved; nothing here re-derives it.
 -/
 
 public section
+
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
 
 open scoped InnerProductSpace
 
@@ -55,13 +58,14 @@ of the perturbed operator for the closed half-line `Iic α`. -/
 @[expose]
 def canonicalLowBranchUnbounded {B : H →ₗ.[ℂ] H} (hB : IsSelfAdjoint B) (alpha : ℝ) :
     Submodule ℂ H :=
-  TauCeti.LinearPMap.specRange hB (Set.Iic alpha) measurableSet_Iic
+  ((B.spectralPVM hB).proj (Set.Iic alpha) measurableSet_Iic).range
 
 /-- The branch is a spectral range, hence orthogonally complemented. -/
 instance canonicalLowBranchUnbounded_hasOrthogonalProjection
     {B : H →ₗ.[ℂ] H} (hB : IsSelfAdjoint B) (alpha : ℝ) :
-    (canonicalLowBranchUnbounded hB alpha).HasOrthogonalProjection :=
-  TauCeti.LinearPMap.instHasOrthogonalProjection_specRange hB _ _
+    (canonicalLowBranchUnbounded hB alpha).HasOrthogonalProjection := by
+  unfold canonicalLowBranchUnbounded
+  infer_instance
 
 /-- The branch reduces the perturbed operator. -/
 theorem canonicalLowBranchUnbounded_reduces
@@ -74,39 +78,40 @@ half-line. -/
 theorem canonicalLowBranchUnbounded_orthogonal
     {B : H →ₗ.[ℂ] H} (hB : IsSelfAdjoint B) (alpha : ℝ) :
     (canonicalLowBranchUnbounded hB alpha)ᗮ
-      = TauCeti.LinearPMap.specRange hB (Set.Ioi alpha) measurableSet_Ioi := by
+      = ((B.spectralPVM hB).proj (Set.Ioi alpha) measurableSet_Ioi).range := by
   rw [canonicalLowBranchUnbounded,
-    ← TauCeti.LinearPMap.specRange_compl hB (Set.Iic alpha) measurableSet_Iic]
-  congr 1
-  exact (Set.compl_Iic (a := alpha))
+    ← (B.spectralPVM hB).proj_congr (Set.compl_Iic (a := alpha))
+      measurableSet_Iic.compl measurableSet_Ioi,
+    ProjValMeasure.proj_compl, ← ContinuousLinearMap.one_def]
+  exact ((B.spectralPVM hB).isStarProjection_proj (Set.Iic alpha)
+    measurableSet_Iic).range_one_sub.symm
 
 /-- **The sharp upper form bound on the branch.**  `Λ₀ ≤ α`. -/
 theorem re_inner_le_of_mem_canonicalLowBranchUnbounded
     {B : H →ₗ.[ℂ] H} (hB : IsSelfAdjoint B) (alpha : ℝ) (x : B.domain)
     (hx : (x : H) ∈ canonicalLowBranchUnbounded hB alpha) :
     (⟪B x, (x : H)⟫_ℂ).re ≤ alpha * ‖(x : H)‖ ^ 2 := by
-  have hIoi : TauCeti.LinearPMap.specProjection hB (Set.Ioi alpha) measurableSet_Ioi
+  have hIoi : (B.spectralPVM hB).proj (Set.Ioi alpha) measurableSet_Ioi
       (x : H) = 0 := by
-    have hfix : TauCeti.LinearPMap.specProjection hB (Set.Iic alpha) measurableSet_Iic
+    have hfix : (B.spectralPVM hB).proj (Set.Iic alpha) measurableSet_Iic
         (x : H) = (x : H) :=
-      (TauCeti.LinearPMap.mem_specRange_iff hB _ _ _).mp hx
-    have hsum := TauCeti.LinearPMap.specProjection_add_compl_apply hB
-      (B := Set.Iic alpha) measurableSet_Iic (x : H)
-    rw [hfix] at hsum
-    have hzero : TauCeti.LinearPMap.specProjection hB ((Set.Iic alpha)ᶜ)
-        measurableSet_Iic.compl (x : H) = 0 := by
-      linear_combination (norm := module) hsum
-    rw [← hzero]
-    exact (TauCeti.LinearPMap.specProjection_apply_congr hB
-      (Set.compl_Iic (a := alpha)).symm measurableSet_Ioi measurableSet_Iic.compl (x : H))
+      (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap ((B.spectralPVM hB).proj_idem _ _))
+      (x := _)).mp hx
+    have hcompl := (B.spectralPVM hB).proj_congr (Set.compl_Iic (a := alpha))
+      measurableSet_Iic.compl measurableSet_Ioi
+    rw [← hcompl, (B.spectralPVM hB).proj_compl (Set.Iic alpha) measurableSet_Iic,
+      sub_apply, ContinuousLinearMap.id_apply, hfix, sub_self]
   have hall : ∀ c : ℝ, alpha < c →
       (⟪B x, (x : H)⟫_ℂ).re ≤ c * ‖(x : H)‖ ^ 2 := by
     intro c hc
     have hsub : Set.Ici c ⊆ Set.Ioi alpha := fun s hs => lt_of_lt_of_le hc hs
-    have hIci : TauCeti.LinearPMap.specProjection hB (Set.Ici c) measurableSet_Ici
-        (x : H) = 0 :=
-      TauCeti.LinearPMap.specProjection_apply_eq_zero_of_subset hB measurableSet_Ici
-        measurableSet_Ioi hsub hIoi
+    have hIci : (B.spectralPVM hB).proj (Set.Ici c) measurableSet_Ici
+        (x : H) = 0 := by
+      have habsorb := DFunLike.congr_fun
+        ((B.spectralPVM hB).proj_mul_eq_left_of_subset hsub measurableSet_Ici measurableSet_Ioi)
+        (x : H)
+      simpa only [mul_apply_eq_comp, hIoi, map_zero] using habsorb.symm
     exact TauCeti.LinearPMap.re_inner_le_of_specProjection_Ici_apply_eq_zero hB x hIci
   by_contra hcon
   push Not at hcon
@@ -140,37 +145,39 @@ theorem le_re_inner_of_mem_canonicalLowBranchUnbounded_orthogonal
       ((lam : ℝ) : ℂ) ∉ _root_.LinearPMap.spectrum B)
     (x : B.domain) (hx : (x : H) ∈ (canonicalLowBranchUnbounded hB alpha)ᗮ) :
     (alpha + delta) * ‖(x : H)‖ ^ 2 ≤ (⟪B x, (x : H)⟫_ℂ).re := by
-  have hgapzero : TauCeti.LinearPMap.specProjection hB
+  have hgapzero : (B.spectralPVM hB).proj
       (Set.Ioo alpha (alpha + delta)) measurableSet_Ioo = 0 := by
-    refine TauCeti.LinearPMap.specProjection_eq_zero_of_subset_resolventSet hB _ _ ?_
+    refine hB.spectralPVM_proj_eq_zero_of_forall_mem_resolventSet measurableSet_Ioo ?_
     intro lam hlam
     have := hrep lam hlam
     have hresRoot : ((lam : ℝ) : ℂ) ∈ _root_.LinearPMap.resolventSet B := by
       simpa only [_root_.LinearPMap.mem_spectrum_iff, not_not] using this
     exact hresRoot
-  have hxIoi : (x : H) ∈ TauCeti.LinearPMap.specRange hB (Set.Ioi alpha)
-      measurableSet_Ioi := by
+  have hxIoi : (x : H) ∈ ((B.spectralPVM hB).proj (Set.Ioi alpha) measurableSet_Ioi).range := by
     rw [← canonicalLowBranchUnbounded_orthogonal hB alpha]
     exact hx
-  have hfix : TauCeti.LinearPMap.specProjection hB (Set.Ioi alpha) measurableSet_Ioi
+  have hfix : (B.spectralPVM hB).proj (Set.Ioi alpha) measurableSet_Ioi
       (x : H) = (x : H) :=
-    (TauCeti.LinearPMap.mem_specRange_iff hB _ _ _).mp hxIoi
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap ((B.spectralPVM hB).proj_idem _ _))
+      (x := _)).mp hxIoi
   have hall : ∀ c : ℝ, c < alpha + delta →
       c * ‖(x : H)‖ ^ 2 ≤ (⟪B x, (x : H)⟫_ℂ).re := by
     intro c hc
-    have hinter := TauCeti.LinearPMap.specProjection_apply_specProjection hB
-      (B := Set.Iic c) (C := Set.Ioi alpha) measurableSet_Iic measurableSet_Ioi (x : H)
+    have hinter := DFunLike.congr_fun
+      ((B.spectralPVM hB).proj_inter (Set.Iic c) (Set.Ioi alpha)
+        measurableSet_Iic measurableSet_Ioi) (x : H)
+    rw [_root_.mul_apply_eq_comp] at hinter
     rw [hfix] at hinter
     have hsub : Set.Iic c ∩ Set.Ioi alpha ⊆ Set.Ioo alpha (alpha + delta) := by
       rintro s ⟨hs1, hs2⟩
       exact ⟨hs2, lt_of_le_of_lt hs1 hc⟩
-    have hzero : TauCeti.LinearPMap.specProjection hB (Set.Iic c ∩ Set.Ioi alpha)
-        (measurableSet_Iic.inter measurableSet_Ioi) (x : H) = 0 :=
-      TauCeti.LinearPMap.specProjection_apply_eq_zero_of_subset hB
-        (measurableSet_Iic.inter measurableSet_Ioi) measurableSet_Ioo hsub
-        (by rw [hgapzero]; rfl)
-    have hIic : TauCeti.LinearPMap.specProjection hB (Set.Iic c) measurableSet_Iic
-        (x : H) = 0 := by rw [hinter]; exact hzero
+    have hzero : (B.spectralPVM hB).proj (Set.Iic c ∩ Set.Ioi alpha)
+        (measurableSet_Iic.inter measurableSet_Ioi) = 0 :=
+      (B.spectralPVM hB).proj_eq_zero_of_subset hsub
+        (measurableSet_Iic.inter measurableSet_Ioi) measurableSet_Ioo hgapzero
+    have hIic : (B.spectralPVM hB).proj (Set.Iic c) measurableSet_Iic
+        (x : H) = 0 := by rw [hinter, hzero, _root_.zero_apply]
     exact TauCeti.LinearPMap.le_re_inner_of_specProjection_Iic_apply_eq_zero hB x hIic
   by_contra hcon
   push Not at hcon
@@ -210,8 +217,8 @@ variable {A : H →ₗ.[ℂ] H} {Hop : H →L[ℂ] H} {P : Submodule ℂ H}
 /-- The perturbed operator of Theorem 8.1. -/
 theorem isSelfAdjoint_perturbed (hA : IsSelfAdjoint A)
     (hH : Hop.IsSymmetric) :
-    IsSelfAdjoint (TauCeti.LinearPMap.addBounded A Hop) :=
-  DavisKahan.addBounded_isSelfAdjoint A hA Hop hH
+    IsSelfAdjoint (Hop.toLinearMap +ᵥ A) :=
+  isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hH)
 
 /-- **Theorem 8.1's branch carries the printed ordered form bounds, at unbounded
 scope.**
@@ -227,19 +234,19 @@ theorem theorem8_1_canonicalBranchUnbounded_form
       RCLike.re ⟪A x, (x : H)⟫_ℂ ≤ alpha * ‖(x : H)‖ ^ 2)
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
-    (∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain,
+    (∀ x : (Hop.toLinearMap +ᵥ A).domain,
         (x : H) ∈ canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha →
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ ≤
           alpha * ‖(x : H)‖ ^ 2) ∧
-      ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain,
+      ∀ x : (Hop.toLinearMap +ᵥ A).domain,
         (x : H) ∈ (canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha)ᗮ →
         (alpha + delta) * ‖(x : H)‖ ^ 2 ≤
-          RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ := by
+          RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ := by
   have hHsa : IsSelfAdjoint Hop :=
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hH
   have hrep : ∀ lam ∈ Set.Ioo alpha (alpha + delta),
       ((lam : ℝ) : ℂ) ∉ _root_.LinearPMap.spectrum
-        (TauCeti.LinearPMap.addBounded A Hop) := by
+        (Hop.toLinearMap +ᵥ A) := by
     intro lam hlam
     exact DavisKahan.notMem_spectrum_addBounded_of_offDiagonal_form_gap A Hop P hA hHsa
       hredP hPhigh hPperpLow hHP hHPperp hlam
@@ -266,16 +273,16 @@ theorem theorem8_1_canonicalBranchUnbounded_printed
       (alpha + delta) * ‖(x : H)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : H)⟫_ℂ)
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
-    _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop)
+    _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A)
         (canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha) ∧
-      (∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain,
+      (∀ x : (Hop.toLinearMap +ᵥ A).domain,
         (x : H) ∈ canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha →
-        RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ ≤
+        RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ ≤
           alpha * ‖(x : H)‖ ^ 2) ∧
-      (∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain,
+      (∀ x : (Hop.toLinearMap +ᵥ A).domain,
         (x : H) ∈ (canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha)ᗮ →
         (alpha + delta) * ‖(x : H)‖ ^ 2 ≤
-          RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ) ∧
+          RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ) ∧
       TauCeti.DavisKahanExt.maximalAngle P
         (canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha)
         ≤ Real.pi / 4 := by
@@ -317,21 +324,20 @@ theorem theorem8_1_maximalAngle_le_of_spectrumIn_unbounded
       (TauCeti.LinearPMap.reducingRestriction A Pᗮ hredPperp)
       ⊆ Set.Ici (alpha + delta))
     {M : Submodule ℂ H} [M.HasOrthogonalProjection]
-    (hM : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) M)
+    (hM : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) M)
     (hMspec : _root_.LinearPMap.realSpectrum
-      (TauCeti.LinearPMap.reducingRestriction (TauCeti.LinearPMap.addBounded A Hop) M hM)
+      (TauCeti.LinearPMap.reducingRestriction (Hop.toLinearMap +ᵥ A) M hM)
       ⊆ Set.Iic alpha)
     (hMperpSpec : _root_.LinearPMap.realSpectrum
-      (TauCeti.LinearPMap.reducingRestriction (TauCeti.LinearPMap.addBounded A Hop) Mᗮ
+      (TauCeti.LinearPMap.reducingRestriction (Hop.toLinearMap +ᵥ A) Mᗮ
         hM.orthogonal) ⊆ Set.Ici (alpha + delta))
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta) :
     TauCeti.DavisKahanExt.maximalAngle P M ≤ Real.pi / 4 := by
   have hredP : _root_.LinearPMap.IsReducing A P := by
     simpa only [Submodule.orthogonal_orthogonal] using hredPperp.orthogonal
-  have hB : IsSelfAdjoint (TauCeti.LinearPMap.addBounded A Hop) :=
-    DavisKahan.addBounded_isSelfAdjoint A hA Hop
-      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hHsa)
+  have hB : IsSelfAdjoint (Hop.toLinearMap +ᵥ A) :=
+    isSelfAdjoint_perturb_bounded hA hHsa
   exact DavisKahan.maximalAngle_le_pi_div_four_of_orderedFormGap_unbounded_printed
     A Hop P M hA hHsa hredPperp hM.orthogonal
     (fun x hx => DavisKahan.re_inner_le_of_reducingRestriction_realSpectrum_subset_Iic

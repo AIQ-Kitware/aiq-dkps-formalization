@@ -30,7 +30,7 @@ warningAsError = true
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti.git"
-rev = "0225663554f035014705ec78e8b721fd067b82b9"
+rev = "48bd02333f9c6d89c2923a6c247a6771fba4c023"
 # END Tau Ceti dependency
 
 # BEGIN authoritative root Mathlib dependency

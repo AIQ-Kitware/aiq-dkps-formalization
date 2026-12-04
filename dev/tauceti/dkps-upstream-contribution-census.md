@@ -1,5 +1,2163 @@
 # DKPS -> TauCeti: contribution and mathematical-lineage census
 
+## Remaining backport work at the November 28 checkpoint
+
+1. **Unbounded real complexification.** Consume the adjoint-domain and
+   self-adjointness results from #27308 in
+   `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Complexification.lean`
+   and `DavisKahan/SpectralTheory/PartialMap/Complexification.lean`.
+   Lean checked the coordinate unitary, equality of the conjugated
+   partial maps, and the original adjoint-domain and self-adjointness
+   statements in `.lake/native-complexify-l2-transport-probe.lean`.
+   The two DKPS square complexification definitions are definitionally
+   equal, as checked in `.lake/legacy-complexification-defeq.lean`.
+   The probes are scratch files. The comparison sends a native vector
+   to `RealComplexification.mk z.ofLp.re z.ofLp.im` and uses
+   `LinearPMap.adjoint_conj` and `IsSelfAdjoint.conj`.
+   Review the rectangular coordinate, graph, and bounded-operator
+   consumers against #27308 and #15668 as the carrier migrates.
+   Preserve the downstream resolvent and real spectral-descent
+   statements through that migration.
+   [#27308 integration](https://github.com/TauCetiProject/TauCeti/commit/cce74b4d30aafda4360154391362d0c16e674116) ·
+   [#15668 integration](https://github.com/TauCetiProject/TauCeti/commit/7017e473e2c5d063310ec37389737ae3474f9e23)
+2. **Graph cores.** The donor in
+   `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/GraphCore.lean`
+   has no declaration callers. Its sole import is in
+   `DavisKahan/Riccati/UnboundedAdjointRiccati.lean`, which can import
+   the native graph-core module directly. The paper's
+   `SineTheta/CommonCore.lean` separately assumes density in the graph
+   of the trial operator and allows a nonclosed trial operator.
+   Mathlib's `LinearPMap.HasCore` requires the closure of the
+   restriction to equal the operator. Use the native criterion on
+   closed trial operators and preserve the graph-density scope of
+   the paper theorem.
+3. **Retained-donor review.** Compare the remaining reusable theorems
+   against the actual pinned types and the latest accepted TauCeti
+   main. Record any same-scope replacements and their proof lineage
+   as their consumers migrate. The strict vector-local form bounds and
+   Rayleigh–Ritz gap and dimension results still have DKPS proofs.
+
+## November 28 symmetry of partial operators
+
+The Sylvester, sine, tangent, free-beam, Riccati, and real-complexification
+arguments use Mathlib's `A.IsFormalAdjoint A` for symmetry on the
+operator domain. It quantifies over the same two domain vectors as
+the retired DKPS predicate. Lucien-ad-lucem's #5709 supplies
+`IsSelfAdjoint.isFormalAdjoint` over `RCLike`. The Section 9 source
+declarations keep their names and use the native predicate.
+[#5709 integration](https://github.com/TauCetiProject/TauCeti/commit/17b208e829af2afbff0229d277ee13b38add43cb)
+
+The original predicate and unfolding lemma are at `5a34ee3d8` and
+`a7084c016` in `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Closed.lean`,
+by Jon Crall and OpenAI GPT-5.6 Thinking in the source header, Kitware,
+Apache-2.0. Upstream #5709 develops the shift estimates with the native
+Mathlib predicate. DKPS proof descent is unverified.
+
+The pinned dependency also contains sqrt-of-2's #27308 on the
+GeneralizedCohomology roadmap. It has formal-adjoint, adjoint, and
+self-adjoint transport for `LinearPMap.complexifyL2` on
+`WithLp 2 (TauCeti.Complexification E)`, the Hilbert-space carrier
+introduced by #15668 for PD-A10. The DKPS carrier is
+`RealComplexification E`, using the coordinate product directly. Lean
+checked the equality of the square partial maps after unitary
+conjugation, and recovered the DKPS adjoint-domain and self-adjointness
+statements from the native API in a scratch proof. The consumer
+migration remains pending. DKPS proof descent for #27308 is unverified.
+[#27308 integration](https://github.com/TauCetiProject/TauCeti/commit/cce74b4d30aafda4360154391362d0c16e674116) ·
+[#15668 integration](https://github.com/TauCetiProject/TauCeti/commit/7017e473e2c5d063310ec37389737ae3474f9e23)
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved and all 17 available Davis–Kahan comparator
+signatures matched.
+
+## November 28 Rayleigh–Ritz projection laws
+
+The strict form bounds, Rayleigh–Ritz gap and dimension count, Section 8
+branch bounds, and free-beam eigenbasis now use the native PVM laws for
+complements, disjoint products, absorption on subsets, and null sets.
+Our #17527 adapted the DKPS PVM core, preserving Adam Bornemann's
+Spectra ancestry. Our #19005 added downward closure of measurable PVM
+null sets using that core. The Section 8 argument uses this operator
+null-set law when the whole gap projection is zero.
+[#17527 integration](https://github.com/TauCetiProject/TauCeti/commit/fde7c341f8e9b59c5083a87835b330d15581ad8f) ·
+[#19005 integration](https://github.com/TauCetiProject/TauCeti/commit/019f1ea2f4d48301568f5b01514068cd0e6b85ff)
+
+The form and norm splits use the orthogonal projection onto the PVM
+range from Forgejo #1964 and Mathlib projection identities. The form
+split also uses the native domain intertwiner from #41596. The
+DKPS donor keeps the strict inequalities for a nonzero domain vector
+and the trial-subspace gap and dimension results. The original
+Rayleigh–Ritz proofs are at `028207b91ec15a8c178efe95ebbfe75b2e078a52`,
+by Jon Crall and Claude Opus 5, Kitware, Apache-2.0. DKPS proof descent
+for #1964 is unverified.
+[#1964 integration](https://github.com/TauCetiProject/TauCeti/commit/c8bb063fe6bd7a441b156c5cc6e03b027dd29579) ·
+[#41596 integration](https://github.com/TauCetiProject/TauCeti/commit/81171bd524be1b4f119bb36877630bb96aaed6f8)
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved and all 17 available Davis–Kahan comparator
+signatures matched.
+
+## November 28 real spectral projection and reduction
+
+The real spectral projection inherits the native complex PVM's
+star-projection law by complexification. Mathlib's
+`isStarProjection_iff_eq_starProjection_range` now identifies its
+orthogonal projection, and Forgejo #1964's
+`LinearPMap.isReducing_iff_intertwines_starProjection` supplies reduction
+from the descended domain intertwiner. This retains the original
+statements over arbitrary complete real Hilbert spaces and measurable
+spectral sets. The old range-complement formula follows from the real
+projection complement and the general `IsStarProjection.range_one_sub`
+law from #1351. Lean checked that realization at the old scope. Mathlib's
+`star_isometry` supplies continuity of conjugation on the continuous
+symbols used in the Cayley calculus.
+[#1964 integration](https://github.com/TauCetiProject/TauCeti/commit/c8bb063fe6bd7a441b156c5cc6e03b027dd29579) ·
+[#1351 integration](https://github.com/TauCetiProject/TauCeti/commit/bbe82ab541c0f117f704523a2de411b765f1447b)
+
+The conjugation invariance of the complex PVM and its descent to the real
+operator domain remain DKPS results. The retired real range and projection
+proofs are at `4fd67f1eb` in
+`ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Complexification/SpectralDescent.lean`,
+by Jon Crall and OpenAI GPT-5.6 Sol, Kitware, Apache-2.0. The native
+reduction law is a general result used by this proof. DKPS proof descent
+for that law is unverified.
+
+The TauCeti pin advances to `48bd02333f9c`. The 17-commit delta leaves
+TauCeti's Mathlib and toolchain inputs unchanged.
+[TauCeti pin](https://github.com/TauCetiProject/TauCeti/commit/48bd02333f9c6d89c2923a6c247a6771fba4c023)
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved and all 17 available Davis–Kahan comparator
+signatures matched.
+
+## November 28 bounded spectral truncations and complementary ranges
+
+The bounded Sylvester and tangent truncations use the graph law from
+our DKPS-derived #44695 for the action of the centered spectral cut.
+Its centered-interval symbol is the native `BoundedBorelFunction.truncate`
+of the real coordinate. The native conjugation and indicator laws
+give symmetry and absorption by the cutoff on both sides. Lean checked
+the retired center-zero formulas on arbitrary bounded Borel sets,
+including arbitrary real values of the original bound. The paper
+truncation continues to be defined at every real radius.
+[#44695 integration](https://github.com/TauCetiProject/TauCeti/commit/391615e058611f8ea2939836b382f716e2095ca4) ·
+[#40748 integration](https://github.com/TauCetiProject/TauCeti/commit/398ebfee522278dea8a0b1a492983f55adf4790a) ·
+[#40390 move](https://github.com/TauCetiProject/TauCeti/commit/be72fe3dca1430aace55e47bc509068181d1296e)
+
+The #40748 integration by chrisflav also supplies general strong convergence of
+spectral projections. The centered, half-line, and reducing-subspace
+cutoffs now use it directly to exhaust the relevant ranges (SA-E31).
+For the central-band and Section 8 branches, kim-em's #1351 supplies
+the orthogonal range of the complementary star projection. The
+former Cayley construction module retires with its last lemma.
+DKPS proof descent for #40748 and #1351 is unverified.
+[#1351 integration](https://github.com/TauCetiProject/TauCeti/commit/bbe82ab541c0f117f704523a2de411b765f1447b)
+
+The extraction manifest preserves the original bounded spectral measure,
+complement, and truncation sources at DKPS `1fb7178f5`. The arbitrary-band
+domain inclusion and centered norm estimate still serve the free-beam,
+double-angle, and Sylvester proofs.
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved, and the 17 available Davis–Kahan comparator signatures
+matched.
+
+## November 28 native Stone group and the Yosida limit
+
+DKPS now selects the unitary group from lucien-ad-lucem's Stone theorem
+in #5881. Its Stone generator is the original self-adjoint partial
+operator by scalar normalization. The former pointwise `limUnder`
+construction, separate proofs of the group laws and continuity, and
+dominated-convergence proof of the generator retire.
+[#5881 integration](https://github.com/TauCetiProject/TauCeti/commit/db15f9f89f66d790d00f05c58caa7f1d0664f82d)
+
+For SA-E25–E27 and SA-E29, DKPS identifies the group with the original
+Yosida limit. The approximants converge on the operator domain by our
+#28079. The contraction resolvent identity transfers that convergence
+to the resolvents at 1. Trotter–Kato from kim-em's Forgejo #738 gives
+strong convergence for nonnegative time, and unitarity gives negative
+time. A Lean scope check showed that every Stone group for the same
+operator equals the old DKPS group. Our #30736 still supplies the
+Cauchy bound used for uniform convergence on bounded time sets. The
+Yosida identification is a DKPS result combining these accepted inputs.
+[#28079 integration](https://github.com/TauCetiProject/TauCeti/commit/958ea898407ffa3925584ae4cf2a58517097f911) ·
+[#738 integration](https://github.com/TauCetiProject/TauCeti/commit/8adbff176e7b1f623675f18e6e7535678f2b9324) ·
+[#30736 integration](https://github.com/TauCetiProject/TauCeti/commit/f0f7c4b96aba257ab68e23f04a4e2bbd141b0532)
+
+The spectral-projection commutation (SA-E30), restricted flow, and
+Hilbert–Schmidt Sylvester consumers use the selected group. The
+domain-vector integral identity and displacement bound follow from
+the native orbit derivative. The bounded exponential facade retires
+through the native derivative, unitarity, and commuting Duhamel laws.
+The former proofs are at `423b96cb0` in the Yosida, Stone uniqueness,
+and skew-adjoint exponential modules. The extraction manifest preserves
+Kitware authorship and the earlier Spectra ancestry. DKPS proof
+descent for #5881 and Forgejo #738 is unverified.
+
+The focused and default builds, Challenge, and the Hilbert–Schmidt
+Sylvester and result semantic-surface audits passed with warnings
+treated as errors. All 1,569 source-census references resolved, and the
+17 available Davis–Kahan comparator signatures matched.
+
+## November 28 finite singular values and nuclear trace
+
+The squared singular-value perturbation proof retires. Factoring the
+difference of squares reduces it to TauCeti's Weyl bound (OI-A50, #14820) and
+the pointwise singular-value bounds. The Lean scope check recovers the
+original rectangular `RCLike` statement. Its `Fin n` index forces positive
+source dimension and supplies the nonnegativity of the unsigned growth
+constant. The native Weyl bound itself is valid at every natural index.
+[#14820 integration](https://github.com/TauCetiProject/TauCeti/commit/561df1ec2196f312ef0c607bdfe3e202535374c1)
+
+The Procrustes cross-term and positive Ky Fan additivity proofs use the
+trace of the modulus from #46215 and the full Ky Fan sum identity from
+#14442 directly. The separate contraction-energy proof follows from
+#43341's trace duality at the same operator in both slots, together with
+the orthonormal-basis trace formula. DKPS proof descent for these native
+results is unverified. The selected polar unitary in the Procrustes
+statement still covers singular overlaps.
+[#46215 integration](https://github.com/TauCetiProject/TauCeti/commit/d81b59c694a9155b934108465cc1c824cf458226) ·
+[#14442 integration](https://github.com/TauCetiProject/TauCeti/commit/09e43a78d09cdef107d8604de0517331119edd6e) ·
+[#43341 integration](https://github.com/TauCetiProject/TauCeti/commit/b01b009b08f6340c9d6d0c383eb0095ce2b4f9ba)
+
+Mathlib's isometric conjugation law now supplies symmetry for the reflected
+operator in the mirror-defect bound. Its characteristic polynomial law
+and the sorted-eigenvalue characterization recover the retired local
+min–max conjugation proof. The donor retains the Gram identity for the
+chosen kernel-completed unitary. Original declarations and authorship are
+recorded in the extraction manifest at DKPS `f8809f517`.
+
+The focused and default builds, Challenge, and the result semantic-surface
+audit passed with warnings treated as errors. All 1,569 source-census
+references resolved. The 17 available Davis–Kahan comparator signatures
+and the Yu–Wang–Samworth comparator signature matched.
+
+## November 28 Sylvester shifts, Lyapunov bounds, and compact eigenvalues
+
+The bounded interval/exterior proof, both ordered-cutoff orientations, and the
+abstract ideal-seminorm argument use the native Sylvester shift law. It holds
+over any nontrivially normed field and also covers the original real shifts
+on Hilbert spaces. #16061 introduced the law for SSP-B09/B10. That integration
+acknowledges the DKPS implementation and states that its own proof was written
+independently. #2441 moved the law to `Sylvester/Basic.lean`.
+[#16061 integration](https://github.com/TauCetiProject/TauCeti/commit/2b165f38aebf1b6b7eab7245a13bc8d09c699b93) ·
+[#2441 integration](https://github.com/TauCetiProject/TauCeti/commit/e5d890fd73f8e616241142c58517ef7212010e18)
+
+The local symmetric operator-norm Lyapunov specialization retires. #15457
+covers unequal quadratic-form bounds without symmetry or completeness and
+explicitly states that it did not use the related DKPS proposal #13873.
+#20918 broadens the codomain to seminormed spaces. The local polar-absorption
+and arbitrary operator-seminorm bounds continue to serve their distinct
+hypotheses. The retired proofs and authorship are recorded in the extraction
+manifest with source anchors at DKPS `5f6c5128d`.
+[#15457 integration](https://github.com/TauCetiProject/TauCeti/commit/62b0d68cf25a70f0dff773f6777a587f2ca62fc9) ·
+[#20918 integration](https://github.com/TauCetiProject/TauCeti/commit/05bd109a17f263f075387c6b2a7ac958f3dd3119)
+
+The real and complex free-beam eigenvalue proofs use
+`IsCompactOperator.finite_eigenvalues_norm_ge` from BanachAlgebras #30636.
+The theorem covers compact operators on incomplete normed spaces without
+self-adjointness. #45035 removes completeness of the scalar field. The same
+finiteness result serves the local proof that an injective compact
+self-adjoint operator on an infinite-dimensional Hilbert space has arbitrarily
+small nonzero eigenvalues. The retired orthogonal-eigenvector proof is at
+`5f6c5128d:ForTauCeti/Analysis/InnerProductSpace/CompactSelfAdjointClassification.lean`
+by Jon Crall and Claude Opus 5, Kitware, Apache-2.0. DKPS proof descent for the
+native result is unverified.
+[#30636 integration](https://github.com/TauCetiProject/TauCeti/commit/5307ffc99cf9c62ecc5442e1f592c4c63ffdebc9) ·
+[#45035 integration](https://github.com/TauCetiProject/TauCeti/commit/992edecfae7c95e9881c0850d1851fe66eb5bb6f)
+
+DKPS advances TauCeti to `32f43847ab4f7c49dc9b24d445f9a6e42e223e2a`
+with Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and Lean
+v4.37.0-rc1. The real-spectrum symbol equivalence imports
+`BoundedBorel/Basic.lean` after the #40390 move.
+[#40390 integration](https://github.com/TauCetiProject/TauCeti/commit/be72fe3dca1430aace55e47bc509068181d1296e) ·
+[TauCeti pin](https://github.com/TauCetiProject/TauCeti/commit/32f43847ab4f7c49dc9b24d445f9a6e42e223e2a)
+
+The focused build (9,873 jobs), default build (22,806 jobs), and Challenge
+with the unbounded and semantic-surface audits (22,522 jobs) passed without
+warnings. A Lean probe recovered the retired divided Lyapunov bound.
+All 1,569 source-census references resolved and all 17 available comparator
+signatures matched. The name checker reported the same 28 baseline findings.
+
+## November 28 bounded inverses and Rayleigh norm bounds
+
+The bounded Sylvester engine, centered spectral witness, and lower-frame
+package now express invertibility with `IsUnit` and use `Ring.inverse`.
+The parallel `BoundedInverseData` record and conversion helpers are retired.
+The paper's bound/inverse separation and both orientations retain their
+original real and complex scope. The Neumann-series terms and estimates that
+only use the inverse operator now take the operator without a proof argument.
+
+The coercive filled truncation uses our #26821 for the invertibility and
+lower norm bound, and #23186 for the same sharp bound on the inverse norm.
+The reversed Sylvester estimate uses #23186's unit and inverse laws for the
+adjoint. Its general bounded-below and injective-adjoint criterion replaces
+the closed-range argument for a non-real spectral shift. Mathlib supplies
+inverse spectral mapping and self-adjointness of the inverse. #23186 landed
+under Toeplitz T4. DKPS proof descent for its supporting lemmas is unverified.
+[#26821 integration](https://github.com/TauCetiProject/TauCeti/commit/d6c3a1ba75228691ecd81d6fd8c89ad620b322eb) ·
+[#23186 integration](https://github.com/TauCetiProject/TauCeti/commit/4ab4d9bf0d16c97a2853c7df8f2553f84edc410f)
+
+The norm bound for symmetric quadratic forms now uses AxelDlv00's
+`ContinuousLinearMap.norm_le_of_forall_norm_eq_one_abs_re_inner_map_self_le`
+from Poincare3D #44611. The local Rayleigh-quotient proof retires, including
+its uses in the Sylvester and tangent estimates. The accepted result
+works for arbitrary `RCLike` and incomplete ambient spaces. DKPS proof
+descent is unverified. The extraction manifest records the retired
+declarations and original proof anchors at DKPS `2522fcc3c`.
+[#44611 integration](https://github.com/TauCetiProject/TauCeti/commit/e1344cca7c70766f1652c083df144d1a92c1fe44)
+
+The focused build (9,839 jobs), default build (22,802 jobs), and Challenge
+with the unbounded and semantic-surface audits (22,518 jobs) passed without
+warnings. All 1,569 source-census references resolved, all 17 available
+comparator signatures matched, and the name checker reported the same 28
+baseline findings.
+
+## November 28 bounded polar perturbation and projection intertwining
+
+The reflection of each projection range turns projection intertwining
+into an isometric conjugation identity. The Davis–Kahan proof now uses
+`ContinuousLinearMap.polarFactor_conj` and retains the nonacute and singular
+cases. The same integration's `modulus_conj`, with the positive modulus
+identity from #16606, identifies the positive part of a unitary factorization.
+#33543 added the conjugation laws for MorseTheory M2. DKPS proof descent
+for these laws is unverified.
+[#33543 integration](https://github.com/TauCetiProject/TauCeti/commit/7e361e004a9036cf8d369f62322e8ffa1163c13a) ·
+[#16606 integration](https://github.com/TauCetiProject/TauCeti/commit/cba89f5f3f73db38aa148246fac841cfbead5e99)
+
+The commuting-correction and Schatten proofs use `polarFactor` directly.
+Its uniqueness for a coercive positive factor follows from native modulus
+inversion (#16936) and coercive invertibility from our #26821. The local
+Sylvester perturbation bound with unequal coercivity constants stays at
+its original complete `RCLike` scope.
+[#16936 integration](https://github.com/TauCetiProject/TauCeti/commit/3266a7a2637755febeecd0484d578678a508d44e) ·
+[#26821 integration](https://github.com/TauCetiProject/TauCeti/commit/d6c3a1ba75228691ecd81d6fd8c89ad620b322eb)
+
+The complete rectangular complex Gram-defect estimate uses
+`norm_sub_factorThru_le` (#15884, PD-B40) at the modulus. The new operator
+bound also covers singular modulus, and the old pointwise bounds follow
+from the operator norm. The local modulus-to-Gram comparison and the exact
+pointwise distance identity for invertible modulus remain. Mathlib's
+square-root invertibility criterion replaces the local modulus wrapper.
+#15884 cites Conway's bounded polar decomposition and describes no
+vendoring. DKPS proof descent for the factor-distance estimate is unverified.
+The extraction manifest records the retired names at DKPS `77686938f`.
+[#15884 integration](https://github.com/TauCetiProject/TauCeti/commit/49f08052cb4ccc5890997fb09407a8d58f8105dc)
+
+The focused build (10,559 jobs), default build (22,800 jobs), and Challenge
+with the semantic-surface audit (22,514 jobs) passed without warnings. All
+1,569 source-census references resolved and all 17 available comparator
+signatures matched. The name checker reported the same 28 baseline findings.
+
+## November 28 self-adjoint completion and block-diagonal operators
+
+The damping step in the self-adjoint column completion uses the rectangular
+block sum and its operator-norm formula from #16591. The Julia involution
+uses the diagonal identity from SpectralFlow #630. The first-coordinate
+inclusion uses the `WithLp` product inclusion and the norm bound from #19911.
+DKPS proof descent for these supporting results is unverified.
+[#16591 integration](https://github.com/TauCetiProject/TauCeti/commit/9f4f16e736b8076136ac7ad1939a0849e7afc915) ·
+[#630 integration](https://github.com/TauCetiProject/TauCeti/commit/40822675c0a7f156b9534f0f95edf0087bed8475) ·
+[#19911 integration](https://github.com/TauCetiProject/TauCeti/commit/3d6be50c3e1bb7de06755bd878a27a736c2e4817)
+
+For the Gramians of the column, the contraction criterion from
+BanachSpaceTheory #36625 replaces the separate positivity and squared-norm
+argument. Mathlib supplies norm invariance and self-adjointness under
+isometric transport, and the two contractive maps used to identify the
+Section 8 restriction norm. The local completion theorem still supplies the
+off-diagonal Julia construction and the extension with exactly the
+restriction norm on a complemented subspace. The theorem hypotheses,
+including the incomplete-ambient scope of the restriction norm identity,
+stay at their original scope.
+[#36625 integration](https://github.com/TauCetiProject/TauCeti/commit/45560b5ffe4f5329f936acc98c3cf16574e1a982)
+
+The retired lemmas and proofs are preserved at DKPS `8b40bd0fb` under
+`ForTauCeti/Analysis/InnerProductSpace/Polar/SelfAdjointCompletion.lean`,
+originally introduced in `18b05ce57`. Jon Crall and Claude Opus 5,
+Kitware copyright, Apache-2.0.
+
+The focused Section 8 build, default build (22,800 jobs), and Challenge
+with the semantic-surface audit (22,514 jobs) passed without warnings.
+All 1,569 source-census references resolved, and all 17 available
+comparator signatures matched. The static name checker reported the
+same 28 findings as the baseline.
+
+## November 28 trial-map polar factorization
+
+The finite trial-map proofs consume `LinearMap.polarIsometry`,
+`operatorAbsEquiv`, and the inverse-coordinate composition bound from
+#16080 (PA-B18 and PA-B36–B39). The coordinate cosine uses the native
+finite modulus and its singular-value identity. The source-facing norm
+and Gram lower bounds move into the Davis–Kahan trial-map module, and
+the duplicate factorization module retires. The trial-map estimates
+keep their original rectangular `RCLike` scope and conditioning constant.
+#16080 cites Horn and Johnson and reports no vendoring. DKPS proof
+descent is unverified.
+[#16080 integration](https://github.com/TauCetiProject/TauCeti/commit/18681919170b67de8799d152b7a29a9a6a315889)
+
+The bounded real and complex cases now share a construction from
+`ContinuousLinearMap.modulus` (#16606, PD-A36–A45 and A48), its ring
+inverse, and `ContinuousLinearMap.polarFactor` (#16936). The positive
+lower frame bound gives a closed range and the original inverse norm
+estimate. The paper-facing package keeps the Gram inverse and the
+identity case for an isometric trial map. #16936 uses the native Gram
+factor construction and has transitive DKPS ancestry through its
+partial-isometry dependency.
+[#16606 integration](https://github.com/TauCetiProject/TauCeti/commit/cba89f5f3f73db38aa148246fac841cfbead5e99) ·
+[#16936 integration](https://github.com/TauCetiProject/TauCeti/commit/3266a7a2637755febeecd0484d578678a508d44e)
+
+The extraction manifest records the retired finite declarations and
+the original bounded real and complex proofs at DKPS `8c1a82e68`.
+The 19 new TauCeti commits through `b4f07355dff5` were checked for
+relevant additions. The summing-operator and Euclidean truncation
+results in #42991 have no matching maintained DKPS proof in this slice.
+[TauCeti comparison](https://github.com/TauCetiProject/TauCeti/compare/1a9b19322ec2d40d4988681b5d23f778d240e6b8...b4f07355dff5247676a8ca6f3ba39d26e14385fb)
+
+The focused build, default build (22,800 jobs), and Challenge with
+the semantic-surface audit (22,514 jobs) passed without warnings.
+Lean checked pointwise agreement of the old and new finite factors.
+All 1,569 source-census references resolved, and all 17 available
+comparator signatures matched. The static name checker reported the
+same 28 findings on the baseline and the migrated tree.
+
+## November 28 finite frames, rectangular Gram spectra, and modulus symmetry
+
+Perfect Quench now uses TauCeti's finite-family Gram operator, its matrix
+identification, and both directions of the lower frame bound argument. The
+same finite-dimensional, real configuration statements apply at the same
+indices. #14569 covers PA-A01–A12 and reports writing the API from
+Christensen's standard definitions. DKPS proof descent is unverified.
+#39969 moved the accepted API into `Frame/Basic`.
+[#14569 integration](https://github.com/TauCetiProject/TauCeti/commit/e9093218a7223738a4337c7069078cc5c79d10a1) ·
+[#39969 integration](https://github.com/TauCetiProject/TauCeti/commit/5c00f72476932349ceb9d54efb112628a05a797d)
+
+Independent #13839 covers PD-C07/C08. Its composition eigenspace equivalence
+handles unit scalars over a commutative ring, and its sorted Gram spectra and
+squared-singular-value results apply to rectangular `RCLike` maps. These retire
+the local multiplicity and spectrum comparison proofs. Yu–Wang–Samworth uses
+Mathlib's adjoint compositions and symmetry facts and the native squared spectra
+at every ambient index. The arbitrary-frame and Frobenius numerator bounds stay
+paper-facing. The local quadratic-floor theorems for arbitrary rectangular maps
+and the counting facts for unequal tuple lengths remain available.
+[#13839 integration](https://github.com/TauCetiProject/TauCeti/commit/0229509ce8dcd20951f52978eb5e6b20f595ea47)
+
+Direct rotation applies Mathlib's `CFC.abs_star` through the finite-to-CFC
+modulus comparison from #16523. The unused finite sign symmetry also retires
+through the comparison from our #20358 (PD-A47) and the rectangular bounded
+`ContinuousLinearMap.modulus_neg` in #17050. DKPS proof descent for the
+bounded sign lemma is unverified. The selected unitary completion remains
+available for singular square maps.
+[#16523 integration](https://github.com/TauCetiProject/TauCeti/commit/893678359b586eace5dfe8ce192eb8a725406cb6) ·
+[#20358 integration](https://github.com/TauCetiProject/TauCeti/commit/f4a3266bdf016c565840d069c5db06eb5352ddd1) ·
+[#17050 integration](https://github.com/TauCetiProject/TauCeti/commit/e36963f4148ed374ed24fcac1fe1953e93b69982)
+
+The extraction manifest links the retired names to their sources at DKPS
+`c133b8aa7`, including `FiniteFrame.lean`, `Gram/Operator.lean`,
+`RectangularSingularValues.lean`, and `Polar/Decomposition.lean`. The
+Yu–Wang–Samworth census now points to the native Gram statements.
+
+The focused build, default build (22,802 jobs), and Challenge with the
+Davis–Kahan semantic-surface audit (22,516 jobs) passed without warnings.
+The Yu–Wang–Samworth declaration probe passed, all 1,569 Davis–Kahan
+census references resolved, and all 17 available comparator signatures matched.
+
+## November 28 spectral bands and form bounds
+
+A self-adjoint partial operator with spectrum in a bounded interval
+now has its bounded realization built from TauCeti’s centered spectral
+cut plus the midpoint. The native graph theorem gives the full domain
+and identifies the action there. Its norm bound gives the sharp
+centered estimate. Integration #44695 adapts the DKPS donors and
+credits Spectra for the cut-off reciprocal used in its gap inverse.
+The spectral-support and half-line form laws from roed-math’s #41596 give the two
+interval form bounds directly on the unbounded operator domain.
+[#44695 integration](https://github.com/TauCetiProject/TauCeti/commit/391615e058611f8ea2939836b382f716e2095ca4) ·
+[#41596 integration](https://github.com/TauCetiProject/TauCeti/commit/81171bd524be1b4f119bb36877630bb96aaed6f8)
+
+The bounded upper form bound in the Part III presentation keeps its
+`RCLike` scope and applies the native pointwise theorem from the
+DKPS-derived #28078. Both global donor wrappers retire. The resolvent
+sandwich uses native positivity of a symmetric operator with a zero
+lower form bound, from #13871, to turn the upper form bound into an
+order inequality. Its domain-specific sandwich arguments remain in
+DKPS.
+[#28078 integration](https://github.com/TauCetiProject/TauCeti/commit/f51ebb785dd4b3421cbd1442884fba30d5775364) ·
+[#13871 integration](https://github.com/TauCetiProject/TauCeti/commit/b73f7898d5854ded5adbc9fa738a8f150c039724)
+
+The partial-map real spectrum imports now go directly to TauCeti.
+Mathlib’s injective image membership law discharges the remaining
+cast bookkeeping in the resolvent sandwich, and its scalar-tower
+spectrum law converts the real spectrum in Section 8.
+[#22201 integration](https://github.com/TauCetiProject/TauCeti/commit/6d8167214e34885dc4b864f2873735adcdaa97ec) ·
+[Mathlib scalar-tower spectrum law](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Algebra/Algebra/Spectrum/Basic.lean)
+
+The focused build (10,225 jobs), default build (22,806 jobs), and
+Challenge with the semantic-surface audit (22,516 jobs) passed
+without warnings. All 1,569 source-census references resolved and
+all 17 available Davis–Kahan comparator signatures matched.
+
+## November 28 finite compressions in strong-cutoff convergence
+
+Strong convergence of orthogonal cutoffs now gives convergence of
+each approximation number by compressing first to a finite source.
+TauCeti’s #15423 supplies a compression approximating the chosen
+singular value and bounds every compressed singular value by its
+ambient counterpart. On that fixed source, Mathlib’s
+`Module.Basis.exists_opNorm_le` turns pointwise convergence into
+norm convergence. Native singular-value continuity from #14501
+then gives the required lower bound. The explicit min–max
+hypothesis still permits incomplete sources and targets.
+[#15423 integration](https://github.com/TauCetiProject/TauCeti/commit/abc7ac35a2fa3a5e87ddcac3b6e3209aa7e6cd6d) ·
+[#14501 integration](https://github.com/TauCetiProject/TauCeti/commit/0095123bf736b0ed2b5df5986ee34f1b6640f0ea) ·
+[Mathlib basis bound](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/Normed/Module/FiniteDimension.lean)
+
+For complete sources, the accepted converse min–max theorem
+supplies the input over every `RCLike` field. This retires
+`HasApproximationNumberStrongCutoff` and the real and complex
+cutoff wrappers. Lemma 5.1 retains its paper-numbered witnesses
+over both fields. The ordered Sylvester arguments share one
+target-side Ky Fan limit proof via adjoint invariance. DKPS retains
+the strong-cutoff convergence argument. Proof descent from DKPS
+for #15423 remains unverified.
+
+The focused build (10,200 jobs), default build (22,808 jobs), and
+Challenge with the semantic-surface audit (22,518 jobs) passed
+without warnings. All 1,569 source-census references resolved and
+all 17 available Davis–Kahan comparator signatures matched.
+
+## November 28 strong operator cutoffs and projection geometry
+
+The approximation-number cutoffs use Mathlib's pointwise operator
+topology and `LinearMap.IsSymmetricProjection`. The norm bound
+comes from the orthogonal projection onto the operator's range.
+The local `StronglyTendsto`, `IsOrthogonalProjectionMap` and its
+two norm proofs retire. This preserves the result for arbitrary
+filters and for incomplete spaces supplied with the min–max
+localization hypothesis. The Sylvester cutoff interface and the
+real and complex paper endpoints use the same representations.
+[Mathlib pointwise topology](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Topology/Algebra/Module/Spaces/PointwiseConvergenceCLM.lean) ·
+[Mathlib range-projection API](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean)
+
+TauCeti's symmetric-projection Pythagoras theorem now supplies
+the squared-norm identity for both filled-truncation proofs.
+That theorem landed in #46201 for the ShortGRH roadmap. The
+integration credits grh-lean for the broader development and
+Mathlib for the subspace form of Pythagoras. The complex spectral
+cutoff and the finite-basis cutoff use the star-projection facts
+from the projection-valued measure integration #17527
+(SA-B14–B23) and coordinate-projection integration #955,
+respectively. DKPS proof descent for these facts is unverified.
+[#46201 integration](https://github.com/TauCetiProject/TauCeti/commit/c690a1f9afa9f2f0f592d227b28af8329ec56017) ·
+[#17527 integration](https://github.com/TauCetiProject/TauCeti/commit/fde7c341f8e9b59c5083a87835b330d15581ad8f) ·
+[#955 integration](https://github.com/TauCetiProject/TauCeti/commit/3e24855a4c3798ddef16cfb39ab90ff2fe18247c)
+
+The focused build (10,387 jobs), default build (22,814 jobs), and
+Challenge with the semantic-surface audit (22,524 jobs) passed
+without warnings on TauCeti `007b3a1150`. All 1,569 source-census
+references resolved against `DavisKahan.All`, and all 17 available
+Davis–Kahan comparator signatures matched.
+
+## November 28 pointwise singular-value comparison and min–max thresholds
+
+The Section 8 form-order comparison now uses
+`ContinuousLinearMap.singularValue_le_mul_of_forall_norm_apply_le`
+from independent #19914 (OI-A31). The more general DKPS comparison
+for incomplete target spaces uses the same theorem after embedding
+both targets in their Hilbert completions. Chrisflav's #41817
+supplies invariance of each approximation number under this
+embedding. The comparison still takes independent target universes
+and retains its original source assumption. #41817 credits
+Pietsch and Mario Ullrich's Lean-SNumbers, with DKPS proof descent
+unverified.
+[#19914 integration](https://github.com/TauCetiProject/TauCeti/commit/d3ad04e10d1834815f9ae5334183df440221a0e3) ·
+[#41817 integration](https://github.com/TauCetiProject/TauCeti/commit/a93bea8395fb831b71181b755119bafc1a593001)
+
+The Gram-square, block-sum and infinite-trial proofs apply the
+native min–max witness and coercive lower bound directly. This
+retires the DKPS threshold biconditional assembled from the two
+directions. The least-upper-bound statement for approximation
+numbers of the actual finite restrictions remains available,
+including its challenge signature.
+[#15423 integration](https://github.com/TauCetiProject/TauCeti/commit/abc7ac35a2fa3a5e87ddcac3b6e3209aa7e6cd6d)
+
+The focused build (9,429 jobs), default build (22,814 jobs), and
+Challenge with the semantic-surface audit (22,524 jobs) passed
+without warnings at TauCeti `007b3a1150`. All 1,569 source-census
+references resolved and all 17 available Davis–Kahan comparator
+signatures matched.
+
+## November 28 rectangular Ky Fan localization
+
+The approximate orthonormal-pairing theorem used in Section 1 now
+obtains one finite compression for the first `k` singular values
+from TauCeti's #15423 (OI-A38, OI-A40, OI-A47). Enlarging the source
+by the span of the given source family and the target by the span
+of the given target family retains the dimension needed for the
+finite rectangular Ky Fan theorem. The final pairing, the
+tolerance and the scalar and completeness hypotheses are the same.
+The codomain compression uses the existing contractive
+split-embedding law, including on incomplete ambient spaces.
+#15423 cites Pietsch and Gohberg–Krein. DKPS proof descent is
+unverified.
+[#15423 integration](https://github.com/TauCetiProject/TauCeti/commit/abc7ac35a2fa3a5e87ddcac3b6e3209aa7e6cd6d)
+
+The focused build (8,233 jobs), default build (22,812 jobs), and
+Challenge with the semantic-surface audit (22,522 jobs) passed
+without warnings at TauCeti `007b3a1150`.
+
+## November 28 complete Hilbert–Schmidt families and rank cutoffs
+
+David Roe's #18952 supplies the complete Hilbert–Schmidt family for
+real and complex rectangular operators (OI-B22, OI-B41, OI-B84).
+Its gauge and finite carrier cover the two local families assembled
+through `SymmetricOperatorIdealFamily.ofCore`. Those families and
+their separate completeness proofs retire. The tensor representation
+still serves the paper's Sylvester proof, and the independent lemmas
+about preserving the real copy remain available. The paper's
+finite-square-energy operator-norm comparison applies TauCeti's
+`ContinuousLinearMap.norm_le_hilbertSchmidtNorm` from independent
+#16010. #18952 cites Reed–Simon and Simon and reports no vendored
+formalization.
+[#18952 integration](https://github.com/TauCetiProject/TauCeti/commit/500c1c63dd36ad91b1b0955738b749ee0f39109e) ·
+[#16010 integration](https://github.com/TauCetiProject/TauCeti/commit/0a4ee4102c6ab9af0285c16cf172b60f0dbac162)
+
+Finite-rank square energy, rank-one normalization, and the real and
+complex directed tangent proofs now apply the native rank and
+domain-dimension zero laws for singular values. The native laws
+return a nonnegative real equality, which is coerced at real-valued
+callers. Four scalar forwarding declarations retire. #14589
+explicitly reports independent development from the DKPS bulk port
+#13866.
+[#14589 integration](https://github.com/TauCetiProject/TauCeti/commit/c83058a3d5ab008a376e25d7330650b5bcec8179)
+
+The focused build (10,141 jobs), default build (22,812 jobs), and
+Challenge with the semantic-surface audit (22,522 jobs) passed without
+warnings at TauCeti `007b3a1150`. All 1,569 source-census references
+resolved and all 17 available Davis–Kahan comparator signatures matched.
+The foundation register passed its Lean probe. The aggregate generator
+comparison against the prior commit found only the removed import
+and no new findings.
+
+## November 28 finite Hilbert-basis cutoffs
+
+The Hilbert–Schmidt cutoff results now use `HilbertBasis.projection`
+from Kim Morrison's Forgejo #955, including its finite sums and
+its values on basis vectors. The finite projection agrees with
+the previous star projection onto the span of the selected vectors.
+That equality was checked for an arbitrary Hilbert basis, which
+supplies completeness when needed. The local projection definition,
+span instance, and projection and expansion wrappers retire.
+The rank bound uses harahu's range formula from #44740.
+[Forgejo #955 integration](https://github.com/TauCetiProject/TauCeti/commit/3e24855a4c3798ddef16cfb39ab90ff2fe18247c) ·
+[#44740 integration](https://github.com/TauCetiProject/TauCeti/commit/a27413496eb0c8ecd3e0b5c4e429cd3675e1a37b)
+
+For an arbitrary finite-dimensional domain subspace the cutoff's square
+energy follows from the coisometric invariance in #16410 (OI-C16).
+For a coordinate cutoff it is the partial sum of the original column
+energy, so its supremum follows from the nonnegative series formula
+even at infinite energy. The strong convergence net still ranges
+over every finite set of basis indices. The singular-value convergence
+continues to allow an incomplete codomain. The integrations establish
+the native APIs, with DKPS proof descent unverified.
+[#16410 integration](https://github.com/TauCetiProject/TauCeti/commit/10743de6bdc505042bdc74b6ed1bf1717003e617)
+
+The focused build (9,627 jobs), default build (22,814 jobs), and
+Challenge with the semantic-surface audit (22,524 jobs) passed without
+warnings at TauCeti `007b3a1150`. All 1,569 source-census references
+resolved and the 17 available Davis–Kahan comparator signatures matched.
+
+## November 28 Hilbert–Schmidt column energy and Lemma 6.3
+
+The paper's squared-approximation-number energy now connects directly to
+`ContinuousLinearMap.hilbertSchmidtEnergy` through the reconciliation from
+#16622 (OI-B90). The local column energy, its adjoint and basis-independence
+facades, and the unused summability and square-root presentations retire.
+The native square-summability and real column-sum laws are in
+`HilbertSchmidt.Columns` (#16160) and `HilbertSchmidt.Basic` (#46753).
+Theorem 6.2 and the tensor and ideal proofs use the single reconciliation.
+The finite-basis cutoff and strong-convergence results remain in DKPS.
+[#16622 integration](https://github.com/TauCetiProject/TauCeti/commit/cbeaee9f03627f5c09da950d62a5cf7af049e10d) ·
+[#16160 integration](https://github.com/TauCetiProject/TauCeti/commit/b035df48349600153bb6096a840e6b9acff91a08) ·
+[#46753 integration](https://github.com/TauCetiProject/TauCeti/commit/32ff1cb530ef1e94e4c330d30946f13947b6a4b2)
+
+Li Xuanji's #16348 (OI-C18–OI-C20) supplies the source-domain Pythagorean
+split of Hilbert–Schmidt energy, including infinite energy. Both scalar
+forms of Lemma 6.3 use the same leakage proof with this split. The
+complex-only column calculation, real complexification detour, and
+explicit energy-split hypothesis retire. The paper statements keep
+their exact real and complex scopes. The census now describes their
+off-block operator-norm conclusion. #16348 cites Reed–Simon and Simon
+and reports no vendored formalization. DKPS proof descent for the
+reconciliation and column lemmas is unverified.
+[#16348 integration](https://github.com/TauCetiProject/TauCeti/commit/5ee574142898c3b03d5b12640d277ca9d75cd877)
+
+The focused build (9,617 jobs), default build (22,812 jobs), and
+Challenge with the semantic-surface audit (22,522 jobs) passed without
+warnings at TauCeti `007b3a1150`. All 1,569 source-census references
+resolved and the 17 available Davis–Kahan comparator signatures matched.
+
+## November 28 polar alignment, Hilbert–Schmidt restriction, and projections
+
+The Acharyya configuration perturbation proof now uses
+`LinearMap.exists_linearIsometryEquiv_comp_operatorAbs_eq_and_norm_apply_sub_le`
+for its alignment. The theorem handles every Gram defect, including singular
+maps, so the separate large-defect Procrustes argument and three local
+near-isometry statements retire. The two historical factor-two statements keep
+their finite real paper and challenge scope, including zero dimensions. Their
+linear-map proof uses the same sharp native bound. The independent development
+disclosure and original DKPS source are recorded in the November 1 entry.
+[#16127 integration](https://github.com/TauCetiProject/TauCeti/commit/2b69ec4d366e7d65e006370c54e65109a08a02b9)
+
+The real and complex Theorem 6.2 projected residual bounds now use
+`ContinuousLinearMap.hilbertSchmidtNorm_comp_le_right`. It applies in
+arbitrary complete Hilbert dimensions with finite energy on the middle
+space. The local two-sided contraction wrapper retires. The donor keeps
+pointwise Fatou for a Hilbert basis of an incomplete domain and real-norm
+negation. Kim Morrison added the one-sided bounds for the
+AmenableTracesOnCStarAlgebras roadmap in Forgejo #3687, deriving them
+from the native energy inequalities. DKPS proof descent is unverified.
+[Forgejo #3687 integration](https://github.com/TauCetiProject/TauCeti/commit/a769a112e152bdaa9b74db962bc84427ab356646)
+
+The Acharyya cross-energy symmetry proof now uses the coordinate-subtype
+eigenblock sine formula and family symmetry from #16089. The local
+`Fin d` block enumeration, cross-sum proof, and unused squared-sine
+presentation of projector distance retire. The formula for any second
+orthonormal family over the first block covers different coordinate
+selections after reindexing. The arbitrary-two-basis projector-distance
+identity in `Projection.Geometry` remains a separate result. #16089
+explicitly reports independent implementation from DKPS #13864.
+[#16089 integration](https://github.com/TauCetiProject/TauCeti/commit/f1031b9e4fc722623197777fbb84d58909c46d35)
+
+Finite sine-theta localization now uses
+`LinearMap.IsSymmetric.starProjection_apply_comm` from #16545. The
+native result has the same incomplete-ambient scope for a subspace
+admitting an orthogonal projection, with the equality reversed. The
+local split-vector commutation proof retires. The integration cites
+Davis–Kahan and Bhatia and reports no vendored formalization.
+[#16545 integration](https://github.com/TauCetiProject/TauCeti/commit/a2a2c9a9ba5c5d4e8a8dbb9ad641f17058b29206)
+
+The focused build (19,697 jobs), default build (22,812 jobs), and
+Challenge with the semantic-surface audit (22,522 jobs) passed without
+warnings at TauCeti `007b3a1150`. All 1,569 source-census references
+resolved and all 20 available comparator signatures matched.
+
+## November 28 ideal moduli, diagonal angle data, and nuclear trace
+
+The rectangular modulus gauge and membership proofs now use
+`OperatorIdealFamily.gauge_modulus` from chrisflav's #27674.
+The sine-theta presentation obtains its real equality by applying
+`ENNReal.toReal`. The same law replaces singular-value expansions in
+the signed-root and fixed-modulus compactness proofs, with infinite
+gauges still allowed. The local rectangular modulus module and the
+real and square forwarding theorems retire. The free-data square ideal
+has a separate factorization argument.
+[#27674 integration](https://github.com/TauCetiProject/TauCeti/commit/4d7402dd106a902f4b66aea0d7a0017e6b9b188d)
+
+Halmos angle sequence realization uses `lp.isSelfAdjoint_diagonalCLM_iff`
+from the same integration, whose index type is arbitrary. The accepted
+diagonal multiplier multiplication, addition and one laws give
+commutation and the Pythagorean equality directly from the coefficients.
+This retires the last local diagonal theorem and its module. The
+original angle sequence is arbitrary before imposing Corollary 3.1's
+compactness and ordering hypotheses. The October diagonal and
+approximation-number provenance is recorded separately under #15706.
+DKPS proof descent for #27674 is unverified.
+[#15706 integration](https://github.com/TauCetiProject/TauCeti/commit/bab29bb854c90d9b9565ccf87c28b09841e78154)
+
+The finite rectangular Gram nuclear norm uses the real trace of the
+modulus from #46215 and the orthonormal-basis trace formula from #14442,
+now in `Trace.Free` after #44637. The nuclear optimizer existence and
+compactness proofs use David Roe's `schatten_one` and `gauge_traceClass`
+from #19075 (OI-B83) for the same Schatten-one gauge.
+[#46215 integration](https://github.com/TauCetiProject/TauCeti/commit/d81b59c694a9155b934108465cc1c824cf458226) ·
+[#14442 integration](https://github.com/TauCetiProject/TauCeti/commit/09e43a78d09cdef107d8604de0517331119edd6e) ·
+[#19075 integration](https://github.com/TauCetiProject/TauCeti/commit/2fef08202e8434f6e73cc761702d91c49ff642f9)
+
+The finite Frobenius and Hilbert–Schmidt comparison now uses
+`ContinuousLinearMap.hilbertSchmidtEnergy_eq_ofReal_sq_frobenius`
+from independent #16010. That theorem accepts any source Hilbert basis
+in finite dimension and any codomain dimension. The standard-basis
+specialization in the roadmap bridge consumes it directly, and the
+last local declaration in `SchattenNorm` retires with its module.
+[#16010 integration](https://github.com/TauCetiProject/TauCeti/commit/0a4ee4102c6ab9af0285c16cf172b60f0dbac162)
+
+The focused build (20,258 jobs), default build (22,812 jobs), and
+Challenge with the semantic-surface audit (22,522 jobs) passed without
+warnings at TauCeti `007b3a1150`. All 1,569 source-census references
+resolved and all 18 available comparator signatures matched.
+
+## November 28 compact adjoints, block unitaries, and isometric transport
+
+The compact-operator ideal now uses `IsCompactOperator.adjoint` and
+`ContinuousLinearMap.isCompactOperator_adjoint_iff` from #25726.
+The two local Schauder proofs and their module retire. The native
+theorems cover independently universed complete real or complex
+Hilbert spaces. The integration derives the laws from accepted
+compactness and adjoint-invariance results for singular values, as
+prerequisites for the NoncommutativeGeometry N3 Fredholm modules.
+DKPS proof descent is unverified.
+[#25726 integration](https://github.com/TauCetiProject/TauCeti/commit/03915570635ec4e2f46a86642f32211bfea9a1b6)
+
+Block-unitary membership uses Mathlib's `Unitary.map_mem` on
+`ContinuousLinearMap.withLpProdMapStarAlgHom` from Forgejo #630.
+Finite spectral costs and the arbitrary-dimensional transport
+variation proofs keep their statements. This retires the local
+membership theorem. The block algebra map was a prerequisite of
+kim-em's spectral-flow additivity result. DKPS proof descent is
+unverified.
+[Forgejo #630 integration](https://github.com/TauCetiProject/TauCeti/commit/40822675c0a7f156b9534f0f95edf0087bed8475)
+
+The Frobenius estimate for the projected residual uses the isometric
+embedding law from Forgejo #4885, which allows infinite-dimensional
+codomains. Yu–Wang–Samworth Appendix A1 uses the same embedding law
+and the Frobenius adjoint law from #46201. The Theorem 3.1 real and complex
+functional-calculus transport proofs use the scalar-generic conjugation
+continuity theorem from chrisflav's #27674. The source census and
+semantic audit now reference that native declaration. DKPS proof
+descent for the integrations is unverified.
+[Forgejo #4885 integration](https://github.com/TauCetiProject/TauCeti/commit/cd08f50ed292d4eae4d4d167473b4fc6060b1ef2) ·
+[#46201 integration](https://github.com/TauCetiProject/TauCeti/commit/c690a1f9afa9f2f0f592d227b28af8329ec56017) ·
+[#27674 integration](https://github.com/TauCetiProject/TauCeti/commit/4d7402dd106a902f4b66aea0d7a0017e6b9b188d)
+
+The focused builds (9,683 and 8,713 jobs), default build (22,816 jobs),
+and Challenge with the result semantic-surface audit (22,526 jobs)
+passed without warnings at TauCeti `007b3a1150`. The Lean census probe
+resolved all 1,569 references. All 18 available Davis–Kahan and
+Yu–Wang–Samworth comparator signatures matched.
+
+## November 27 Frobenius trace and spectral compression
+
+The finite complex trace of an adjoint square now uses
+`TauCeti.UnitarilyInvariantSeminorm.sq_frobenius_eq_re_trace` from
+#46201 and `LinearMap.norm_toContinuousLinearMap_le_frobenius` from
+Forgejo #4885. The native laws give positivity and faithfulness
+without choosing a basis. The DKPS statements on continuous linear
+maps keep their scope. #46201 derives the equality from the existing
+basis trace formula for the ShortGRH spreading-map development.
+Forgejo #4885 derives the comparison from the Schatten bound at
+`p = 2` for QuasiregularMaps §1.4. DKPS proof descent is unverified.
+[#46201 integration](https://github.com/TauCetiProject/TauCeti/commit/c690a1f9afa9f2f0f592d227b28af8329ec56017) ·
+[Forgejo #4885 integration](https://github.com/TauCetiProject/TauCeti/commit/cd08f50ed292d4eae4d4d167473b4fc6060b1ef2)
+
+The principal-sine trace uses a finite compression identity proved
+by applying `ContinuousLinearMap.comp_cfc_eq_cfc_comp` to the
+projector and its complement. The symbol can still be any complex
+function that vanishes at zero, because continuity is needed only
+on the finite spectra. This retires the local joint-eigenbasis
+calculation. The accepted SA-D34 prerequisite from #16184 follows
+Jireh Loreaux's Mathlib `Commute.cfcHom` proof.
+[#16184 integration](https://github.com/TauCetiProject/TauCeti/commit/78d22ee9e5dad58dbb36f72e7d9fb817c3aa2629)
+
+The focused build (8,827 jobs), default build (22,816 jobs), and
+Challenge with the result semantic-surface audit (22,526 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,569
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 block functional calculus
+
+The finite self-adjoint block formula now uses
+`ContinuousLinearMap.cfc_withLpProdMap` from kim-em's HeegaardFloer
+spectral-flow additivity PR on Forgejo #630. The finite and bounded
+calculi agree on each block and on their sum. The union of the two
+finite spectra makes every real symbol continuous on the set used
+by the native theorem. The sharpness angle, tangent, and double-angle
+formulas keep their original statements. The local inclusions and
+intertwining proof retire. DKPS proof descent is unverified.
+[Forgejo #630](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/630) ·
+[Integration](https://github.com/TauCetiProject/TauCeti/commit/40822675c0a7f156b9534f0f95edf0087bed8475)
+
+The focused build (8,683 jobs), default build (22,816 jobs), and
+Challenge with the result semantic-surface audit (22,526 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,569
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 product projections and block singular-value sums
+
+The projector onto a product subspace now uses
+`WithLp.starProjection_comap_prod`, contributed by tauceti-ai-for-science
+as a supporting result for the TaubesGromov §7.20 Sobolev trace PR on
+Forgejo #7619. The native proof requires orthogonal projections of the
+two factors. DKPS retains the bundled linear-map equality for the
+direct-rotation and trace assemblers and retires its two forwarding
+theorems. The integration records reuse of the product-subspace
+expression from `ZLattice.orthSum`. DKPS proof descent is unverified.
+[Forgejo #7619](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/7619) ·
+[Integration](https://github.com/TauCetiProject/TauCeti/commit/e05f2514af29ec24ff98757802a0a9ac9facf4dd)
+
+The finite block Schatten and trace-norm identities now use
+`LinearMap.ncard_ofPred_singularValues_prodMap_withLpMap` from #14456
+(Majorization B4), in its #35650 form. The nonzero multiplicities
+identify the finite multiset away from zero. Source dimension adds
+across the blocks, which recovers the zero multiplicities and allows
+arbitrary penalties with a value at zero. This retires the local
+polar-decomposition and eigenbasis calculation. #14456 reports that
+no external formalization was vendored.
+[#14456 integration](https://github.com/TauCetiProject/TauCeti/commit/13f061f3f1b1dfce3a28c5af2629c16b08b97584) ·
+[#35650 integration](https://github.com/TauCetiProject/TauCeti/commit/5eeeaf3f759c9cea1e90419989d43b7c6150f16e)
+
+The focused build (8,929 jobs), default build (22,816 jobs), and
+Challenge with the result semantic-surface audit (22,526 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,570
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 finite nuclear trace support and equality
+
+The unitary trace support bound uses chrisflav's #43341 contraction
+trace inequality with the inverse isometry as the trace-pairing map.
+This retires the standalone proof of the absolute trace bound. The
+operator-norm estimate includes the zero-dimensional space. #43341
+landed under MathematicalStatisticsHighDimensional §1.4.
+[#43341 integration](https://github.com/TauCetiProject/TauCeti/commit/b01b009b08f6340c9d6d0c383eb0095ce2b4f9ba)
+
+The finite equality `re tr A = ‖A‖₁` now uses the maximizer criterion
+from jizhi-de-jichi's SpectralSteepestDescent §1.2 integration #46215.
+The identity contraction specializes the factorization criterion to
+`|A| = A`. Native positivity and uniqueness of the modulus give the
+equivalence with `A.IsPositive`, including a nontrivial kernel. The
+real and complex optimizer arguments retain their original statements.
+DKPS proof descent for #43341 and #46215 is unverified.
+[#46215 integration](https://github.com/TauCetiProject/TauCeti/commit/d81b59c694a9155b934108465cc1c824cf458226)
+
+The focused build (9,689 jobs), default build (22,814 jobs), and
+Challenge with the result semantic-surface audit (22,524 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,572
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 projector trace-norm and modulus trace
+
+The projector-difference modulus now splits through
+`Submodule.sinAngleOperator_mul_starProjection` from David Roe's #17050
+integration (PA-B10/B11). Applying the same theorem to the complements
+identifies the second block as the modulus of the adjoint of the reverse
+sine. Our #20358 (PD-A47) converts the bounded moduli to finite moduli.
+The trace-norm formula still covers unequal subspace dimensions and
+right angles. #17050 reports no external formalization was vendored.
+[#17050 integration](https://github.com/TauCetiProject/TauCeti/commit/e36963f4148ed374ed24fcac1fe1953e93b69982) ·
+[#20358 integration](https://github.com/TauCetiProject/TauCeti/commit/f4a3266bdf016c565840d069c5db06eb5352ddd1)
+
+In the finite basis formula, `LinearMap.re_trace_operatorAbs` replaces
+the separate Gram-eigenbasis proof of the modulus trace. This API came
+from jizhi-de-jichi's SpectralSteepestDescent #46215 and also serves
+DKPS's aligned-basis and block-trace arguments. Its integration records
+reuse of an existing TauCeti calculation. DKPS proof descent is
+unverified. The positive Ky Fan trace proof uses
+`LinearMap.IsPositive.eq_operatorAbs` from #16450 directly. #16450
+explicitly reports independent development and credits the DKPS roadmap.
+[#46215 integration](https://github.com/TauCetiProject/TauCeti/commit/d81b59c694a9155b934108465cc1c824cf458226) ·
+[#16450 integration](https://github.com/TauCetiProject/TauCeti/commit/7d1da9ada3041f5e1e5d10884964da59fc89e5b9)
+
+The focused build (9,179 jobs), default build (22,810 jobs), and
+Challenge with the result semantic-surface audit (22,520 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,572
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 native principal-angle embedding and basis energy
+
+The finite cosine energy formula uses #16661's
+`Submodule.principalCosines_range_eq_singularValues` on the source
+subspace inclusion. This retires the local domain-compression
+singular-value proof and its cosine and sine consequences. #16661
+reports independent development and acknowledges the DKPS roadmap
+implementation of the trial-map angle API for SSP-C01–C08.
+[#16661 integration](https://github.com/TauCetiProject/TauCeti/commit/c5920d8f1e7cad46b0c0d79052124180557ea6d2)
+
+The full trace formula and both cosine–sine frame proofs now use
+`Submodule.singularValues_sinThetaEmbedding` from our #19329
+submission (SSP-C28/C29). The frame existence proof keeps its
+complement-valued singular vectors through the native isometric
+inclusion law. #19329 assembled accepted TauCeti and Mathlib APIs
+into the directed tangent construction. The local DKPS frame
+theorems remain distinct results.
+[#19329 integration](https://github.com/TauCetiProject/TauCeti/commit/3c5f90168962d9621de78324b9bbf1ce3fe3f383)
+
+The real and complex Proposition 4.2 basis-energy proofs read the
+squared principal sines through `Submodule.sq_sinThetaFrobenius` from
+our DKPS-derived #18985 (SSP-D02) and the orthonormal-family identity
+from our DKPS-derived #20342 (canonical SSP-D16). Mathlib's Pythagoras
+converts the complement energy to the printed deficit formula.
+[#18985 integration](https://github.com/TauCetiProject/TauCeti/commit/8f3309548f652e2dcad9f36c5642a1e5f4b0d2a0) ·
+[#20342 integration](https://github.com/TauCetiProject/TauCeti/commit/93100a5ab2aab79794c6da85a98e8747aaa29591)
+
+The focused build (9,967 jobs), default build (22,804 jobs), and
+Challenge with the result semantic-surface audit (22,514 jobs)
+passed without warnings at TauCeti `007b3a1150`. All 1,572
+source-census references resolved and all 17 available comparator
+signatures matched.
+
+## November 27 rectangular sine blocks and compressions
+
+The norm of the rectangular sine block now follows from
+`Submodule.norm_starProjection_orthogonal_comp`, using the isometric
+inclusion of the source subspace and preservation of the operator norm
+under codomain restriction. The bounded residual estimates and
+Section 8's `norm_sineBlockC_eq_directedProjectionGap` share this
+argument. The general norm identity still applies in incomplete
+ambient spaces. #16661 reports independent development and acknowledges
+the DKPS roadmap implementation.
+[#16661 integration](https://github.com/TauCetiProject/TauCeti/commit/c5920d8f1e7cad46b0c0d79052124180557ea6d2)
+
+The rectangular compression bound is now the zeroth case of
+`ContinuousLinearMap.singularValue_orthogonalProjectionOnto_comp_comp_subtypeL_le`.
+#24866 generalizes the range-compression lemma introduced with the
+Hilbert–Schmidt energy theorem in #16622. Both were submitted by
+tauceti-ai-for-science. Mathlib's operator-norm laws now supply the
+codomain-restriction norm equality and the single-projection
+contraction used by the residual proof.
+[#16622 integration](https://github.com/TauCetiProject/TauCeti/commit/cbeaee9f03627f5c09da950d62a5cf7af049e10d) ·
+[#24866 integration](https://github.com/TauCetiProject/TauCeti/commit/09317e21889746f91b731fece5a5faad9a48b374)
+
+The reflected sine corner uses the native isometric invariance from
+our DKPS-derived #13866 directly on the complete singular-value
+sequence. The local contractive right-inverse theorem still covers
+split surjections that can have a kernel. The ambient extension of
+a rectangular subspace block also stays available at its
+isometric-inclusion scope.
+[#13866 integration](https://github.com/TauCetiProject/TauCeti/commit/7bbe813acf610ee6db4caba078b9c4facf357b90)
+
+The focused build (9,899 jobs), default build (22,804 jobs), and
+Challenge with the Section 8 and result semantic-surface audits
+(22,516 jobs) passed without warnings at TauCeti `007b3a1150`.
+All 1,572 source-census declaration references resolved and all 17
+available comparator signatures matched.
+
+## November 27 complementary projections and directed gaps
+
+Mathlib's `Submodule.starProjection_orthogonal_val` replaces
+`Submodule.starProjection_orthogonal_apply` at every maintained call site.
+`Submodule.norm_sq_eq_add_norm_sq_starProjection` replaces both local
+`norm_sq_eq_starProjection_add_orthogonal` proofs in the cosine and Halmos
+developments. The direct-rotation intertwiner uses
+`Submodule.starProjection_orthogonal'` twice in place of its double-complement
+projection theorem. These projection formulas apply over any `RCLike` field
+and require an orthogonal projection, including in incomplete ambient spaces.
+[Pinned Mathlib projection API](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/InnerProductSpace/Projection/Basic.lean)
+
+#14109's `Submodule.projectionGap_orthogonal` and
+`Submodule.directedProjectionGap_orthogonal` replace the symmetric and
+directed complement-gap proofs. The symmetric gap is unchanged and the
+directed gap reverses orientation. Section 8 keeps its source-facing
+statements. The crossed-intersection proof uses
+`directedProjectionGap_le_iff` from #15983 for its two pointwise estimates,
+and `disjoint_orthogonal_of_directedProjectionGap_lt_one` from #16645 for
+the nonzero-defect case. The reverse estimate from a single vanishing
+crossed intersection still covers infinite-dimensional Hilbert spaces.
+All three integrations were submitted by tauceti-ai-for-science.
+Proof descent for these APIs is unverified.
+[#14109 integration](https://github.com/TauCetiProject/TauCeti/commit/b4b0f0f893f5b923b56607eb81d4b293c3696d30) ·
+[#15983 integration](https://github.com/TauCetiProject/TauCeti/commit/0b158be1c6578d63da36f4a1e8c585b3556e63e8) ·
+[#16645 integration](https://github.com/TauCetiProject/TauCeti/commit/3b449bc8628f565cf81e0129f4bd235e041d9f08)
+
+The extraction manifest preserves the retired DKPS names and source
+anchors. The DKPS projection-block and crossed-gap donors credit Jon Crall
+and GPT 5.6 High, with Kitware 2026 copyright under Apache-2.0. The
+paper-adjacent proofs retain their module credits for Jon Crall, Claude
+Fable 5, Claude Opus 5, OpenAI GPT-5.6 Thinking, and OpenAI GPT-5.6 Sol.
+
+The focused build (10,557 jobs), full default build (22,804 jobs), and
+Challenge with the Section 3, Section 8, and result semantic-surface
+audits (22,518 jobs) passed without warnings at TauCeti `007b3a1150`.
+All 1,572 source-census declaration references resolved and all 17
+available comparator signatures matched.
+
+## November 27 native subspace reflections
+
+The local `Submodule.reflectionOperator` definition is retired. The
+reflection in each construction is Mathlib's `Submodule.reflection`.
+Composition, operator norms, and the bounded operator algebra use its
+continuous-linear-map coercion. This preserves the original scalar-generic
+scope, including orthogonally complemented subspaces of incomplete spaces.
+The isometric equivalence and involution are the Mathlib coverage for
+PA-C03 and PA-C04.
+[Mathlib reflection](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/Analysis/InnerProductSpace/Projection/Reflection.lean)
+
+TauCeti #14109 by tauceti-ai-for-science supplied the operator formula
+`Submodule.coe_reflection` and `Submodule.commute_reflection_iff` for
+PA-C05 in the PA-C01–C12 block and gap contribution. Reducing-subspace
+callers combine the latter with the accepted projection commutator.
+Proof descent from the early DKPS donor to #14109 is unverified. Our
+accepted SSP-C31 submission #27804 supplied
+`Submodule.reflection_mul_self`, `Submodule.isSelfAdjoint_reflection`,
+and `Submodule.reflection_mem_unitary`. These replace the separate
+involution, adjoint, and unitary proofs used by the bounded and unbounded
+double-angle arguments.
+[#14109 integration](https://github.com/TauCetiProject/TauCeti/commit/b4b0f0f893f5b923b56607eb81d4b293c3696d30) ·
+[#27804 integration](https://github.com/TauCetiProject/TauCeti/commit/993a5a824395596d7c3d4e178aa62a8a8e82c167)
+
+Mathlib's operator norm invariance under isometries replaces the two
+reflection-specific norm proofs. Proposition 6.1 and the reflected
+defect doubling proof use the isometric singular-value invariance
+from our DKPS-derived #13866. This is the isometric-invariance
+prerequisite for OI-B72. It also covers the incomplete ambient space
+of Proposition 6.1.
+[#13866 integration](https://github.com/TauCetiProject/TauCeti/commit/7bbe813acf610ee6db4caba078b9c4facf357b90)
+
+The historical local declaration names are recorded in the extraction
+manifest. The projection-block donor is anchored at `df036cd` and its
+pre-retirement form at `b7e6479a5`, with credit to Jon Crall and GPT 5.6
+High, Kitware 2026, Apache-2.0. The block numerical-range argument,
+scalar transport, and domain-aware spectral reflection statements
+use the native representation. The pointwise scalar multiplication
+formula and the pointwise involution on the bounded operator coercion
+remain for proofs that rewrite in those forms.
+
+The focused build (10,519 jobs), full default build (22,804 jobs), and
+Challenge with the Section 3 and result semantic-surface audits
+(22,516 jobs) passed without warnings at TauCeti `007b3a1150`.
+All 1,572 source-census declaration references resolved. All 17 available
+comparator signatures matched.
+
+## November 27 bounded trial residuals on the Sylvester operator
+
+The bounded invariant-pair residual and the general bounded trial residual
+now use `ContinuousLinearMap.sylvester A M X` directly. The Section 1
+declaration `Equation1_8` keeps its printed argument order, and the
+Section 8 estimates keep their real and complex scopes. The native
+Sylvester application gives the same formula without completeness or
+isometry assumptions. #14951 introduced the operator for SSP-B01 and
+reports independent development with no vendored formalization.
+[#14951 integration](https://github.com/TauCetiProject/TauCeti/commit/6ea8c5318607c3697111955208764e9146ce0a52)
+
+The exact-range cross-block proof now uses the two native Rayleigh–Ritz
+projection identities from #16661. The redundant projection wrapper
+retires. The Section 1 block-column identity still applies to invariant
+orthogonally complemented subspaces in incomplete ambient spaces. The
+bounded donor declarations before retirement are anchored at
+`035e85d0f` in `BoundedOperator/Problem.lean`,
+`SinTheta/Bounded/Core.lean`, and `BoundedOperator/TrialResidual.lean`.
+The headers credit Jon Crall with GPT 5.6 High or OpenAI GPT-5.6 Thinking
+under Apache-2.0, Kitware 2026.
+[#16661 integration](https://github.com/TauCetiProject/TauCeti/commit/c5920d8f1e7cad46b0c0d79052124180557ea6d2)
+
+The directed residual equation now uses
+`Submodule.IsReducing.sylvester_starProjection_orthogonal_comp`. #36835
+generalized the earlier DKPS-credited result from symmetric operators to
+reducing subspaces. DKPS still expresses the equation in the restricted
+codomain needed by its Sylvester estimates.
+[#36835](https://github.com/TauCetiProject/TauCeti/pull/36835)
+
+The focused build (10,325 jobs), full default build (22,804 jobs), and
+Challenge with the Section 8 and semantic-surface audits (22,516 jobs)
+passed without warnings. A Lean probe checked the original Equation
+(1.8) formula at its full scope. The source census resolved all 1,572
+registered declarations.
+
+## November 27 Ritz residuals and finite tangent bounds
+
+DKPS now uses the accepted SSP-C28/C29 tangent estimate from its own
+#26822. For a trial isometry `X`, its range equivalence transports the
+Ritz compression bound, the residual, and the unitarily invariant
+seminorm to the canonical range-subspace formulation. Equality of
+singular values recovers the conclusion for any tangent representative.
+Specializing to the native Ky Fan seminorm gives every prefix bound.
+The paper's interval and rank hypotheses are preserved, as is the
+right-angle exclusion. The local singular-vector witness and prefix
+proofs retire. Their source at `161446e6b` is in
+`DavisKahan/FiniteDimensional/TanTheta/RitzResidual.lean`, by Jon Crall
+and GPT 5.6 High, Kitware 2026, Apache-2.0.
+[#26822](https://github.com/TauCetiProject/TauCeti/pull/26822) ·
+[Accepted integration](https://github.com/TauCetiProject/TauCeti/commit/3dd25fa2147bc1998858ca867f2c2b3381c58d26)
+
+The independently developed #16661 supplies the Rayleigh–Ritz Frobenius
+decomposition and minimality, and the principal sine and cosine
+identifications for isometric trial maps. Its integration acknowledges
+DKPS's roadmap implementation. The local Frobenius proofs, range
+projection proof, and sine and cosine dictionary retire. Local callers
+take the actual trial-map range and use the accepted singular-value
+formulas. Mathlib supplies the symmetry of the adjoint compression and
+the left inverse of a linear isometry. The remaining linear-map Ritz
+formulas and invariant-pair covariance continue to support the
+paper-facing interfaces. The source anchor for the retired trial-map
+helpers is `161446e6b:ForTauCeti/Analysis/InnerProductSpace/Residual/`.
+[#16661 integration](https://github.com/TauCetiProject/TauCeti/commit/c5920d8f1e7cad46b0c0d79052124180557ea6d2)
+
+The backport removes 602 net lines of Lean. The focused build (9,827 jobs),
+full default build (22,804 jobs), and Challenge with the Theorem 6.3 and
+semantic-surface audits (22,516 jobs) passed without warnings. A Lean
+probe recovered both retired Frobenius statements at their original
+linear-map scope. The source-census probe resolved all 1,573 declarations.
+
+## November 27 characteristic roots, polar laws, and orthogonal projections
+
+DKPS pins TauCeti at `007b3a1150fc0293b327e10238b5e097afc05c56` with the
+same Mathlib and Lean. The normal displacement-cost proof now obtains the
+characteristic-root multiset from `Module.Basis.roots_charpoly_of_apply`.
+Bastiaan Braams’s #45937 supplies it as part of
+EigenvalueAndSingularValueInequalities §3.5. The PR describes the root lemma
+as new work and credits lean-CKMA separately for the first Hoffman–Wielandt
+bound and its Frobenius expansion. DKPS retains the arbitrary penalty
+identity and the real scalar-extension argument. The replaced proof block
+is in `NormalCharpolyCost.lean` at `345e511bf` (Jon Crall and GPT-6,
+Kitware 2026, Apache-2.0).
+[#45937](https://github.com/TauCetiProject/TauCeti/pull/45937)
+
+The nuclear transport dual now uses the rectangular
+`ContinuousLinearMap.polarFactor_conj` from MorseTheory M2 #33543 and
+the unitary commutation law from chrisflav’s VonNeumannAlgebras Layer 2
+#41452. The regular-block projection identities also use #41452’s
+initial and final projection laws. The two general-purpose DKPS theorems
+in `Polar/Symmetry.lean` at `345e511bf` retire (Jon Crall and GPT-6,
+Kitware 2026, Apache-2.0). Kernel completion and the geometric
+identification of the regular block remain DKPS proofs.
+[#33543 integration](https://github.com/TauCetiProject/TauCeti/commit/7e361e004a9036cf8d369f62322e8ffa1163c13a) ·
+[#41452 integration](https://github.com/TauCetiProject/TauCeti/commit/72bd47d10f6d4e1718f4081ce1f96ce87fba6ba1)
+
+The odd-modulus splitting and nuclear root profile now use #33543’s
+`ContinuousLinearMap.modulus_conj`. Halmos reconstruction still uses
+the DKPS conjugation theorem for source Gram operators with unrelated
+target spaces. Proof descent from DKPS is unestablished for these
+native modulus and polar laws.
+[#33543 integration](https://github.com/TauCetiProject/TauCeti/commit/7e361e004a9036cf8d369f62322e8ffa1163c13a)
+
+Halmos decomposition and nonacute rotation now take their orthogonal
+projection instances for intersections and orthogonal sums from #42554
+and #42936. The native sum law has the original incomplete-space scope.
+The range projection of an isometric trial map and its formula
+`X ∘L X.adjoint` now use TauCeti’s `RangeProjection` API. The underlying
+formula came from #16661, which explicitly describes independent work and
+acknowledges DKPS’s implementation of the OperatorTheory roadmap. #42936
+generalizes the projection facts as support for semiparametric score
+spaces. The eight DKPS isometric range and adjoint helpers retire with
+their module. The original trial-residual and reflection-defect
+statements continue to use the same norm-preserving hypothesis.
+[#42554 integration](https://github.com/TauCetiProject/TauCeti/commit/e0b62e5d1606cdbb679a55b09af8cb306edf2def) ·
+[#42936 integration](https://github.com/TauCetiProject/TauCeti/commit/b7158a7a74a5e16704f49fc52aef1adb7b39071d) ·
+[#16661 integration](https://github.com/TauCetiProject/TauCeti/commit/c5920d8f1e7cad46b0c0d79052124180557ea6d2)
+
+The backport removes 222 net lines of Lean. The focused build (10,019 jobs),
+full default build (22,804 jobs), and Challenge with the Section 3 and
+semantic-surface audits (22,512 jobs) passed without warnings. The import
+policy reported zero violations.
+
+## November 27 closed sesquilinear forms in the free-beam realization
+
+The coercive form represented by the bounded operator now uses
+`InnerProductSpace.formSolutionMap` and `formSolutionOperator`. Its unbounded
+realization is `ContinuousLinearMap.closedFormOperator`, with self-adjointness
+from the first representation theorem at shift zero. These are the form
+representation portion of UO-D06 from chrisflav’s #41886. The original
+bounded data determines the same sesquilinear form, and the free-beam
+arguments in both scalar fields share the same solution-operator formula.
+[#41886](https://github.com/TauCetiProject/TauCeti/pull/41886)
+
+The graph of the represented operator agrees with the partial inverse
+of the ambient solution operator. This equality needs no ambient completeness
+and connects the closed-form construction to the compact-inverse spectrum
+and graph compactness proofs. The original domain, action, and form energy
+continue to give the Section 9 statements. The separate local bounded form
+inverse, its composition formula, and the unused symmetry and energy
+wrappers retire.
+[#37946](https://github.com/TauCetiProject/TauCeti/pull/37946)
+
+The source notices are anchored at `c727b53fe` in
+`DavisKahan/SpectralTheory/FormMethod/CoerciveFormResolvent.lean`. #41886
+credits the DKPS adaptation in `SelfAdjointMaximal`. The form realization
+and Lax–Milgram solution machinery have unestablished DKPS descent.
+
+The focused build (9,581 jobs), default build (22,794 jobs), and Challenge
+with the Section 9 and semantic-surface audits (22,502 jobs) passed without
+warnings. All 17 available comparator signatures matched. A separate Lean
+check recovered the original bounded-inverse expression for the solution
+operator over `RCLike`. The import policy reported zero violations.
+
+## November 27 bounded inverses in the free-beam realization
+
+The coercive-form operator is now `LinearPMap.inverse` on the range of
+the variational resolvent. The domain and inverse laws, and self-adjointness
+of the inverse of an injective bounded self-adjoint map, come from #37946.
+The real and complex beam proofs use these laws for affine modes, resolvent
+eigenvectors, and the classical graph. The local nonnegativity theorem now
+uses the native inverse and applies without ambient completeness or a
+self-adjointness hypothesis on the bounded map.
+[#37946](https://github.com/TauCetiProject/TauCeti/pull/37946)
+
+The separate one-plus self-adjointness proof retires. #41886 provides
+`LinearPMap.IsFormalAdjoint.isSelfAdjoint_of_surjective_add_smul` at every
+real shift and without a nonnegative form bound. The local density lemma
+still applies to nonnegative operators without formal self-adjointness.
+The historical density and maximality arguments credit Adam Bornemann's
+Spectra proofs at `8dbaaf6728d1342ae16acf79fd7eef7c59b37e63`.
+#41886 separately credits DKPS for its `SelfAdjointMaximal` dependency.
+The extraction manifest preserves the source notices and distinguishes
+that dependency from the accepted real-shift proof.
+[#41886](https://github.com/TauCetiProject/TauCeti/pull/41886)
+
+The form data uses `adjoint_injective_iff_denseRange` for its dense
+embedding. The local adjoint injectivity field and free-beam proofs retire.
+The form embedding and variational resolvent use Mathlib's
+`IsCompactOperator`. TauCeti #32253 supplies the subsequence and
+totally bounded image criteria used to prove equivalence with the retained
+paper condition on graph-bounded sequences. The reverse implication adapts
+the separated-sequence argument in Mathlib's `IsSeqCompact.totallyBounded`.
+[Forgejo #2801](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2801) ·
+[#32253](https://github.com/TauCetiProject/TauCeti/pull/32253)
+
+The focused build (9,575 jobs), full default build (22,792 jobs), and
+Challenge with the Section 9 and semantic-surface audits (22,500 jobs)
+passed without warnings. All 17 available comparator signatures matched,
+and all 1,573 source-census references resolved. The import policy reported
+zero violations, and the declaration-name findings stayed the same. The
+backport removes 569 net lines of Lean.
+
+## November 27 real resolvents and the free-beam spectrum
+
+DKPS retired the residual `realResolventSet` predicate and its sign-conversion
+bridges. The accepted `LinearPMap.resolventSet` and `IsResolventAt` from
+harahu's #12771 use the shift `z I - A` (SA-D01/D02). For reducing blocks,
+`isResolventAt_iff_surjective_and_apply_smul_sub` from #15996 combines
+surjectivity and the bounded left inverse. Unitary transport now works at
+every scalar. Real complexification and change of scalar model keep their
+incomplete-space scope. Both complexification paths share the inverse proof
+in `ForTauCeti`. These transport and block arguments remain local.
+[#12771](https://github.com/TauCetiProject/TauCeti/pull/12771) ·
+[#15996](https://github.com/TauCetiProject/TauCeti/pull/15996)
+
+The bounded restriction bridge applies `ContinuousLinearMap.spectrum_toPMap_top`
+as generalized by harahu in #21704. The eigenvector introduction rule uses
+`LinearPMap.eq_zero_of_apply_eq_smul` from #27591. The real and complex
+free-beam proofs use the scalar-shift law from #14459 and the compact inverse
+spectrum calculation from #37946, which introduced the latter while
+formalizing the Dirichlet operator. The free-beam result keeps its exact
+eigenvector and spectral parameter. No DKPS proof descent is established for
+these accepted declarations.
+[#21704](https://github.com/TauCetiProject/TauCeti/pull/21704) ·
+[#27591](https://github.com/TauCetiProject/TauCeti/pull/27591) ·
+[#14459](https://github.com/TauCetiProject/TauCeti/pull/14459) ·
+[#37946](https://github.com/TauCetiProject/TauCeti/pull/37946)
+
+The extraction manifest records the retired declarations and their source
+notices at `1c258a1966b47c5006b2d8256a942d72ce64ad26`. The previous
+October sign-convention equivalence remains in the historical proof-lineage
+record.
+
+The focused build (9,759 jobs), full default build (22,790 jobs), and combined
+Challenge and paper audits (22,498 jobs) passed without warnings. All 17
+available comparator signatures matched, and all 1,573 source-census
+declaration references resolved. The import policy reported zero violations,
+and the declaration-name findings were unchanged from the previous checkout.
+The backport removes 455 net lines of Lean.
+
+## November 27 bounded perturbations of partial maps
+
+DKPS now writes an ambient bounded perturbation as `V.toLinearMap +ᵥ A`,
+using Mathlib's action on partial maps. The domain is definitionally
+`A.domain` and the pointwise sum agrees with the former `addBounded`
+definition by commutativity. The paper's role-reversal proof uses
+`neg_vadd_vadd`. Bounded Kato–Rellich is the accepted
+`LinearPMap.isSelfAdjoint_perturb_bounded` from #13871 (SA-C54), with
+Mathlib's symmetry-to-self-adjointness equivalence at the existing
+symmetric-operator hypotheses.
+[#13871](https://github.com/TauCetiProject/TauCeti/pull/13871)
+
+The accepted proof came through the DKPS port with Spectra provenance.
+The original DKPS declarations are recorded at `887f5daae9edaad6d5e22186241930a2f1d2cffc`
+in `ForTauCeti/Analysis/InnerProductSpace/LinearPMap/Closed.lean` and
+`DavisKahan/SinTheta/BoundedPerturbation.lean` (Jon Crall and OpenAI
+GPT-5.6 Thinking, Kitware 2026, Apache-2.0). The Part III presentation
+and its source evidence retain the real and complex Hilbert-space scope.
+
+The continuation proof uses Mathlib's `add_vadd` and `zero_vadd` in place
+of its local composition and zero lemmas. Their original statements are in
+`DavisKahan/Sources/DavisKahan1970/Section8/Theorem82UnboundedPath.lean`
+and `DavisKahan/SpectralTheory/UnboundedBandLipschitz.lean` at the same revision.
+
+The focused build (12,233 jobs), default build (22,788 jobs), and combined
+Challenge and paper audit build (22,498 jobs) passed without warnings. All
+17 available comparator signatures matched, and the source census resolved
+all 1,573 declaration references against `DavisKahan.All`. The local name
+scanner flags `neg_vadd_vadd` and `LinearPMap.vadd_domain` as new findings.
+Lean resolves both imported names in the paper's semantic-surface audit.
+
+## November 27 partial-map conjugation and closed graphs
+
+The Riccati graph rotation and the real and complex paper arguments use
+`LinearPMap.conj` directly. The inverse equivalence supplies the pullback.
+Native domain, action, self-adjointness and resolvent laws retire the local
+pullback and unitary-conjugation implementations. Mathlib supplies
+`LinearIsometryEquiv.submoduleMap` for the conjugating isometry on a
+spectral range. The Riccati reduction still gives explicit two-way
+intertwining. The local unitary-conjugation source carries Spectra
+ancestry. The generic conjugation in Forgejo #1606 is the independent
+SA-C20–C24 integration by tauceti-ai-for-science. The earlier DKPS-derived
+#13871 supplies the original SA-C25–C28 integration.
+[Forgejo #1606](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1606) ·
+[#13871](https://github.com/TauCetiProject/TauCeti/pull/13871)
+
+The graph-core residual proof applies `LinearPMap.IsClosed.mem_domain_of_tendsto`
+from #13871. Harahu simplified its proof in #36956. The paper argument
+still accepts graph-dense trial data for a possibly nonclosed trial
+operator. The closed-graph limit applies to the ambient operator.
+[#36956](https://github.com/TauCetiProject/TauCeti/pull/36956)
+
+The unused domain-defined `RelativelyBounded` predicate and its seven
+laws retire. The native SA-C44–C51 API in #16432 allows the perturbation
+to be defined on a larger domain. Harahu generalized it to semilinear
+maps in #36206, and #43512 moved it to `Relative/Bound`. The #16432 PR
+reports no vendored code.
+[#16432](https://github.com/TauCetiProject/TauCeti/pull/16432) ·
+[#36206](https://github.com/TauCetiProject/TauCeti/pull/36206) ·
+[#43512](https://github.com/TauCetiProject/TauCeti/pull/43512)
+
+The extraction manifest records the removed declarations at
+`77b4e837e3a828aabf4e2f0b9c9d30de08e574a6` (Jon Crall and OpenAI GPT-5.6
+Thinking, Kitware 2026, Apache-2.0).
+
+The focused build (12,724 jobs), default build (22,788 jobs), and combined
+Challenge and semantic-surface build (22,494 jobs) passed without warnings.
+All 17 available comparator signatures matched. The import policy reported
+zero violations, and the name-drift check kept the 49 baseline findings.
+The backport removes 531 net lines of Lean.
+
+## November 27 angular graphs and the exact graph gap
+
+TauCeti #16152 covers SSP-C11 through SSP-C14. Its integration
+`01b57bf91e9f91a7aa114647a3e3a7ece5f8b0e0` is by tauceti-ai-for-science.
+The PR reports independent formalization and credits the DKPS roadmap.
+[#16152](https://github.com/TauCetiProject/TauCeti/pull/16152)
+
+The Riccati and angle proofs use `Submodule.IsAngularOperator`,
+`Submodule.graphSubspace`, and the native membership, projection, and gap
+theorems. For the angular operators in these proofs, the native graph
+image agrees with the previous closed range. Where a projection is
+needed, completeness of the base gives completeness of the native graph.
+The acute-to-graph construction, its uniqueness and angle consequences,
+and the comparison with rectangular and partial-map graphs remain here.
+The range comparison works for arbitrary bounded operators without
+ambient completeness.
+
+The declarations and their source notices before retirement are recorded
+at `37bf630caae3b61fec4a344c4b307a621a2c9d56` in
+`DavisKahan/SpectralTheory/GraphSubspace.lean`, `OperatorAngle.lean`,
+and `DavisKahan/InfiniteDimensional/SinTheta/Continuation/WitnessRiccati.lean`
+(Jon Crall and GPT 5.6 High for the graph proofs, Jon Crall and OpenAI
+GPT-5.6 Thinking for the angular predicate and Riccati coordinate proof,
+Kitware 2026, Apache-2.0).
+
+The focused build (10,005 jobs), default build (22,788 jobs), and combined
+Challenge and paper semantic-surface build (22,494 jobs) passed without
+warnings. All 17 available comparator signatures matched. The 49 baseline
+name-drift findings stayed the same. The backport removes 666 net lines of
+Lean.
+
+## November 27 Lyapunov positivity and positive-operator estimates
+
+The unbounded quarter-angle positivity proof uses
+`ContinuousLinearMap.le_re_of_mem_spectrum_of_positive_lyapunov` at a
+zero lower form bound. This replaces the separate square-root similarity,
+spectrum-transport and dissipativity proofs in
+`ForTauCeti/Analysis/InnerProductSpace/LyapunovPositivity.lean`. The
+unbounded application uses injectivity of its positive weight. Its
+spectral compression produces the positive invertible operator used in
+the native theorem. The local proof originated at
+`ca250f447167afea1042702f45b070747d6dc91b` (Jon Crall and Claude Opus 5,
+Kitware 2026, Apache-2.0). The native half-plane estimate came from
+Jon Crall's bounded SSP-C31 port #27804. Native coercive invertibility
+comes from #26821.
+[#27804](https://github.com/TauCetiProject/TauCeti/pull/27804) ·
+[#26821](https://github.com/TauCetiProject/TauCeti/pull/26821)
+
+The graph and Part III proofs use the Hilbert-space positivity and
+invertibility theorem from tauceti-ai-for-science's independently
+formalized #16152. Its inverse theorem supports real and complex scalars.
+The direct-rotation and inverse-defect proofs use the positive-operator
+bound from the same contributor's #42554, including the incomplete
+ambient scope of the original Cauchy–Schwarz statement. The Lyapunov proof
+uses the zero-form kernel theorem from their Morse–Bott #38017. The latter
+two integrations give no DKPS proof attribution. The retired coercivity
+helpers are recorded at `cdb920532` (Jon Crall and Claude Fable 5,
+Kitware 2026, Apache-2.0).
+[#16152](https://github.com/TauCetiProject/TauCeti/pull/16152) ·
+[#42554](https://github.com/TauCetiProject/TauCeti/pull/42554) ·
+[#38017](https://github.com/TauCetiProject/TauCeti/pull/38017)
+
+The focused build (9957 jobs), full default build (22786 jobs), and
+combined Challenge and paper semantic-surface build (22492 jobs) passed
+without warnings. All 17 available Davis–Kahan comparator signatures
+matched. The name-drift check kept the 49 baseline findings. The change
+removes 250 net lines of Lean.
+
+## November 27 Gram spectral measure and projection laws
+
+The Gram rank and band estimates and their paper callers use
+`LinearPMap.spectralPVM` directly on `gramLinearPMap X`. The local
+`gramSpectralPVM` definition and its definitional projection equality
+retire. The rank estimates retain the strict thresholds and their scope
+over rectangular maps between complete complex Hilbert spaces. The
+retired Gram declarations are recorded at
+`b081f639933cd952c8a5d8a710c2afd92a6ccb76` (Jon Crall and OpenAI GPT-5.6
+Thinking, Kitware 2026, Apache-2.0). The native partial-map PVM comes
+from roed-math's separate SA-E01 construction. The local Gram rank and
+spectral selection arguments are DKPS work.
+[#41596](https://github.com/TauCetiProject/TauCeti/pull/41596)
+
+The Rayleigh–Ritz, spectral cutoff, FreeBeam and Sylvester proofs use
+the native intersection, nested-set, idempotence, and null-set laws.
+The abstract projection laws come from Jon Crall's DKPS/Spectra port
+#17527. The pointwise idempotence and null-set monotonicity come from
+his #19145 and #19005, which use that core. The Sylvester grid uses
+the arbitrary-countable squared-norm splitting from the DKPS-derived
+#18895. The retired grid and cutoff wrappers are recorded in DKPS at
+`0efd21085` (Jon Crall and Claude Opus 5, Kitware 2026, Apache-2.0).
+The statement that a nonzero spectral block meets the spectrum stays
+in DKPS as a consequence of native spectral support.
+[#17527](https://github.com/TauCetiProject/TauCeti/pull/17527) ·
+[#19145](https://github.com/TauCetiProject/TauCeti/pull/19145) ·
+[#19005](https://github.com/TauCetiProject/TauCeti/pull/19005) ·
+[#18895](https://github.com/TauCetiProject/TauCeti/pull/18895)
+
+The focused build including FreeBeam (10347 jobs), full default build
+(22786 jobs), and combined Challenge and paper semantic-surface build
+(22492 jobs) passed without warnings. All 17 available Davis–Kahan
+comparator signatures matched. The declaration-name check kept the 49
+baseline findings. The migration removes 134 net lines of Lean.
+
+## November 27 bounded real-line spectral measure
+
+The bounded self-adjoint consumers now take TauCeti's native spectral
+measure of the operator as an everywhere-defined partial map. This retires
+the separate `boundedPVM` and `boundedSelfAdjointSpectralPVM` factories.
+The indicator and diagonal-measure formulas use
+`IsSelfAdjoint.spectralPVM_toPMap_top` from tauceti-ai-for-science's
+Forgejo #2123 at `54be75fd15440f9cd1312f7fd32b55cc2f837779` and the
+bounded normal-operator calculus from #28859. The native comparison
+identifies the partial-map PVM with the real-part pushforward of the bounded
+PVM, so these proofs retain the original Borel bands. The retired DKPS
+factories are recorded at `f4485de9b55f21252491ce4fc0981a90fddb43aa`
+and `81a1db68905ea2c43403bca7b01f1f3016082a0e` (Kitware 2026, Apache-2.0).
+The Forgejo integration does not identify a DKPS proof source.
+[Forgejo #2123](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2123) ·
+[#28859](https://github.com/TauCetiProject/TauCeti/pull/28859)
+
+The bounded band estimate for the Appendix now applies the graph and norm
+laws of the spectral cut from Jon Crall's DKPS-derived #44695
+(`391615e058611f8ea2939836b382f716e2095ca4`). The complex proof keeps the
+original `2 * r` bound, and the real proof transports it by the isometric
+complexification. The former proof was developed at `590075db7` (Jon Crall
+and Claude Fable 5, Kitware 2026, Apache-2.0).
+[PR #44695](https://github.com/TauCetiProject/TauCeti/pull/44695)
+
+The focused build (9793 jobs), full default build (22786 jobs), and
+combined Challenge and paper semantic-surface build (22492 jobs) passed
+without warnings. All 17 available Davis–Kahan comparator signatures
+matched, and the 49 baseline name-drift findings stayed the same.
+
+## November 27 native spectral projections and ranges
+
+The spectral projection and range of a complex self-adjoint partial map are
+now written directly as `(A.spectralPVM hA).proj B hB` and its range.
+This retires the DKPS data aliases and their forwarding laws, including the
+range instances and the domain-membership and action wrappers. The paper
+and Challenge declarations use the original measurable sets and domain
+hypotheses. DKPS derives the complement-range identity from the native
+complement and orthogonal-projection laws.
+
+The partial-map PVM and domain intertwining come from roed-math's #41596
+at `81171bd524be1b4f119bb36877630bb96aaed6f8`. The abstract projection
+laws come from Jon Crall's #17527 at
+`fde7c341f8e9b59c5083a87835b330d15581ad8f`, adapted from the DKPS PVM
+donor with Spectra ancestry. FreeBeam now uses `ProjValMeasure.range_proj_mono`,
+which received its current name in #40245. The native reducing-range theorem
+and orthogonal projection onto a PVM range come from tauceti-ai-for-science's
+Forgejo #1964 at `c8bb063fe6bd7a441b156c5cc6e03b027dd29579`.
+The projection-to-indicator rewrite uses the bounded Borel calculus from
+#28859. Mathlib supplies the linear-map range criterion. The retired local
+declarations were in `SpectralMeasure/Construction.lean` at `9b17124f5`.
+That module was split from the original development in
+`f2250101339121c5129bab32f72a44383a679c83` (Jon Crall and Claude Opus 5,
+Kitware 2026, Apache-2.0).
+[#41596](https://github.com/TauCetiProject/TauCeti/pull/41596) ·
+[#17527](https://github.com/TauCetiProject/TauCeti/pull/17527) ·
+[#40245](https://github.com/TauCetiProject/TauCeti/pull/40245) ·
+[#28859](https://github.com/TauCetiProject/TauCeti/pull/28859) ·
+[Forgejo #1964](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1964)
+
+The full default build (22786 jobs), FreeBeam, and the combined Challenge
+and paper semantic-surface build (22492 jobs) passed without warnings.
+The Davis–Kahan comparator preflight matched all 17 available solutions.
+The finite residual conformance statement now uses the solution's gap
+hypothesis name. The name-drift check kept the 49 baseline findings.
+
+## November 27 bundled Borel calculus and real-spectrum pullback
+
+The cyclic, restriction, naturality, and spectral-projection arguments now
+use `BoundedBorelFunction` from Bryan Ehrlich's #14874 and the native bounded
+Borel calculus from #28859. The separate admissibility predicate and the
+local algebra, norm, and indicator wrappers retire. The paper-facing
+real-line calculus retains the same measurability and boundedness hypotheses.
+[PR #14874](https://github.com/TauCetiProject/TauCeti/pull/14874) ·
+[PR #28859](https://github.com/TauCetiProject/TauCeti/pull/28859)
+
+The real conjugation and intertwining proofs use the native polarized
+pairing from Jon Crall's DKPS-derived #18904 (`fd6b31d09255`, SA-B04).
+The local matrix-element identity now follows from that pairing and the
+native diagonal integral formula. The applications to DKPS's cyclic and
+real spectral models remain here.
+[PR #18904](https://github.com/TauCetiProject/TauCeti/pull/18904)
+
+The isometry between the two spectral `L²` spaces now uses the native
+`Lp.compMeasurePreservingₗᵢEquiv` from #1553 (`5eb11cced31a`, Cadence).
+Its forward and inverse maps are still the two pullbacks along the spectral
+homeomorphism. #1553 introduces a general almost-everywhere inverse-pair
+construction. Direct DKPS proof descent is unestablished.
+[PR #1553](https://github.com/TauCetiProject/TauCeti/pull/1553)
+
+The focused build (9057 jobs), full default build (22786 jobs), and combined
+Challenge and paper semantic-surface build (22492 jobs) passed without
+warnings. The declaration-name comparison kept the 49 baseline findings.
+
+## November 27 native finite form and Frobenius bounds
+
+The finite sine and Ritz arguments use the point-spectrum-to-form laws
+from #14418 (`1f2ab6873251`, PA-C20/C22) and the Ritz compression and
+orthogonal-complement specializations from #29565 (`97bf4705f603`).
+#14418 reports no vendored formalization. #29565 is a refactor of
+TauCeti's Ritz tangent proof and exposes the two reusable form bounds.
+The Ritz residuals and angle inequalities retain their original scope.
+[PR #14418](https://github.com/TauCetiProject/TauCeti/pull/14418) ·
+[PR #29565](https://github.com/TauCetiProject/TauCeti/pull/29565)
+
+The ordered Sylvester proof and ordered Ritz-to-interval reduction use
+the eigenbasis form bounds ported by Jon Crall in #13599 (`7ebf17ba0472`).
+The latter also uses the native bounded eigenvalue estimate from #24932.
+The remaining `Sylvester.Internal.SpectralBounds` implementations retire.
+[PR #13599](https://github.com/TauCetiProject/TauCeti/pull/13599) ·
+[PR #24932](https://github.com/TauCetiProject/TauCeti/pull/24932)
+
+The pairwise Frobenius residual bound now applies #15546's constant-one
+Sylvester estimate (`5ea5c7fb68f3`, SSP-B15). #15546 uses the coefficient
+identity from #14951 (SSP-B04); both integrations report no vendored
+formalization. The local eigenbasis calculation and Frobenius proof
+retire. The DKPS projected-residual statement and finite orbit
+certificate remain.
+[PR #14951](https://github.com/TauCetiProject/TauCeti/pull/14951) ·
+[PR #15546](https://github.com/TauCetiProject/TauCeti/pull/15546)
+
+The focused build (9140 jobs), full default build (22788 jobs), and combined
+Challenge and paper semantic-surface build (22494 jobs) passed without
+warnings. The declaration-name comparison kept the 49 baseline findings.
+
+## November 27 native interval Sylvester and finite sine bounds
+
+The finite interval/exterior Sylvester estimates now use the two orientations
+from #16061 (`2b165f38aebf`, tauceti-ai-for-science, SSP-B09/B10). The local
+interval gap predicates, midpoint-shift proofs and polar-absorption proof
+retire. #16061 acknowledges the DKPS implementation and explicitly states
+that the TauCeti proof was written independently. The ordered-gap and
+quadratic-form estimates remain local. The finite Part III Sylvester theorem
+keeps its original equation and positive gap and takes the native predicate.
+[PR #16061](https://github.com/TauCetiProject/TauCeti/pull/16061)
+
+The finite residual and directed perturbation bounds now apply #16545
+(`a2a2c9a9ba5c`, tauceti-ai-for-science, SSP-C17/C18). The paper's
+Part III residual theorem keeps its isometric trial map and original binder
+order. Theorem 6.1 keeps arbitrary trial maps and both spectral orientations.
+Its reversed orientation uses the native interval bound on the complementary
+subspace, followed by projection contraction. #16545 uses the accepted
+Sylvester estimates and reports no vendored formalization.
+[PR #16545](https://github.com/TauCetiProject/TauCeti/pull/16545)
+
+Yu–Wang–Samworth Theorem 1 uses the native perturbation bound for every UI
+seminorm and the Frobenius corollary from Jon Crall's #16691 (`d27806f7c8de`,
+SSP-C21/C22). The unused local Frobenius and Ky Fan duplicates retire.
+#16691 specializes #16545's estimates with the native seminorms.
+[PR #16691](https://github.com/TauCetiProject/TauCeti/pull/16691)
+
+The focused build (10896 jobs), full default build (22790 jobs), and combined
+Challenge and paper semantic-surface build (22496 jobs) passed without
+warnings. The declaration-name comparison kept the 49 baseline findings.
+
+## November 27 native point-spectrum gaps and vector residual bound
+
+The finite spectral-gap hypotheses now use `Module.End.PointSpectraSeparated`,
+`PointOrderedGap`, and `PointIntervalExteriorGap` from #14532
+(`7fcae82a6522`, tauceti-ai-for-science, PA-C24–PA-C29). The finite
+`HybridGap` alias and the local ordered-gap conversions retire with them.
+The predicates keep their original scope for signed gaps and empty spectra.
+The two-block form bound, disjunction of the two internal orderings, and
+bounded-operator hypotheses over full spectra retain their own statements.
+The DKPS source is `8c5d195c1f64` (Jon Crall and GPT 5.6 High, Kitware 2026,
+Apache-2.0). Direct DKPS proof descent in #14532 is unestablished.
+[PR #14532](https://github.com/TauCetiProject/TauCeti/pull/14532)
+
+`Module.End.PointInternalGap` from #18947 (`284013312c74`, Jon Crall,
+SSP-S01) replaces the local invariance and separation predicate. The
+integration explicitly credits adaptation from DKPS `Spectral/Gap.lean`.
+[PR #18947](https://github.com/TauCetiProject/TauCeti/pull/18947)
+
+The squared residual bound over arbitrary finite trial families now squares
+and sums the native vector bound from #45606. Each trial value selects its
+own open exclusion interval in the unwanted point spectrum. This preserves
+the finite real or complex scope and includes zero gap. The family statement
+and the independent eigenfamily spanning lemma stay local. The source is
+`519e08272205` (Jon Crall and Claude Opus 5, Kitware 2026, Apache-2.0).
+The native vector bound uses the upstream UI-norm theorem. #45606 credits
+lean-CKSD for its leading-eigenvector proof.
+[PR #45606](https://github.com/TauCetiProject/TauCeti/pull/45606)
+
+The focused build (9159 jobs), full default build (22790 jobs), and combined
+Challenge and paper semantic-surface build (22496 jobs) passed without
+warnings. The declaration-name comparison kept the 49 baseline findings.
+
+## November 27 native circle resolvent integral and directed sine bound
+
+DKPS pins TauCeti at `fba9bfbf453b` with the same Mathlib
+`31ce06eaadf4` and Lean `v4.37.0-rc1`. The whole-spectrum circle
+endpoint now uses the contour-cycle resolvent integral from #20797
+(`bdc2b3876c21`). Its original complex Banach-space statement is
+preserved. The private proof via the principal part and a remainder
+vanishing at infinity is retired. Its DKPS source is `440d10d3623f`
+(Claude Opus 5, Kitware 2026, Apache-2.0). Direct DKPS proof
+descent in #20797 is unestablished.
+[PR #20797](https://github.com/TauCetiProject/TauCeti/pull/20797)
+
+The Yu–Wang–Samworth Theorem 1 operator-norm specialization applies
+`Submodule.mul_norm_sinThetaMap_le_norm_sub_of_pointIntervalExteriorGap`
+from the DKPS campaign #19229 (`8d19f5b9cca5`), using the native
+gap fields and continuous-map coercion. The scalar, dimension and
+gap hypotheses of the paper statement are preserved. #19229 credits
+adaptation from Kitware DKPS.
+[PR #19229](https://github.com/TauCetiProject/TauCeti/pull/19229)
+
+The real Corollary 1 distance bound applies the unit-vector chord
+inequality from #45606 (`34405704668a`, bjbraams) to the first-display
+rank-one sine bound. This retires the private sign-minimization proof
+and keeps the original arbitrary sorted index and population gap.
+#45606 uses native UI-norm infrastructure for the trial-vector residual
+and credits lean-CKSD for the leading-eigenvector proof with existence
+and uniqueness up to sign. Its target is MathematicalStatisticsHighDimensional
+§8.1. DKPS retains the arbitrary-UI-norm trial-map and paper results.
+[PR #45606](https://github.com/TauCetiProject/TauCeti/pull/45606)
+
+Forgejo #7332 (`442a229ec864`, tauceti-ai-for-science) adds the Riesz
+idempotent for clopen compact spectral parts in a Banach algebra for
+BanachAlgebras §8.1.
+The DKPS zero endpoint, total circle-integral family and moving
+self-adjoint cut and continuation proofs keep their existing hypotheses.
+[Forgejo #7332](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/7332)
+
+The focused builds (10372 jobs), full default build (22790 jobs), and
+combined Challenge and result semantic-surface build (22494 jobs) passed
+without warnings. The name comparison reported the same 49 baseline findings.
+
+## November 27 native bounded Borel symbols in the cyclic models
+
+The complex and real spectrum cyclic models now take
+`BoundedBorelFunction` directly. Bryan Ehrlich's #14874
+(`57555a42c8b9`, SA-B01) supplies the pointwise star algebra and
+measurable pullback. #19548 (`d26a5d70ae3a`, SA-B37) supplies the
+supremum norm. The old symbol submodules, real-spectrum admissibility
+predicate, and paper-local conjugate-symbol construction are retired.
+The real-spectrum reindexing uses the two native pullbacks and is a
+star algebra equivalence. It retains the original pointwise formulas
+in both directions.
+[PR #14874](https://github.com/TauCetiProject/TauCeti/pull/14874) ·
+[PR #19548](https://github.com/TauCetiProject/TauCeti/pull/19548)
+
+The cyclic vector evaluation and coordinate multiplication use the native
+bounded Borel calculus from #28859. The squared-norm proof uses
+`Lp.norm_sq_eq_integral_of_ae_eq` from Forgejo #6923 (`38116cc7d762`),
+which covers arbitrary normed additive coefficient groups. DKPS retains
+the cyclic-density, extension, range and unitary intertwining arguments.
+Existing customers of the raw complex-spectrum admissibility predicate
+use its conversion to and from the bundled symbol.
+[PR #28859](https://github.com/TauCetiProject/TauCeti/pull/28859) ·
+[Forgejo #6923](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/6923)
+
+The DKPS symbol construction dates to `2696f12ced32` and the
+real-spectrum transport to `3bbead40e6e5` (Jon Crall with Claude Fable 5
+and Claude Opus 5 respectively, Kitware 2026, Apache-2.0). Direct DKPS
+proof descent for the TauCeti implementations is unestablished.
+
+The focused cyclic builds (8987 jobs), full default build (22676 jobs),
+and combined Challenge and result semantic-surface build (22382 jobs)
+passed without warnings. The name comparison reported the same 49
+baseline findings.
+
+## November 27 native real-part and conjugation APIs for Lᵖ
+
+The real multiplicity models now use the inclusion `Lp.ofRealLI`, real
+part `Lp.reCLM`, and fixed-class inverse from
+`Lp.selfAdjointLinearIsometryEquiv`. TauCeti #41350
+(`8c4c645994ae`, mo271) supplies these as part of the real Gelfand
+representation of L∞. The multiplicity operator on a real-carried
+measure preserves the native `selfAdjoint` carrier. The compression
+and restriction formulas for complex and real symbols keep their
+respective hypotheses. #36916 (`31c225fb24e8`) supplies the
+almost-everywhere test used for the real-valued indicator witness.
+[PR #41350](https://github.com/TauCetiProject/TauCeti/pull/41350) ·
+[PR #36916](https://github.com/TauCetiProject/TauCeti/pull/36916)
+
+Cyclic conjugation equivariance and multiplicity assembly now use
+the native additive and normed star instances from #25667
+(`1cc9a0c7d67e`, tauceti-ai-for-science). The arbitrary-exponent norm
+of the scalar inclusion comes from #40879 (`d2255bc079f6`, chrisflav).
+DKPS retains the arbitrary-exponent conjugation norm, real-representative
+characterizations, and inverse identities for the underlying
+`ContinuousLinearMap.compLp` operations, including the range (p < 1).
+[PR #25667](https://github.com/TauCetiProject/TauCeti/pull/25667) ·
+[PR #40879](https://github.com/TauCetiProject/TauCeti/pull/40879)
+
+DKPS's earlier constructions are anchored at `afc94f37f381` and
+`1963e7be30ab1` (Jon Crall, Claude Opus 5, and GPT-5.6 Sol as credited
+in the source headers, Kitware 2026, Apache-2.0). The integrations
+supply overlapping mathematics. Direct DKPS proof descent is
+unestablished.
+
+The focused build (8989 jobs), full default build (22676 jobs), and
+combined Challenge and result semantic-surface build (22382 jobs) passed
+without warnings. The name comparison reported the same 49 baseline
+findings.
+
+## November 27 native L² measure transport and partition maps
+
+Spectral multiplicity relabelling now uses Mathlib's pullback isometry and
+TauCeti's a.e.-inverse equivalence. Cadence's #1553
+(`5eb11cced31a`) predates the DKPS pullback. #22591
+(`bdf22f14679e`) reduces the equivalence to one a.e. inverse, which
+eliminates the reverse witness in the rank-map relabelling. The unitary for
+an arbitrary measurable embedding keeps its original scope and derives
+surjectivity from the comap range criterion added by #32264
+(`d4aa217ecd93`).
+[PR #1553](https://github.com/TauCetiProject/TauCeti/pull/1553) ·
+[PR #22591](https://github.com/TauCetiProject/TauCeti/pull/22591) ·
+[PR #32264](https://github.com/TauCetiProject/TauCeti/pull/32264)
+
+The countable Hilbert partition uses Mathlib's arbitrary-set restriction
+and the extension-by-zero isometry from #4273 (`0b8ad89aa80d`), generalized
+to null-measurable sets in #36225 (`69603db32e89`). Forgejo #2381
+(`75e6fb4148ab`) identifies its range after casting to the whole space.
+Forgejo #1314 (`5c121efb1ced`) supplies the orthogonality test for the density
+argument. Slice-sum assembly uses Kim Morrison's equal-measure cast from
+#2071 (`a5d2ff395790`), which predates the local cast, and its application
+equation from #2167 (`af8211044881`).
+[PR #4273](https://github.com/TauCetiProject/TauCeti/pull/4273) ·
+[PR #36225](https://github.com/TauCetiProject/TauCeti/pull/36225) ·
+[Forgejo #2381](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2381) ·
+[Forgejo #1314](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1314) ·
+[PR #2071](https://github.com/TauCetiProject/TauCeti/pull/2071) ·
+[PR #2167](https://github.com/TauCetiProject/TauCeti/pull/2167)
+
+The retired DKPS constructions are anchored at `667002b37885`
+(`LpComp`, `LpRestrict`) and `4c5019e435d2` (`LpSliceSum`), credited to
+Jon Crall and Claude Opus 5 at introduction (Kitware 2026, Apache-2.0).
+The later TauCeti integrations have unestablished DKPS proof descent.
+DKPS retains the partition theorem for arbitrary countable measurable
+partitions covering a.e., the slice-sum assembly, and the multiplication
+and conjugation intertwiners over the canonical maps. The TauCeti pin remains
+`dde09e0dce`.
+
+The focused build (7680 jobs), full default build (22676 jobs), and
+combined Challenge and result semantic-surface build (22386 jobs) passed
+without warnings. The declaration-name comparison found the same 49 baseline
+findings.
+
+## November 27 native bounded symbols throughout spectral multiplicity
+
+All DKPS callers now use `MeasureTheory.Lp.multiplicationOperator` with native
+`L∞` classes. The last complex `TauCeti.mulLp` forwarding operator and its
+original (L²) construction lemmas retire. A bounded measurable representative
+is packaged as an `L∞` value by `boundedSymbolLp`. This preserves the
+original measurable-function entry points and the operator and measure
+hypotheses in the Radon–Nikodym, restriction, relabelling, slice-sum, continuous
+and Borel calculus, multiplicity uniqueness, and FreeBeam results.
+The real FreeBeam perturbation uses the same native operator, retiring
+the separate real multiplier construction. Its almost-everywhere formula,
+norm bound and symmetry remain at the original hypotheses.
+
+Almost-everywhere equations are checked at the symbol class. Addition,
+composition, constants, operator norm and adjoints use the native operator
+laws from #17156 and their generalized forms from #42114. DKPS retains the
+Radon–Nikodym and other measure-transport intertwiners, multiplicity proofs,
+and the functional-calculus computation for the composed symbol. The local
+multiplication proof is anchored at `c809e2a61` and the algebra at `c30d516d3`
+(Jon Crall, Claude Fable 5 and Claude Opus 5 as credited in the source files,
+Kitware 2026, Apache-2.0). The TauCeti pin stays `dde09e0dce`.
+[PR #17156](https://github.com/TauCetiProject/TauCeti/pull/17156) ·
+[PR #42114](https://github.com/TauCetiProject/TauCeti/pull/42114)
+
+The focused build (9641 jobs), full build (22672 jobs), and combined
+Challenge and result semantic-surface audit (22382 jobs) passed without
+warnings. The declaration-name comparison found the same 49 baseline
+findings after the five retired FreeBeam helpers were marked in the
+namespace migration map.
+
+## November 27 native spectral multiplication
+
+The real- and complex-spectrum cyclic models and the field-indexed
+multiplicity model now use `MeasureTheory.Lp.multiplicationOperator` on
+their bounded coordinate classes. The cyclic intertwining laws and the
+real/complex transport of the multiplicity model retain their original
+measure and scalar hypotheses. The accepted bounded multiplier came from
+David Roe's #17156 (Toeplitz T1, integration
+`de7eb9dbeb51adc2e4af516b39323ee9fbb3a661`). Chrisflav's #42114 generalized it
+to `1 ≤ p ≤ ∞` and supplied the maximal multiplier, the bridge to bounded
+multiplication, and the essential-range spectrum (UO-A07/A08, integration
+`a2b67ea6712e1b6d8e50830aaedb776b5cace143`).
+[PR #17156](https://github.com/TauCetiProject/TauCeti/pull/17156) ·
+[PR #42114](https://github.com/TauCetiProject/TauCeti/pull/42114)
+
+DKPS identifies the bounded operator's spectrum with the support of the
+pushforward measure by composing the native maximal-multiplication bridge,
+its spectrum formula, and the spectrum comparison for a total partial map.
+The almost-everywhere spectrum membership used by the functional calculus
+follows from Mathlib's support theorem. This retires the inverse estimate
+and indicator-vector contradiction. At this checkpoint the general complex
+`mulLp` entry point delegated to the native operator. The subsequent
+bounded-symbol migration above retires that entry point.
+
+Original DKPS sources are `2696f12ce`, `b5ef92d27`, `df351cd5d`, `c809e2a61`
+and `c30d516d3` (Jon Crall, Claude Fable 5 and Claude Opus 5 as credited in the
+respective modules, Kitware 2026, Apache-2.0). The upstream contribution
+uses Mathlib's heterogeneous `Lp` multiplication. Direct DKPS proof descent
+is unestablished. The pin remains `dde09e0dcec0e44e75739723bb2ba5baae6ae417`.
+
+The focused build (9601 jobs), full build (22672 jobs), and combined
+Challenge and result semantic-surface audit (22382 jobs) passed without
+warnings. The declaration-name comparison found the same 49 findings
+before and after this migration.
+
+## November 27 native trace for nuclear transport
+
+DKPS now pins TauCeti `dde09e0dcec0e44e75739723bb2ba5baae6ae417` with
+the same Lean v4.37.0-rc1 and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+The nuclear transport certificates use `ContinuousLinearMap.trace` from
+Forgejo #2779 at `2c2413104ab4d158e8a1b74b54684da6cc81d444`, accepted head
+`450d8acf8f789d8bb28afbf552ed333ae3dc66aa`. Their existing finite-cost
+hypotheses provide trace-class membership for every trace argument. The
+native trace supplies the diagonal series, basis independence, linearity,
+trace-norm bound, adjoint law and rectangular cyclicity. The old DKPS
+definition was a chosen-basis sum on all bounded endomorphisms. The two
+definitions agree on the trace class, the scope used by these certificates.
+[Forgejo #2779](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2779)
+
+The same migration uses `ContinuousLinearMap.trace_adjoint_comp_self` from
+#46753 at `32ff1cb530ef1e94e4c330d30946f13947b6a4b2`, accepted head
+`e1fe9c0a7087bb99bede1b87ed74ee6bc20ab14f`. Native Hilbert–Schmidt product
+membership, absolute summability, trace pairing and cyclicity supersede
+the local product trace engine. DKPS retains the real trace equality
+criterion for positivity, the projected-unitary defect and its rigidity,
+the all-energy nuclear Gram identity, and Hilbert–Schmidt energy polarization
+and its equality case. The absolute diagonal summability theorem for a single
+trace-class operator now applies the native Hilbert–Schmidt pairing bound to
+its two polar factors. The redundant complex-only specializations retire.
+[PR #46753](https://github.com/TauCetiProject/TauCeti/pull/46753)
+
+The old donor proofs are anchored at `1a9952ca8`, `a05470cf1` and `ff3c1657d`
+(Jon Crall and GPT-6 Codex, Kitware 2026, Apache-2.0). TauCeti's trace proof
+uses a summable rank-one expansion and its product proof uses the expansion
+through a Hilbert basis of the intermediate space. The retired DKPS
+arguments used square-root polar factorization and columns. Direct DKPS
+proof descent is unestablished for either contribution.
+
+The focused build (9463 jobs), full build (22644 jobs), and combined
+Challenge and result semantic-surface audit (22362 jobs) passed without
+warnings. The declaration-name comparison found the same 49 findings
+before and after this migration.
+
+## November 27 canonical real-calculus instance
+
+The paper and donor modules now infer
+`ContinuousLinearMap.instContinuousFunctionalCalculusRCLikeIsSelfAdjoint`
+from #16260 (PD-A10, integration `831b47b60d27ea7de6b01449e708937cbf82a44e`).
+This retires `ContinuousLinearMap.continuousFunctionalCalculusReal` from
+DKPS `342438a6635f6d117987cbc160163f797472f154` (Jon Crall and Claude
+Opus 5, Kitware 2026, Apache-2.0), along with its local activations.
+The algebra and scalar-tower instances still activate locally to preserve
+scalar elaboration. TauCeti independently developed the general
+realification proof and retained the original DKPS credit for the real
+Hilbert-space calculus it builds on.
+[PR #16260](https://github.com/TauCetiProject/TauCeti/pull/16260)
+
+The focused build (10959 jobs), full default build (22612 jobs), and combined
+Challenge and result semantic-surface audit (22330 jobs) passed without warnings.
+
+## November 27 Cayley and continuous-calculus intertwining
+
+The DKPS spectral projection naturality theorem now uses `LinearPMap.Intertwines.comp_cayley_eq`
+from #16184 (SA-D33/D34, integration `78d22ee9e5dad58dbb36f72e7d9fb817c3aa2629`)
+and the bounded spectral commutant from #28859. The rectangular real continuous
+calculus proof restricts scalars and applies the same #16184 integration's
+`ContinuousLinearMap.comp_cfc_eq_cfc_comp`, using realification from #16260
+and the spectrum and calculus transport laws from #34009. The original
+continuity hypothesis on the union of the two spectra suffices over every
+`RCLike` field, including in infinite dimension.
+[PR #16184](https://github.com/TauCetiProject/TauCeti/pull/16184) ·
+[PR #16260](https://github.com/TauCetiProject/TauCeti/pull/16260) ·
+[PR #34009](https://github.com/TauCetiProject/TauCeti/pull/34009) ·
+[PR #28859](https://github.com/TauCetiProject/TauCeti/pull/28859)
+
+The local compact-symbol proof engines, Cayley helper and two-sided resolvent
+facade retire. The accepted two-sided law came from #15674 (SA-D31/D32,
+integration `8d3388cdba32302fd18e56cd33247e96c6ccd309`). DKPS retains the
+asymmetric one-sided resolvent comparison and its arbitrary-dimensional
+eigenvector formulation. The older DKPS sources are `1c3a75354`, `cf073b9a2`
+and `9b6bf0033` for intertwining and `ced824d83` for spectral projection
+naturality (Jon Crall and, in the latter module, Claude Opus 5, Kitware 2026,
+Apache-2.0). #16184 credits Mathlib's `Commute.cfcHom` proof. #16260 separately
+keeps credit for the older DKPS real calculus and discloses independently
+written realification proofs. These dependencies do not establish proof descent
+from the retired DKPS declarations.
+[PR #15674](https://github.com/TauCetiProject/TauCeti/pull/15674)
+
+The focused build (8911 jobs), full default build (22612 jobs), and combined
+Challenge and result semantic-surface audit (22330 jobs) passed without warnings.
+
+## November 27 compact-time Yosida convergence consumption
+
+TauCeti accepted our SA-E24 submission from head
+`c00248fbb5d67ac97142e3815566f2390bdcf111` at
+`f0f7c4b96aba257ab68e23f04a4e2bbd141b0532`. DKPS pins that integration
+with its existing exact Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
+and Lean v4.37.0-rc1.
+[PR #30736](https://github.com/TauCetiProject/TauCeti/pull/30736) ·
+[Accepted commit](https://github.com/TauCetiProject/TauCeti/commit/f0f7c4b96aba257ab68e23f04a4e2bbd141b0532)
+
+The native
+`IsSelfAdjoint.uniformCauchySeqOn_exp_smul_I_smul_symmetricYosidaApproximation_apply`
+covers every vector and every bounded real-time set for signed real
+shifts along `cocompact ℝ`. Pulling back along the cofinal positive-integer
+cast supplies the fixed-time Cauchy fact used by the existing limit flow
+and uniform convergence on bounded time intervals. Strong continuity
+now follows from the continuous bounded-group orbits. This retires
+`norm_yosidaFlow_sub_le`, `cauchySeq_yosidaFlow_of_mem_domain`,
+`cauchySeq_yosidaFlow` and `continuous_expLimit_of_mem_domain`. The
+quantitative time-displacement bound and the Stone generator proof still
+use their local arguments. This is the SA-E24 convergence input to those
+arguments.
+
+The accepted proof adapts DKPS's Duhamel and density strategy at
+`b9a02d00c` (Jon Crall and Claude Opus 5, Kitware 2026, Apache-2.0).
+The Duhamel argument descends from
+`Spectra/YosidaHille/Approximation/Commutation.lean` at
+`8dbaaf6728d1342ae16acf79fd7eef7c59b37e63` (Adam Bornemann, Spectra
+Formalization Project, Apache-2.0). The shared bounded-generator criterion
+is used by both the real and complex upstream Yosida proofs.
+The retained signed-time Duhamel estimate calls the native complex
+comparison on nonnegative times and uses time reversal for negative times.
+The pin also adopts the moved Frobenius and PiLp imports. Existing orthonormal
+eigenbasis applications pass their underlying bases to the generalized
+eigenvalue identification theorem.
+`ContinuousLinearMap.restrictScalars_exp` generalizes the transport already
+in native bounded Stone theory.
+
+The focused Yosida, Stone uniqueness and spectral-projection build
+(7720 jobs), the full default build (22616 jobs) and `lake build Challenge`
+(20790 jobs) passed without warnings on the existing ext4-backed cache.
+
+## November 27 Rosenblum, spectral support and half-line form bounds
+
+The disjoint-spectrum Sylvester uniqueness results now use
+`LinearPMap.Intertwines.eq_zero_of_disjoint_spectrum` and
+`LinearPMap.SylvesterEquation.eq_of_disjoint_spectrum` from #38148 at
+`319186790ad16c0efd2951975077a03f2288dcbd`, accepted head
+`f0cb6cfca448da61d0691b2e28e9f98012c3b15d`. The integration by
+tauceti-ai-for-science uses the accepted DKPS-derived Sylvester interface
+and a continuous Cayley symbol that vanishes at the shared pole. DKPS's
+removed proof used damped real spectral separators and a strong limit.
+The local source is `47e8c0b597ccae555e135b6947d3955ac5049efe`
+(Jon Crall and Claude Opus 5, Kitware 2026, Apache-2.0). The native
+uniqueness proof is a separate development. The DKPS paper statements
+retain the complex domain-aware scope and disjointness hypothesis.
+[PR #38148](https://github.com/TauCetiProject/TauCeti/pull/38148)
+
+The local `SpectralSupport` and `SpectralFormBounds` modules retire.
+The paper and donor consumers use the native support and half-line
+form criteria from roed-math's #41596 at
+`81171bd524be1b4f119bb36877630bb96aaed6f8`, covering SA-E08 and
+SA-E11/E12. The two vector-local bounds used in min–max derive from the
+same integration's spectral-range estimates (SA-E13). A vector killed
+by the closed half-line projection lies in the complementary range,
+which supplies the native hypothesis directly. This removes both
+interval limit arguments and preserves their endpoint hypotheses.
+The earlier support and form proofs are at
+`e16bb824dc5c906fbaf341fefbe68aa65ee0ecdb` (Jon Crall and Claude
+Opus 5), and the vector-local proofs originated at
+`028207b91ec15a8c178efe95ebbfe75b2e078a52` (Jon Crall, OpenAI
+GPT-5.6 Thinking, Claude Opus 5, Kitware 2026, Apache-2.0).
+[PR #41596](https://github.com/TauCetiProject/TauCeti/pull/41596)
+
+This slice removes 1042 net lines of Lean. The focused build (10051 jobs),
+full default build (22612 jobs), Challenge (20786 jobs) and Hilbert–Schmidt
+Sylvester audit (9559 jobs) passed without warnings.
+
+## November 27 spectral projection and resolvent consumption
+
+The spectral projection proofs now use
+`IsSelfAdjoint.intertwines_spectralPVM_proj` and
+`IsSelfAdjoint.commute_spectralPVM_proj_resolvent` from roed-math's #41596
+integration `81171bd524be1b4f119bb36877630bb96aaed6f8`, accepted head
+`81ac90ae300b8a13dab49958b113afdcfb02fa71`. The resolvent commutation
+applies at every point of the native resolvent set. DKPS removes its
+separate Cayley resolvent-symbol construction and diagonal integral proof.
+The original DKPS construction was developed by Jon Crall and Claude
+Opus 5 (Kitware 2026, Apache-2.0) and split into the construction module at
+`f2250101339121c5129bab32f72a44383a679c83`. Its classical Cayley route
+replaced Spectra's Herglotz/Poisson construction.
+[PR #41596](https://github.com/TauCetiProject/TauCeti/pull/41596)
+
+The real and complex conjugation arguments use the native PVM pushforward.
+They share `Complex.inverseCayleyCoord` from our auxiliary #29129 replay
+`557acd65e46af69e3208452678c225b6d75141bf`. The pole-nullity input comes
+from kim-em's Forgejo #1165 integration `fb45507f3f0cacc2e9c175ed29acd861bea8bc8b`.
+The orthogonal projection onto each spectral range uses
+`ProjValMeasure.starProjection_range_proj` from Forgejo #1964. The two
+other-contributor integrations are distinct from the DKPS coordinate submission.
+[PR #29129](https://github.com/TauCetiProject/TauCeti/pull/29129) ·
+[Forgejo #1165](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1165) ·
+[Forgejo #1964](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1964)
+
+The real interval cutoffs use `ProjValMeasure.tendsto_proj_apply` from
+chrisflav's #43205 at `53cb857c7f0558aea91b355f1b354e2f86c4d7a6`, with
+eventual membership supplied by the absolute-value bound. The cyclic model
+uses `ContinuousLinearMap.norm_sq_borelCalculus_apply` from #28859, retiring
+the DKPS norm-square proof introduced at `c24e4ed2422fd46929e7198a9b139db23f18cbb4`
+(Jon Crall and Claude Fable 5, Kitware 2026, Apache-2.0). The cyclic and
+real descent constructions retain their original complex and real scopes.
+[PR #43205](https://github.com/TauCetiProject/TauCeti/pull/43205) ·
+[PR #28859](https://github.com/TauCetiProject/TauCeti/pull/28859)
+
+This slice removes 690 net lines of Lean. Focused compilation (8945 jobs),
+the full default build (22616 jobs), `lake build Challenge` (20790 jobs)
+and the source semantic-surface target (12483 jobs) passed without warnings.
+
+## November 27 bounded Borel calculus consumption
+
+The bounded normal-operator calculus now uses `ContinuousLinearMap.borelCalculus`
+and `ContinuousLinearMap.spectralPVM` from the accepted #28859 integration
+`0ec5eb534c79f6de1055a7a522d295f35550b996`, head
+`6d0a839823911d3f4639b5229e6e143e7c03622a` (tauceti-ai-for-science,
+David Roe, Apache-2.0). Its PVM is built using the representation measure
+from #27902. The integration cites Conway and Rudin for its construction.
+[PR #28859](https://github.com/TauCetiProject/TauCeti/pull/28859) ·
+[Accepted commit](https://github.com/TauCetiProject/TauCeti/commit/0ec5eb534c79f6de1055a7a522d295f35550b996)
+
+DKPS's earlier implementation used polarization and continuous approximation
+to construct each operator and prove the algebra laws (Jon Crall and Claude
+Opus 5, Kitware 2026, Apache-2.0, at `8f3c8ef9b` and `1a20ed0ac`).
+The native star algebra homomorphism supplies those laws. Its diagonal
+identity recovers the polarized integral formula used by the conjugation
+and change-of-representation proofs. The real-coordinate PVM now uses
+`ProjValMeasure.map`, which replaces the separate indicator intersection,
+diagonal finiteness and total projection proofs.
+
+The two bounded half-line form estimates use `IsSelfAdjoint.spectralPVM_toPMap_top`
+from Forgejo #2123 and the native form estimates on the complementary
+spectral ranges. The scalar types and half-line hypotheses are preserved.
+This checkpoint preceded the bundled-symbol migration recorded above.
+[Forgejo #2123](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2123)
+
+The backport removes 968 net lines of Lean. The focused build (8839 jobs),
+full default build (22616 jobs) and `lake build Challenge` (20790 jobs)
+passed without warnings on the ext4-backed cache.
+
 ## November 27 census of other contributors' OperatorTheory integrations
 
 The review compares accepted TauCeti main `0be4294580a29a23dc04f8d6dc5c80ba83a11ea5`
@@ -15,14 +2173,16 @@ integration does not identify a DKPS proof source.
 | --- | --- | --- |
 | SA-E09/E10, spectral restriction and gap resolvent | tauceti-ai-for-science, [Forgejo #1964](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1964), `c8bb063fe6bd7a441b156c5cc6e03b027dd29579` | Earlier DKPS results used domain invariance and a direct Cayley-symbol inverse. The accepted proof uses native reducing restrictions and a norm lower bound from the spectral projections on the two sides of the gap. Consume the restriction, self-adjointness, projection-range APIs and gap resolvent. |
 | SA-E11–E13, form bounds from spectral support | roed-math, [#41596](https://github.com/TauCetiProject/TauCeti/pull/41596), `81171bd524be1b4f119bb36877630bb96aaed6f8` | Consume the two half-line form bounds directly, including at the interval endpoints and on the zero spectral range. Retire the local interval form-bound proof. The same integration supplies the earlier Cayley PVM and resolvent APIs. The current roadmap also asks for a named resolvent predicate and the operator's full second-moment domain and action. |
-| SA-E44/E45, uniqueness and bounded compatibility | tauceti-ai-for-science, [Forgejo #2123](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2123), `54be75fd15440f9cd1312f7fd32b55cc2f837779` | `IsSelfAdjoint.eq_spectralPVM_iff` and `spectralPVM_toPMap_top` give the uniqueness characterization and pushforward comparison. The current E.1 also asks for the packaged `existsUnique_isSpectralMeasure` statement. The legacy DKPS bounded Borel calculus still uses its own representation-moment API. A further migration can identify its real-coordinate PVM with the native pushforward and use `TauCeti.cfc_inv_sub_eq_resolvent` after reconciling the signed resolvent conventions. |
+| SA-E44/E45, uniqueness and bounded compatibility | tauceti-ai-for-science, [Forgejo #2123](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2123), `54be75fd15440f9cd1312f7fd32b55cc2f837779` | `IsSelfAdjoint.eq_spectralPVM_iff` and `spectralPVM_toPMap_top` give the uniqueness characterization and pushforward comparison. The current E.1 also asks for the packaged `existsUnique_isSpectralMeasure` statement. The bounded Borel migration above consumes the pushforward comparison for the half-line form estimates. The unbundled symbol interface and resolvent-specific consumers still need direct native applications. |
 | SSP-B16 prerequisite, bounded pairwise π/2 estimate | tauceti-ai-for-science, [Forgejo #2441](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2441), `e5d890fd73f8e616241142c58517ef7212010e18` | Consume `ContinuousLinearMap.mul_norm_le_pi_div_two_mul_norm_sylvester_apply` after the existing RCLike transport. The native proof passes through finite spectral sums. The explicit Fourier inverse, compactness and arbitrary-dimensional Ky Fan estimates still need the DKPS solution formula. Full SSP-B16 concerns partial operators. |
 | SA-C37/C38/C41/C43, graph-norm estimates and closedness | tauceti-ai-for-science, [#42625](https://github.com/TauCetiProject/TauCeti/pull/42625), `d9704e3dae1ce39cc314e19c43e26a0ab12e1277` | Retire the unused scalar graph-norm definition and four laws. The canonical norm is `‖A.toGraphSpace x‖`, with the square identity and nonnegativity supplied by `norm_toGraphSpace_sq` from Forgejo #1197 and `norm_nonneg`. The free-beam graph embedding retains its separate analytic closedness argument. |
-| UO-A01 and integral-side UO-A02, unbounded spectral integral | chrisflav, [#43205](https://github.com/TauCetiProject/TauCeti/pull/43205), `53cb857c7f0558aea91b355f1b354e2f86c4d7a6` | Native `ProjValMeasure.spectralIntegral` supplies the maximal second-moment domain, action, norm, adjoint and normality laws. The local donor is a bounded spectral cut. Recovery of an arbitrary existing self-adjoint operator as the identity spectral integral is a separate comparison. |
+| UO-A01 and integral-side UO-A02, unbounded spectral integral | chrisflav, [#43205](https://github.com/TauCetiProject/TauCeti/pull/43205), `53cb857c7f0558aea91b355f1b354e2f86c4d7a6` | Native `ProjValMeasure.spectralIntegral` supplies the maximal second-moment domain, action, norm, adjoint and normality laws. Its generic strong projection convergence theorem now supplies the DKPS bounded cutoff limit. Recovery of an arbitrary existing self-adjoint operator as the identity spectral integral is a separate comparison. |
 | UO-D01, half-plane deficiency constancy | tauceti-ai-for-science, [#42251](https://github.com/TauCetiProject/TauCeti/pull/42251), `28431ae2d2e52ea544a7d8d71a0a104a8f283f24` | The native linear-isometry equivalences give constancy on each half-plane. The extension criterion is a separate dependency of the roadmap item. There is no DKPS deficiency-subspace carrier to retire. |
 | UO-D01a, symmetric resolvent alternatives | roed-math, [#41331](https://github.com/TauCetiProject/TauCeti/pull/41331), `4f67ec09bbbd56bc6f86ab21f423f21674d18944`, and kim-em, [Forgejo #1116](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/1116), `52416fb69860317c3f27734f248a7949bc14bc27` | Accepted four-alternative results for symmetric partial operators have broader hypotheses than DKPS's self-adjoint nonreal resolvent facts. No duplicate four-alternative proof was found. |
 | Toeplitz §1.2 and §3.4 prerequisites | tauceti-ai-for-science, [Forgejo #2128](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2128), `17a078777d1d063560a42174b0f583771b73c229`, and [#42005](https://github.com/TauCetiProject/TauCeti/pull/42005), `0e8569f7db69522783a36639543207307e01c89f` | The harmonic-majorant model of Hardy space and finite-product Fredholm/index laws landed separately. The DKPS binary index proof was already retired through our #44700. These results supply parts of the corresponding Toeplitz sections. |
 | OperatorIdeals §B2 diagonal check, membership clauses | tauceti-ai-for-science, [#46766](https://github.com/TauCetiProject/TauCeti/pull/46766), `a010562cb94530c5c5d115ecb6d20c828dc7f829` | This AutomorphicSpectralTheory submission also proves that the `1/(n+1)` diagonal is Hilbert–Schmidt and outside trace class. The exact energy and full Schatten classification are separate. There is no matching DKPS example proof to retire. |
+| Trace-class API used by the DKPS nuclear transport certificates | tauceti-ai-for-science, [Forgejo #2779](https://git.taucetiproject.org/TauCetiProject/TauCeti/pulls/2779), `2c2413104ab4d158e8a1b74b54684da6cc81d444` | Consumed. The VonNeumannAlgebras contribution supplies the native trace and its laws. The certificates use it at trace-class scope through their original finite-cost hypotheses. |
+| Hilbert–Schmidt products and trace pairing for OperatorIdeals consumers | tauceti-ai-for-science, [#46753](https://github.com/TauCetiProject/TauCeti/pull/46753), `32ff1cb530ef1e94e4c330d30946f13947b6a4b2` | Consumed at the November 27 pin. The VonNeumannAlgebras contribution supplies the product and pairing laws. The projected-unitary defect and positivity proof use its Gram trace. The local energy polarization and equality theorem remain. |
 
 DKPS keeps the named spectral subspace and restriction in the paper-facing
 statements. The restriction now uses native `LinearPMap.restrict`; the
@@ -35,8 +2195,9 @@ The extraction manifest records the source and replacement declaration names.
 
 Our [#30736](https://github.com/TauCetiProject/TauCeti/pull/30736) was accepted
 as `f0f7c4b96aba257ab68e23f04a4e2bbd141b0532` from head
-`c00248fbb5d67ac97142e3815566f2390bdcf111`. This delivers SA-E24 and is
-newer than the DKPS pin. Our [#29129](https://github.com/TauCetiProject/TauCeti/pull/29129)
+`c00248fbb5d67ac97142e3815566f2390bdcf111`. This delivers SA-E24. The
+separate consumption above moves DKPS to that integration. Our
+[#29129](https://github.com/TauCetiProject/TauCeti/pull/29129)
 has the previously recorded narrower auxiliary integration
 `557acd65e46af69e3208452678c225b6d75141bf`. The Cayley-coordinate API was
 accepted there. The native Cayley PVM construction is supplied by #41596 and
@@ -839,7 +3000,7 @@ audit. The original mathematical work of other contributors remains credited.
 | [#16010](https://github.com/TauCetiProject/TauCeti/pull/16010) | OI: Hilbert–Schmidt energy | I: expressly independently formalized |
 | [#16061](https://github.com/TauCetiProject/TauCeti/pull/16061) | SSP: interval/exterior Sylvester in UI seminorms | I: expressly independently formalized |
 | [#16152](https://github.com/TauCetiProject/TauCeti/pull/16152) | SSP: angular/graph subspaces | I: expressly independently formalized |
-| [#16260](https://github.com/TauCetiProject/TauCeti/pull/16260) | SA: RCLike continuous functional calculus | I: new proofs follow Mathlib, no donor code copied; retained credit for old DKPS real calculus |
+| [#16260](https://github.com/TauCetiProject/TauCeti/pull/16260) | PD-A10: RCLike continuous functional calculus | I: independently written realification proofs retain the earlier DKPS real-calculus credit |
 | [#16322](https://github.com/TauCetiProject/TauCeti/pull/16322) | MSS: empirical second moments/concentration | I: expressly independently formalized |
 | [#16382](https://github.com/TauCetiProject/TauCeti/pull/16382) | SSP/YWS: population-gap eigenblock residuals | I: expressly independently formalized |
 | [#16450](https://github.com/TauCetiProject/TauCeti/pull/16450) | PD: canonical polar factor/unitary extensions | I: expressly not copied or adapted from DKPS |

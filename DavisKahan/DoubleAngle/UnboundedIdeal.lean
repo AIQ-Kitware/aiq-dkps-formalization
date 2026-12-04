@@ -6,13 +6,18 @@ Authors: Jon Crall, OpenAI GPT-5.6 Thinking
 module
 
 public import TauCeti.Analysis.InnerProductSpace.Projection.Completeness
+public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Constructions
+public import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Conj
 public import DavisKahan.OperatorIdeal.ApproximationNumbers.ScalarGeneric
 public import DavisKahan.OperatorIdeal.CanonicalRealView
 public import DavisKahan.DoubleAngle.Unbounded
 public import DavisKahan.SinTheta.BoundedPerturbationIdeal
-public import ForTauCeti.Analysis.InnerProductSpace.LinearPMap.Resolvent
+public import TauCeti.Analysis.Normed.Operator.Resolvent.RealSpectrum
 
 public section
+
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
 
 open TauCeti.DavisKahan.Angle
 
@@ -186,26 +191,11 @@ isometric embedding preserves isometry. -/
 theorem isometricEmbedding_reflection_comp
     (V : Submodule 𝕜 H) [V.HasOrthogonalProjection]
     {Y : G →L[𝕜] H} (hY : IsometricEmbedding Y) :
-    IsometricEmbedding (V.reflectionOperator ∘L Y) := by
+    IsometricEmbedding ((V.reflection : H →L[𝕜] H) ∘L Y) := by
   intro y
-  rw [ContinuousLinearMap.comp_apply, Submodule.reflectionOperator_apply_eq_reflection]
+  rw [ContinuousLinearMap.comp_apply, LinearIsometryEquiv.coe_coe'']
   rw [V.reflection.norm_map]
   exact hY y
-
-omit [CompleteSpace G] in
-/-- The reflection operator is its own adjoint. -/
-theorem adjoint_reflectionOperator (V : Submodule 𝕜 H)
-    [V.HasOrthogonalProjection] :
-    (V.reflectionOperator : H →L[𝕜] H).adjoint = V.reflectionOperator := by
-  have hP : IsSelfAdjoint (V.starProjection : H →L[𝕜] H) :=
-    isSelfAdjoint_starProjection V
-  have hform : (V.reflectionOperator : H →L[𝕜] H) =
-      (2 : 𝕜) • V.starProjection - 1 := by
-    ext x
-    simp [Submodule.reflectionOperator_apply]
-  refine IsSelfAdjoint.adjoint_eq ?_
-  rw [hform, IsSelfAdjoint, star_sub, star_smul, star_ofNat, hP.star_eq,
-    star_one]
 
 end ScalarGeneric
 
@@ -243,11 +233,11 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
     (hBcomplSpec : ∀ lam ∈ Set.Ioo (β - δ) (α + δ),
       (lam : ℂ) ∉ _root_.LinearPMap.spectrum
         (selfAdjointSpectralRestriction A hA Bᶜ hB.compl))
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : H) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : H →L[ℂ] H) (x : H) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : H), hJdom x⟩ =
-        V.reflectionOperator (A x))
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : H →L[ℂ] H) (x : H), hJdom x⟩ =
+        (V.reflection : H →L[ℂ] H) (A x))
     (hRmem : N.Mem R) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB) V) ∧
@@ -274,9 +264,9 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
     infer_instance
   let : CompleteSpace Wc :=
     (Wc.isComplete_coe_of_hasOrthogonalProjection).completeSpace_coe
-  let e : Uc ≃ₗᵢ[ℂ] Wc := unitarySubmoduleMapIsometry V.reflection Uc
-  let ΛJ := unitaryConjugate e Λ hΛ
-  let hΛJ : _root_.IsSelfAdjoint ΛJ := unitaryConjugate_isSelfAdjoint e Λ hΛ
+  let e : Uc ≃ₗᵢ[ℂ] Wc := V.reflection.submoduleMap Uc
+  let ΛJ := Λ.conj e.toLinearEquiv
+  let hΛJ : _root_.IsSelfAdjoint ΛJ := hΛ.conj e
   let X : U →L[ℂ] H := U.subtypeL
   let F₁ : Wc →L[ℂ] H := Wc.subtypeL
   have hXdom : ∀ x : A₀.domain, X (x : U) ∈ A.domain :=
@@ -288,7 +278,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
   -- three lines.  The rest of their common preamble is entangled with the
   -- `Λ.domain`/`A.domain` coercions and is left in place deliberately.
   have hzΛ : ∀ y : ΛJ.domain, e.symm (y : Wc) ∈ Λ.domain := fun y =>
-    (mem_unitaryConjugate_domain_iff e Λ hΛ).mp (by simpa only [ΛJ] using y.property)
+    _root_.LinearPMap.mem_conj_domain_iff.mp y.property
   have hFdom : ∀ y : ΛJ.domain, F₁ (y : Wc) ∈ A.domain := by
     intro y
     let z : Λ.domain := ⟨e.symm (y : Wc), hzΛ y⟩
@@ -296,15 +286,15 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
       selfAdjointSpectralRestriction_inclusion_mem_domain
         A hA Bᶜ hB.compl z
     let za : A.domain := ⟨((z : Uc) : H), hzdom⟩
-    have hy : (y : H) = V.reflectionOperator (za : H) :=
+    have hy : (y : H) = (V.reflection : H →L[ℂ] H) (za : H) :=
       by
-        rw [Submodule.reflectionOperator_apply_eq_reflection]
+        rw [LinearIsometryEquiv.coe_coe'']
         exact (congrArg Subtype.val (e.apply_symm_apply (y : Wc))).symm
     change (y : H) ∈ A.domain
     rw [hy]
     exact hJdom za
   have hFint : ∀ y : ΛJ.domain,
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Wc), hFdom y⟩ =
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Wc), hFdom y⟩ =
         F₁ (ΛJ y) := by
     intro y
     let z : Λ.domain := ⟨e.symm (y : Wc), hzΛ y⟩
@@ -312,38 +302,38 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
       selfAdjointSpectralRestriction_inclusion_mem_domain
         A hA Bᶜ hB.compl z
     let za : A.domain := ⟨((z : Uc) : H), hzdom⟩
-    have hy : (y : H) = V.reflectionOperator (za : H) :=
+    have hy : (y : H) = (V.reflection : H →L[ℂ] H) (za : H) :=
       by
-        rw [Submodule.reflectionOperator_apply_eq_reflection]
+        rw [LinearIsometryEquiv.coe_coe'']
         exact (congrArg Subtype.val (e.apply_symm_apply (y : Wc))).symm
     have hsub :
-        (⟨F₁ (y : Wc), hFdom y⟩ : (TauCeti.LinearPMap.addBounded A R).domain) =
-          ⟨V.reflectionOperator (za : H), hJdom za⟩ :=
+        (⟨F₁ (y : Wc), hFdom y⟩ : (R.toLinearMap +ᵥ A).domain) =
+          ⟨(V.reflection : H →L[ℂ] H) (za : H), hJdom za⟩ :=
       Subtype.ext hy
     have hAint := selfAdjointSpectralRestriction_inclusion_intertwines
       A hA Bᶜ hB.compl z
     have hright :
-        V.reflectionOperator (A za) =
+        (V.reflection : H →L[ℂ] H) (A za) =
           F₁ (ΛJ y) := by
-      change V.reflectionOperator (A za) =
+      change (V.reflection : H →L[ℂ] H) (A za) =
         ((ΛJ y : Wc) : H)
       calc
-        V.reflectionOperator (A za) =
-            V.reflectionOperator (((Λ z : Uc) : H)) :=
-          congrArg V.reflectionOperator hAint
+        (V.reflection : H →L[ℂ] H) (A za) =
+            (V.reflection : H →L[ℂ] H) (((Λ z : Uc) : H)) :=
+          congrArg (V.reflection : H →L[ℂ] H) hAint
         _ = ((e (Λ z) : Wc) : H) := by
-          rw [Submodule.reflectionOperator_apply_eq_reflection]
-          exact (unitarySubmoduleMapIsometry_coe_apply V.reflection Uc (Λ z)).symm
+          rw [LinearIsometryEquiv.coe_coe'']
+          rfl
         _ = ((ΛJ y : Wc) : H) := by
           exact congrArg Subtype.val
-            (unitaryConjugate_apply e Λ hΛ y).symm
+            (_root_.LinearPMap.conj_apply (e := e.toLinearEquiv) y).symm
     calc
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Wc), hFdom y⟩ =
-          (TauCeti.LinearPMap.addBounded A R)
-            ⟨V.reflectionOperator (za : H), hJdom za⟩ := by
-        exact congrArg (fun q : (TauCeti.LinearPMap.addBounded A R).domain =>
-          TauCeti.LinearPMap.addBounded A R q) hsub
-      _ = V.reflectionOperator (A za) := hJintertwines za
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Wc), hFdom y⟩ =
+          (R.toLinearMap +ᵥ A)
+            ⟨(V.reflection : H →L[ℂ] H) (za : H), hJdom za⟩ := by
+        exact congrArg (fun q : (R.toLinearMap +ᵥ A).domain =>
+          (R.toLinearMap +ᵥ A) q) hsub
+      _ = (V.reflection : H →L[ℂ] H) (A za) := hJintertwines za
       _ = F₁ (ΛJ y) := hright
   have hXiso : IsometricEmbedding X := by
     intro x
@@ -354,7 +344,8 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_of_spectrum_gap
   have hΛJspecRoot : ∀ lam ∈ Set.Ioo (β - δ) (α + δ),
       (lam : ℂ) ∉ _root_.LinearPMap.spectrum ΛJ := by
     intro lam hlam
-    rw [unitaryConjugate_spectrum_eq e Λ hΛ]
+    rw [show ΛJ.spectrum = Λ.spectrum from
+    _root_.LinearPMap.spectrum_conj e.toContinuousLinearEquiv Λ]
     intro hmem
     exact hBcomplSpec lam hlam hmem
   have hΛJspec : ∀ lam ∈ Set.Ioo (β - δ) (α + δ),
@@ -460,11 +451,11 @@ theorem sinTwoTheta_reflectionResidual_gauge_of_spectrum_gap
     (hBcomplSpec : ∀ lam ∈ Set.Ioo (β - δ) (α + δ),
       (lam : ℂ) ∉ _root_.LinearPMap.spectrum
         (selfAdjointSpectralRestriction A hA Bᶜ hB.compl))
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : H) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : H →L[ℂ] H) (x : H) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : H), hJdom x⟩ =
-        V.reflectionOperator (A x))
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : H →L[ℂ] H) (x : H), hJdom x⟩ =
+        (V.reflection : H →L[ℂ] H) (A x))
     (hRmem : N.Mem R) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB) V) ∧
@@ -499,15 +490,15 @@ theorem sinTwoTheta_addBounded_gauge_of_spectrum_gap
     (hEmem : N.Mem E) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ∧
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ≤
         2 * N.gaugeReal E := by
-  let C := TauCeti.LinearPMap.addBounded A E
-  let hC : IsSelfAdjoint C := addBounded_isSelfAdjoint A hA E hE
+  let C := (E.toLinearMap +ᵥ A)
+  let hC : IsSelfAdjoint C := isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)
   let V := selfAdjointSpectralSubspace C hC S hS
   let D := reflectionPerturbation V E
   have hD : D.IsSymmetric :=
@@ -534,12 +525,12 @@ theorem sinTwoTheta_addBounded_gauge_of_intervalExterior
     (hEmem : N.Mem E) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ∧
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ≤
         2 * N.gaugeReal E := by
   obtain ⟨hBlow, hBhigh⟩ :=
     selfAdjointSpectralRestriction_semibounded_of_subset_Icc
@@ -570,17 +561,17 @@ theorem sinTwoTheta_addBounded_unitaryInvariant_of_spectrum_gap
     (hEmem : N.Mem E) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ∧
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ≤
         2 * N.gaugeReal E := by
   let T := sinTwoThetaIdealBlock
     (selfAdjointSpectralSubspace A hA B hB)
-    (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-      (addBounded_isSelfAdjoint A hA E hE) S hS)
+    (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+      (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)
   have hprefix : ∀ k, (δ / 2) * (T.kyFanGauge k : ℝ) ≤
       (E.kyFanGauge k : ℝ) := by
     intro k
@@ -617,12 +608,12 @@ theorem sinTwoTheta_addBounded_unitaryInvariant_of_intervalExterior
     (hEmem : N.Mem E) :
     N.Mem (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ∧
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)) ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)) ≤
         2 * N.gaugeReal E := by
   obtain ⟨hBlow, hBhigh⟩ :=
     selfAdjointSpectralRestriction_semibounded_of_subset_Icc A hA B hB hBsub
@@ -651,11 +642,11 @@ theorem sinTwoTheta_reflectionResidual_of_spectrum_gap
     (hBcomplSpec : ∀ lam ∈ Set.Ioo (β - δ) (α + δ),
       (lam : ℂ) ∉ _root_.LinearPMap.spectrum
         (selfAdjointSpectralRestriction A hA Bᶜ hB.compl))
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : H) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : H →L[ℂ] H) (x : H) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : H), hJdom x⟩ =
-        V.reflectionOperator (A x)) :
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : H →L[ℂ] H) (x : H), hJdom x⟩ =
+        (V.reflection : H →L[ℂ] H) (A x)) :
     δ * ‖directedSinTwoAngleOperatorC
         (selfAdjointSpectralSubspace A hA B hB) V‖ ≤ ‖R‖ := by
   have : (TauCeti.SymmetricOperatorIdealFamily.opNorm.{0, v} ℂ).toOperatorIdealFamily.IsComplete := by
@@ -686,11 +677,11 @@ theorem sinTwoTheta_addBounded_of_spectrum_gap
         (selfAdjointSpectralRestriction A hA Bᶜ hB.compl)) :
     δ * ‖directedSinTwoAngleOperatorC
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)‖ ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)‖ ≤
       2 * ‖E‖ := by
-  let C := TauCeti.LinearPMap.addBounded A E
-  let hC : IsSelfAdjoint C := addBounded_isSelfAdjoint A hA E hE
+  let C := (E.toLinearMap +ᵥ A)
+  let hC : IsSelfAdjoint C := isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)
   let V := selfAdjointSpectralSubspace C hC S hS
   let D := reflectionPerturbation V E
   have hD : D.IsSymmetric :=
@@ -715,8 +706,8 @@ theorem sinTwoTheta_addBounded_of_intervalExterior
     (hBcomplDisj : Bᶜ ∩ Set.Ioo (β - δ) (α + δ) = ∅) :
     δ * ‖directedSinTwoAngleOperatorC
         (selfAdjointSpectralSubspace A hA B hB)
-        (selfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A E)
-          (addBounded_isSelfAdjoint A hA E hE) S hS)‖ ≤
+        (selfAdjointSpectralSubspace (E.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hE)) S hS)‖ ≤
       2 * ‖E‖ := by
   obtain ⟨hBlow, hBhigh⟩ :=
     selfAdjointSpectralRestriction_semibounded_of_subset_Icc

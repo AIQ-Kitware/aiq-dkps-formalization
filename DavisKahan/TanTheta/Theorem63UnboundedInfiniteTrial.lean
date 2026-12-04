@@ -218,10 +218,10 @@ theorem approximationSingularValue_sineBlock_lt_one_of_finiteData
     have hb := approximationSingularValue_eq_finiteSourceSingularValue
       (theorem63DirectedSineBlock Z V) ⟨n, hn⟩
     exact hb.trans_lt hlt
-  · have h0 := approximationSingularValue_eq_zero_of_finrank_le_complex
-      (Z := Z) (theorem63DirectedSineBlock Z V) (le_of_not_gt hn)
-    rw [h0]
-    exact one_pos
+  · have hrank : Module.rank ℂ Z ≤ (n : Cardinal) := by
+      rw [← Module.finrank_eq_rank ℂ Z]
+      exact_mod_cast Nat.le_of_not_lt hn
+    simp [(theorem63DirectedSineBlock Z V).singularValue_eq_zero_of_rank_domain_le hrank]
 
 section InfiniteCore
 
@@ -655,7 +655,7 @@ theorem theorem6_3_unbounded_infiniteTrial_ideal_exists
     {Z : Submodule ℂ H} [Z.HasOrthogonalProjection] [CompleteSpace Z]
     (D : BoundedCompressionTrialBlock A Z)
     {alpha delta : ℝ} (hdelta : 0 < delta)
-    (hgap : TauCeti.LinearPMap.specProjection hA (Set.Ioo alpha (alpha + delta))
+    (hgap : (A.spectralPVM hA).proj (Set.Ioo alpha (alpha + delta))
       measurableSet_Ioo = 0)
     (hCompression : ∀ z : Z,
       RCLike.re ⟪D.operator z, z⟫_ℂ ≤ alpha * ‖z‖ ^ 2)
@@ -684,7 +684,7 @@ theorem theorem6_3_unbounded_infiniteTrial_ideal
     {Z : Submodule ℂ H} [Z.HasOrthogonalProjection] [CompleteSpace Z]
     (D : BoundedCompressionTrialBlock A Z)
     {alpha delta : ℝ} (hdelta : 0 < delta)
-    (hgap : TauCeti.LinearPMap.specProjection hA (Set.Ioo alpha (alpha + delta))
+    (hgap : (A.spectralPVM hA).proj (Set.Ioo alpha (alpha + delta))
       measurableSet_Ioo = 0)
     (hCompression : ∀ z : Z,
       RCLike.re ⟪D.operator z, z⟫_ℂ ≤ alpha * ‖z‖ ^ 2)

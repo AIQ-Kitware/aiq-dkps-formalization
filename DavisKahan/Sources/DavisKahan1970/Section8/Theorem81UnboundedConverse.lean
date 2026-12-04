@@ -71,30 +71,18 @@ theorem starProjection_specProjection_comm_of_reduces
     [Q.HasOrthogonalProjection]
     (hQ : _root_.LinearPMap.IsReducing B Q)
     (S : Set ℝ) (hS : MeasurableSet S) (x : H) :
-    Q.starProjection (TauCeti.LinearPMap.specProjection hB S hS x)
-      = TauCeti.LinearPMap.specProjection hB S hS (Q.starProjection x) := by
+    Q.starProjection ((B.spectralPVM hB).proj S hS x)
+      = (B.spectralPVM hB).proj S hS (Q.starProjection x) := by
   obtain ⟨hmaps, hcomm⟩ := TauCeti.DavisKahan.reflection_commutes_of_reducesSubspace hQ
-  have hmaps' : ∀ z : B.domain, Q.reflection (z : H) ∈ B.domain := by
-    intro z
-    have h := hmaps z
-    rwa [Submodule.reflectionOperator_apply_eq_reflection] at h
-  have hint : ∀ z : B.domain, B ⟨Q.reflection (z : H), hmaps' z⟩ = Q.reflection (B z) := by
-    intro z
-    have heq : (⟨Q.reflection (z : H), hmaps' z⟩ : B.domain)
-        = ⟨Q.reflectionOperator (z : H), hmaps z⟩ :=
-      Subtype.ext (Submodule.reflectionOperator_apply_eq_reflection Q (z : H)).symm
-    rw [heq, hcomm z]
-    exact Submodule.reflectionOperator_apply_eq_reflection Q _
-  have hnat := TauCeti.LinearPMap.specProjection_apply_of_unitary_intertwines hB
-    Q.reflection hmaps' hint S hS x
-  have hnat' : Q.reflectionOperator (TauCeti.LinearPMap.specProjection hB S hS x)
-      = TauCeti.LinearPMap.specProjection hB S hS (Q.reflectionOperator x) := by
-    rw [Submodule.reflectionOperator_apply_eq_reflection,
-      Submodule.reflectionOperator_apply_eq_reflection]
-    exact hnat
-  rw [Submodule.reflectionOperator_apply, Submodule.reflectionOperator_apply, map_sub,
-    map_smul] at hnat'
-  exact smul_right_injective H (two_ne_zero) (sub_left_inj.mp hnat')
+  have hmaps' : ∀ z : B.domain, Q.reflection (z : H) ∈ B.domain := hmaps
+  have hint : ∀ z : B.domain, B ⟨Q.reflection (z : H), hmaps' z⟩ = Q.reflection (B z) := hcomm
+  have hnat : (Q.reflection : H →L[ℂ] H) ((B.spectralPVM hB).proj S hS x)
+      = (B.spectralPVM hB).proj S hS ((Q.reflection : H →L[ℂ] H) x) :=
+    TauCeti.LinearPMap.specProjection_apply_of_unitary_intertwines hB
+      Q.reflection hmaps' hint S hS x
+  rw [Submodule.reflection_apply_smul, Submodule.reflection_apply_smul, map_sub,
+    map_smul] at hnat
+  exact smul_right_injective H (two_ne_zero) (sub_left_inj.mp hnat)
 
 /-! ### Two pieces of projection geometry -/
 
@@ -126,7 +114,7 @@ theorem norm_starProjection_orthogonal_sub_eq (U V : Submodule ℂ H)
     [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] (y : H) :
     ‖Uᗮ.starProjection y - Vᗮ.starProjection y‖
       = ‖U.starProjection y - V.starProjection y‖ := by
-  rw [Submodule.starProjection_orthogonal_apply, Submodule.starProjection_orthogonal_apply,
+  rw [Submodule.starProjection_orthogonal_val, Submodule.starProjection_orthogonal_val,
     show y - U.starProjection y - (y - V.starProjection y)
       = V.starProjection y - U.starProjection y by abel, norm_sub_rev]
 
@@ -146,20 +134,20 @@ theorem eq_of_starProjection_comm_of_crossed_trivial
   · intro u hu
     have hMu : M.starProjection u = u := Submodule.starProjection_eq_self_iff.mpr hu
     have key : M.starProjection (Qᗮ.starProjection u) = Qᗮ.starProjection u := by
-      rw [Submodule.starProjection_orthogonal_apply, map_sub, hcomm, hMu]
+      rw [Submodule.starProjection_orthogonal_val, map_sub, hcomm, hMu]
     have hzero : Qᗮ.starProjection u = 0 :=
       hMQ _ (Submodule.starProjection_eq_self_iff.mp key) (Qᗮ.starProjection_apply_mem u)
-    rw [Submodule.starProjection_orthogonal_apply] at hzero
+    rw [Submodule.starProjection_orthogonal_val] at hzero
     have hu' : u = Q.starProjection u := (sub_eq_zero.mp hzero)
     rw [hu']
     exact Q.starProjection_apply_mem u
   · intro u hu
     have hQu : Q.starProjection u = u := Submodule.starProjection_eq_self_iff.mpr hu
     have key : Q.starProjection (Mᗮ.starProjection u) = Mᗮ.starProjection u := by
-      rw [Submodule.starProjection_orthogonal_apply, map_sub, ← hcomm, hQu]
+      rw [Submodule.starProjection_orthogonal_val, map_sub, ← hcomm, hQu]
     have hzero : Mᗮ.starProjection u = 0 :=
       hQM _ (Submodule.starProjection_eq_self_iff.mp key) (Mᗮ.starProjection_apply_mem u)
-    rw [Submodule.starProjection_orthogonal_apply] at hzero
+    rw [Submodule.starProjection_orthogonal_val] at hzero
     have hu' : u = M.starProjection u := (sub_eq_zero.mp hzero)
     rw [hu']
     exact M.starProjection_apply_mem u
@@ -183,13 +171,13 @@ theorem theorem8_1_eq_canonicalBranchUnbounded_of_maximalAngle_le
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta)
     (M : Submodule ℂ H) [M.HasOrthogonalProjection]
-    (hM : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) M)
+    (hM : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) M)
     (hMangle : maximalAngle P M ≤ Real.pi / 4) :
     M = canonicalLowBranchUnbounded (isSelfAdjoint_perturbed hA hH) alpha := by
   have hHsa : IsSelfAdjoint Hop :=
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hH
   have hPP : (Pᗮ)ᗮ = P := Submodule.orthogonal_orthogonal P
-  have hB : IsSelfAdjoint (TauCeti.LinearPMap.addBounded A Hop) :=
+  have hB : IsSelfAdjoint (Hop.toLinearMap +ᵥ A) :=
     isSelfAdjoint_perturbed hA hH
   have hQred := canonicalLowBranchUnbounded_reduces hB alpha
   have hform := theorem8_1_canonicalBranchUnbounded_form (A := A) (Hop := Hop) (P := Pᗮ)
@@ -202,12 +190,13 @@ theorem theorem8_1_eq_canonicalBranchUnbounded_of_maximalAngle_le
   have hgapM : P.projectionGap M ≤ Real.sqrt 2 / 2 :=
     (maximalAngle_le_pi_div_four_iff P M).1 hMangle
   have hgapMperp : Pᗮ.projectionGap Mᗮ ≤ Real.sqrt 2 / 2 := by
-    rw [TauCeti.DavisKahan.subspaceGap_orthogonal P M]
+    rw [Submodule.projectionGap_orthogonal P M]
     exact hgapM
   have hQsp : (canonicalLowBranchUnbounded hB alpha).starProjection
-      = TauCeti.LinearPMap.specProjection hB (Set.Iic alpha) measurableSet_Iic :=
-    (TauCeti.LinearPMap.specProjection_eq_starProjection_specRange hB
-      (Set.Iic alpha) measurableSet_Iic).symm
+      = ((Hop.toLinearMap +ᵥ A).spectralPVM hB).proj
+        (Set.Iic alpha) measurableSet_Iic :=
+    ((Hop.toLinearMap +ᵥ A).spectralPVM hB).starProjection_range_proj
+      (Set.Iic alpha) measurableSet_Iic
   refine eq_of_starProjection_comm_of_crossed_trivial ?_ ?_ ?_
   · intro x
     rw [hQsp]
@@ -246,18 +235,18 @@ theorem theorem8_1_maximalAngle_le_iff_orderedFormGap_unbounded
     (hHP : ∀ x ∈ P, Hop x ∈ Pᗮ) (hHPperp : ∀ x ∈ Pᗮ, Hop x ∈ P)
     (hdelta : 0 < delta)
     (M : Submodule ℂ H) [M.HasOrthogonalProjection]
-    (hM : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A Hop) M) :
+    (hM : _root_.LinearPMap.IsReducing (Hop.toLinearMap +ᵥ A) M) :
     maximalAngle P M ≤ Real.pi / 4 ↔
-      ((∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : H) ∈ M →
-          RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ ≤
+      ((∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : H) ∈ M →
+          RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ ≤
             alpha * ‖(x : H)‖ ^ 2) ∧
-        ∀ x : (TauCeti.LinearPMap.addBounded A Hop).domain, (x : H) ∈ Mᗮ →
+        ∀ x : (Hop.toLinearMap +ᵥ A).domain, (x : H) ∈ Mᗮ →
           (alpha + delta) * ‖(x : H)‖ ^ 2 ≤
-            RCLike.re ⟪TauCeti.LinearPMap.addBounded A Hop x, (x : H)⟫_ℂ) := by
+            RCLike.re ⟪(Hop.toLinearMap +ᵥ A) x, (x : H)⟫_ℂ) := by
   have hHsa : IsSelfAdjoint Hop :=
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hH
   have hPP : (Pᗮ)ᗮ = P := Submodule.orthogonal_orthogonal P
-  have hB : IsSelfAdjoint (TauCeti.LinearPMap.addBounded A Hop) :=
+  have hB : IsSelfAdjoint (Hop.toLinearMap +ᵥ A) :=
     isSelfAdjoint_perturbed hA hH
   constructor
   · intro hangle

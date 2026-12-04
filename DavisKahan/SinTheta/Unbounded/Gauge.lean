@@ -54,7 +54,7 @@ theorem sinTheta_unbounded_gauge
         N.gaugeReal (D.residual.adjoint ∘L D.F₁) := by
   obtain ⟨S, hSnorm, hSeq⟩ :=
     exists_bounded_shift_extension
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hA₀)
+      hA₀.isFormalAdjoint
       hA₀.dense_domain hβα hA₀low hA₀high
   obtain ⟨J, hdom, _hleft, hright, hJnorm⟩ := hΛres
   have hEqu := unbounded_adjoint_residual_block_identity D hA hA₀ hΛ₁

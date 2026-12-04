@@ -30,6 +30,9 @@ public import DavisKahan.Sources.DavisKahan1970.SymmetricNormingFanDominance
 
 public section
 
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
+
 open TauCeti.DavisKahan.Sylvester
 
 /-!
@@ -82,11 +85,11 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
     (hgap : FormBoundedSylvesterGap
       (A.restrict (_root_.LinearPMap.isInvariant_iff.mp hred.isInvariant))
       (A.restrict (_root_.LinearPMap.isInvariant_iff.mp hred.orthogonal.isInvariant)) δ)
-    (hJdom : ∀ x : A.domain, W.reflectionOperator (x : H) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (W.reflection : H →L[𝕜] H) (x : H) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A D)
-          ⟨W.reflectionOperator (x : H), hJdom x⟩ =
-        W.reflectionOperator (A x))
+      (D.toLinearMap +ᵥ A)
+          ⟨(W.reflection : H →L[𝕜] H) (x : H), hJdom x⟩ =
+        (W.reflection : H →L[𝕜] H) (A x))
     (hDmem : N.Mem D) :
     N.Mem (sinTwoThetaIdealBlock U W) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock U W) ≤
@@ -95,7 +98,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
   set Uc := (Uᗮ : Submodule 𝕜 H) with hUc
   set A₀ := A.restrict (_root_.LinearPMap.isInvariant_iff.mp hred.isInvariant) with hA₀def
   set Λ := A.restrict (_root_.LinearPMap.isInvariant_iff.mp hred.orthogonal.isInvariant) with hΛdef
-  set J : H →L[𝕜] H := W.reflectionOperator with hJ
+  set J : H →L[𝕜] H := (W.reflection : H →L[𝕜] H) with hJ
   set X : U →L[𝕜] H := U.subtypeL with hX
   set F₁ : Uc →L[𝕜] H := J ∘L Uc.subtypeL with hF₁
   have hXdom : ∀ x : A₀.domain, X (x : U) ∈ A.domain := fun x =>
@@ -111,14 +114,14 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
   have hF₁dom : ∀ y : Λ.domain, F₁ (y : Uc) ∈ A.domain := fun y =>
     hJdom ⟨((y : Uc) : H), hUcdom y⟩
   have hF₁int : ∀ y : Λ.domain,
-      (TauCeti.LinearPMap.addBounded A D) ⟨F₁ (y : Uc), hF₁dom y⟩ =
+      (D.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩ =
         F₁ (Λ y) := by
     intro y
     have hAy : A ⟨((y : Uc) : H), hUcdom y⟩ = ((Λ y : Uc) : H) :=
       (_root_.LinearPMap.coe_restrict_apply
         (_root_.LinearPMap.isInvariant_iff.mp hred.orthogonal.isInvariant) _).symm
     calc
-      (TauCeti.LinearPMap.addBounded A D) ⟨F₁ (y : Uc), hF₁dom y⟩
+      (D.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩
           = J (A ⟨((y : Uc) : H), hUcdom y⟩) :=
             hJintertwines ⟨((y : Uc) : H), hUcdom y⟩
       _ = J ((Λ y : Uc) : H) := congrArg J hAy
@@ -139,7 +142,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
       rw [Submodule.adjoint_subtypeL]
       rfl
     have hadj : F₁.adjoint = Uc.subtypeL.adjoint ∘L J := by
-      rw [hF₁, ContinuousLinearMap.adjoint_comp, hJ, adjoint_reflectionOperator W]
+      rw [hF₁, ContinuousLinearMap.adjoint_comp, hJ, (W.isSelfAdjoint_reflection).adjoint_eq]
     have hsymm : W.reflection.symm = W.reflection := W.reflection_symm
     change J (Uc.subtypeL (F₁.adjoint x)) = _
     rw [hadj]
@@ -149,7 +152,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
     change J (Uc.starProjection (J x)) =
       W.reflection (Uc.starProjection (W.reflection.symm x))
     rw [hsymm]
-    simp only [hJ, Submodule.reflectionOperator_apply_eq_reflection]
+    simp only [hJ, LinearIsometryEquiv.coe_coe'']
   have hambient := projectionProduct_mem_and_gauge_le_isometric
     N U
     (Uᗮ.map (W.reflection.toLinearEquiv : H →ₗ[𝕜] H)) F₁ hF₁iso hFproj hraw.1
@@ -161,12 +164,12 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_rclike
       exact congrArg (fun q : Uc => (q : H))
         (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self z)
     have hJJ : (J ∘L J : H →L[𝕜] H) = ContinuousLinearMap.id 𝕜 H :=
-      Submodule.reflectionOperator_involutive W
+      W.reflection_mul_self
     calc F₁.adjoint ∘L F₁
         = (Uc.subtypeL.adjoint ∘L J.adjoint) ∘L (J ∘L Uc.subtypeL) := by
           rw [hF₁, ContinuousLinearMap.adjoint_comp]
       _ = Uc.subtypeL.adjoint ∘L (J ∘L J) ∘L Uc.subtypeL := by
-          rw [hJ, adjoint_reflectionOperator W]
+          rw [hJ, (W.isSelfAdjoint_reflection).adjoint_eq]
           rfl
       _ = Uc.subtypeL.adjoint ∘L Uc.subtypeL := by
           rw [hJJ, ContinuousLinearMap.id_comp]
@@ -421,17 +424,17 @@ theorem sinTwoTheta_unbounded_perturbedGap_whereDefinedUIN_rclike
     {P Q : Submodule 𝕜 H} [P.HasOrthogonalProjection] [Q.HasOrthogonalProjection]
     (hPred : _root_.LinearPMap.IsReducing A P)
     (hQred : _root_.LinearPMap.IsReducing
-      (TauCeti.LinearPMap.addBounded A Hop) Q)
+      (Hop.toLinearMap +ᵥ A) Q)
     {M : P →L[𝕜] P} {R : P →L[𝕜] H}
-    (hPdom : ∀ p : P, (p : H) ∈ (TauCeti.LinearPMap.addBounded A Hop).domain)
+    (hPdom : ∀ p : P, (p : H) ∈ (Hop.toLinearMap +ᵥ A).domain)
     (hres : ∀ p : P,
-      (TauCeti.LinearPMap.addBounded A Hop) ⟨(p : H), hPdom p⟩ =
+      (Hop.toLinearMap +ᵥ A) ⟨(p : H), hPdom p⟩ =
         R p + ((M p : P) : H))
     {δ : ℝ} (hδ : 0 < δ)
     (hgap : FormBoundedSylvesterGap
-      ((TauCeti.LinearPMap.addBounded A Hop).restrict
+      ((Hop.toLinearMap +ᵥ A).restrict
         (_root_.LinearPMap.isInvariant_iff.mp hQred.isInvariant))
-      ((TauCeti.LinearPMap.addBounded A Hop).restrict
+      ((Hop.toLinearMap +ᵥ A).restrict
         (_root_.LinearPMap.isInvariant_iff.mp hQred.orthogonal.isInvariant)) δ) :
     (N.Mem (Angle.directedSinTwoAngleOperator P Q) →
       N.Mem R →
@@ -441,8 +444,8 @@ theorem sinTwoTheta_unbounded_perturbedGap_whereDefinedUIN_rclike
       N.Mem Hop →
         δ * N.gaugeReal (Angle.sinTwoAngleOperator P Q) ≤
           2 * N.gaugeReal Hop) := by
-  have hAH : IsSelfAdjoint (TauCeti.LinearPMap.addBounded A Hop) :=
-    addBounded_isSelfAdjoint A hA Hop hHop
+  have hAH : IsSelfAdjoint (Hop.toLinearMap +ᵥ A) :=
+    isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hHop)
   refine ⟨?_, ?_⟩
   · exact sinTwoTheta_directed_unboundedResidual_reducing_whereDefinedUIN_rclike
       N hAH hQred hPdom hres hδ hgap

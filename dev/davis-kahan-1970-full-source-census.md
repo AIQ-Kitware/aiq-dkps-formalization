@@ -4,7 +4,7 @@
 
 **Census family:** `source-completion-census`  
 **Items:** 50  
-**Unique cited Lean declarations:** 1573
+**Unique cited Lean declarations:** 1569
 
 ## How to use this census
 
@@ -119,7 +119,6 @@ The `importance` field is an external-review priority, not a proof-status axis. 
 
 **Lean declarations:**
 
-- `TauCeti.DavisKahan.residual`
 - `TauCeti.DavisKahan1970.Equation1_8`
 - `TauCeti.DavisKahan1970.equation1_8_eq_perturbation_comp`
 - `TauCeti.DavisKahan.BoundedOperator.residual_eq_comp_subtypeL`
@@ -629,7 +628,7 @@ SOURCE-EXACT FAÇADES REGISTERED 2026-09-05. Canonical evidence for this row is 
 - `TauCeti.DavisKahan1970.sinTwoTheta_ambient_unbounded_perturbedGap_symmetricNorming_rclike`
 - `TauCeti.DavisKahan1970.sinTwoTheta_ambient_unbounded_perturbedGap_symmetricNorming_complex`
 - `TauCeti.DavisKahan1970.sinTwoTheta_ambient_unbounded_perturbedGap_symmetricNorming_real`
-- `TauCeti.LinearPMap.addBounded_neg_cancel`
+- `neg_vadd_vadd`
 - `TauCeti.DavisKahan.Angle.sinTwoAngleOperator_comm`
 - `TauCeti.DavisKahan.ExactSinTheta.SymmetricNormingFunction.gauge_neg`
 - `TauCeti.DavisKahan.ExactSinTheta.SymmetricNormingFunction.mem_neg`
@@ -656,7 +655,7 @@ SOURCE-EXACT FAÇADES REGISTERED 2026-09-05. Canonical evidence for this row is 
 - `TauCeti.DavisKahan1970.SectionTwo.sinTwoTheta_directed`
 - `TauCeti.DavisKahan1970.sinTwoTheta_commonDomain_whereDefinedUIN_rclike`
 - `TauCeti.DavisKahan1970.sinTwoTheta_directed_commonDomain_whereDefinedUIN_rclike`
-- `TauCeti.LinearPMap.addBounded_domain`
+- `LinearPMap.vadd_domain`
 
 **Curated source/Lean review:**
 
@@ -1354,18 +1353,15 @@ SOURCE-EXACT FAÇADES REGISTERED 2026-09-05. Canonical evidence for this row is 
 - `TauCeti.DavisKahan.FiniteDimensional.sinTwoTheta_model_equality_of_admissiblePair`
 - `TauCeti.DavisKahan.FiniteDimensional.tanTwoTheta_model_isAdmissiblePair`
 - `TauCeti.DavisKahan.FiniteDimensional.tanTwoTheta_perturbation_le_model_equality`
-- `TauCeti.DavisKahan.FiniteDimensional.projection_orthogonalBlockSumSubmodule`
 - `TauCeti.UnitarilyInvariantSeminorm.orthogonalBlockSumSubmodule`
 - `TauCeti.UnitarilyInvariantSeminorm.mem_orthogonalBlockSumSubmodule`
 - `TauCeti.UnitarilyInvariantSeminorm.starProjection_orthogonalBlockSumSubmodule`
-- `LinearMap.IsSymmetric.comp_cfc_eq_cfc_comp`
 - `LinearMap.prodMap`
 - `LinearMap.withLpMap`
 - `TauCeti.UnitarilyInvariantSeminorm.orthogonalBlockSum_isSymmetric`
 - `TauCeti.UnitarilyInvariantSeminorm.orthogonalBlockSum_isPositive`
 - `TauCeti.UnitarilyInvariantSeminorm.operatorAbs_orthogonalBlockSum`
 - `TauCeti.selfAdjointFunctionalCalculus_orthogonalBlockSum`
-- `TauCeti.projection_orthogonalBlockSumSubmodule`
 - `TauCeti.sinAngleOperator_orthogonalBlockSumSubmodule`
 - `TauCeti.DavisKahan.FiniteDimensional.angleOperator_orthogonalBlockSumSubmodule`
 - `TauCeti.DavisKahan.FiniteDimensional.tanAngleOperator_orthogonalBlockSumSubmodule`
@@ -1643,7 +1639,7 @@ CORRECTION TO THE MEASUREMENT THIS ROW RECORDED IN `scope_gap`.  The claim that 
 
 HALF THE GEOMETRIC PROBLEM IS GONE.  `norm_A1_apply_le_of_band` (AXIOM-CLEAN) derives from the strong Riccati equation that banding the RIGHT vectors automatically bands the LEFT ones taken along the image `y` proportional to `X x`, at a cost of `||X x||`, which `selected_large` already holds above the retention threshold.  So a selection argument only has to band one side.
 
-**THE OBSTRUCTION IS NOT WHERE ANY RECORDED ROUTE SAID.**  (i) NOT the band projection: `TauCeti.spectralCutoff` builds a working `BoundedCutoff` -- projection, range inside `dom A`, `||A(Pv)|| <= tau ||Pv||`, range `A`-invariant -- and `tendsto_specProjection_Icc` gives strong convergence.  (ii) NOT the orthonormality repair, which the coordinator's brief wrongly named as the crux: BAND RANGES ARE SUBSPACES, so Gram-Schmidt is a linear recombination that stays inside the band and preserves the band bound exactly.  No quantitative Gram-Schmidt is needed anywhere.  (iii) IT IS THE RESIDUAL-LEVEL COUPLING: no admissible `(tau, eps0)` pair exists by any argument resting on strong convergence.
+**THE OBSTRUCTION IS NOT WHERE ANY RECORDED ROUTE SAID.**  (i) NOT the band projection: `TauCeti.spectralCutoff` builds a working `BoundedCutoff` -- projection, range inside `dom A`, `||A(Pv)|| <= tau ||Pv||`, range `A`-invariant -- and `ProjValMeasure.tendsto_proj_apply` gives strong convergence at the centered intervals.  (ii) NOT the orthonormality repair, which the coordinator's brief wrongly named as the crux: BAND RANGES ARE SUBSPACES, so Gram-Schmidt is a linear recombination that stays inside the band and preserves the band bound exactly.  No quantitative Gram-Schmidt is needed anywhere.  (iii) IT IS THE RESIDUAL-LEVEL COUPLING: no admissible `(tau, eps0)` pair exists by any argument resting on strong convergence.
 
 THE MECHANISM, exactly.  Writing `P` for the `A0`-band at radius `tau`, the surviving pairing evaluates EXACTLY to `(||P X x|| - a) * <A1 y, y>` -- the leakage term is ANNIHILATED because `y` lies in the band and the band projection commutes with `A1`.  So the pairing is (residual) times (band radius), and closing it needs band vectors reproducing the leading singular values to accuracy `eps / tau`.  Band projections converge only STRONGLY, and `approximationSingularValue_comp_strongProjection_tendsto_complex` likewise gives convergence WITHOUT A RATE, so `tau * (displacement at radius tau)` need not tend to zero.  Choosing the ambient family first fixes its level before `tau` is known; choosing `tau` first does not bound the displacement.
 
@@ -2330,7 +2326,7 @@ CENSUS-GATE NOTE 2026-08-11: `TauCeti.MultiplicityDatum.retype` is deliberately 
 - `TauCeti.DavisKahan1970.SameHilbertDimensionSum`
 - `TauCeti.sameSpectralMultiplicity_cfc_iff`
 - `TauCeti.OperatorUnitaryEquiv.cfc_real`
-- `TauCeti.continuous_conjStarAlgEquiv`
+- `LinearIsometryEquiv.continuous_conjStarAlgEquiv`
 - `TauCeti.DavisKahan1970.genericCosineBlock_nonneg_real`
 - `TauCeti.DavisKahan1970.genericCosineBlock_le_one_real`
 - `TauCeti.DavisKahan1970.theorem3_1_realization_sourceExact_complex`
@@ -2715,6 +2711,8 @@ The recorded strictness narrowing `0 < theta n < pi/2` sits ONLY on `corollary3_
 **UNDER-CERTIFICATION CORRECTED 2026-09-04.**  The realization clause now uses `corollary3_1_realization_zeroMultiplicity`, which prescribes the two angle-zero multiplicities independently as the printed sentence allows; `corollary3_1_realization` forces them equal and is retained as a specialization.
 
 SOURCE INVARIANT CORRECTED 2026-09-05. Corollary 3.1 says the complete invariants reduce to the eigenvalues of Theta_0 and Theta_1 counted with multiplicity -- the ANGLES. The registered classification witness was stated on `compactAngleEigenvalueList`, the eigenvalue list of the SINE-SQUARE block, and this row asserted it as the printed statement. The two determine each other because t -> sin^2 t is injective on [0, pi/2] -- which this row already proved for the REALIZATION half, as `angleSequence_eq_of_angleList_eq` -- but the classification half had never been restated on the angles. `compactAngleList` is the angle list, `compactAngleList_inj_iff` is the equivalence of the two spellings, and `compactAngleEigenvalueList_genericCosineBlock_le_one` discharges its hypothesis from the spectrum bound on Halmos's block. The sin^2 form is retained as the structural theorem.
+
+November 28: The angle sequence datum uses TauCeti's `lp.isSelfAdjoint_diagonalCLM_iff` from #27674 for its cosine and sine multipliers. Their composition and Pythagorean identities use the native diagonal arithmetic. The paper's realization permits independent angle-zero multiplicities.
 
 **Next action.** No hostile-review hole is currently recorded for this source passage. Preserve exact source scope and re-audit if the distributable source specification changes.
 
@@ -3599,7 +3597,7 @@ SOURCE-EXACT FAÇADE REGISTERED 2026-09-05. Canonical evidence is now the printe
 
 **Lean declarations:**
 
-- `TauCeti.DavisKahan.ExactSinTheta.approximationSingularValue_comp_strongProjection_tendsto`
+- `TauCeti.ApproximationNumber.approximationSingularValue_comp_strongProjection_tendsto`
 - `TauCeti.DavisKahan1970.lemma5_1`
 - `TauCeti.DavisKahan1970.lemma5_1_complex`
 - `TauCeti.DavisKahan1970.lemma5_1_real`
@@ -4182,7 +4180,7 @@ The Appendix says the unbounded extension of the Section 7 double-angle theorems
 
   for `x` in `U`.  So `|cos 2 Theta_0| >= kappa > 0` with `kappa` explicit: **the pole at `sin 2 Theta_0 = 1` is excluded as a theorem, before `tan 2 Theta_0` is defined**, matching the pattern the repository already uses for `tan Theta`.  The proof pairs (7.6) with the matching left vector at a near-maximiser of `||S .||` inside a bounded spectral cutoff of `A`; the only unbounded contribution is `<A x, r>`, and it is controlled because `A x` is fixed by the cutoff, so `r` is tested against its cutoff component, whose size `sqrt(m^2 - q^2)` is purely geometric.  The near-maximisation error is sent to zero at frozen cutoff level, and only then is the cutoff level sent to infinity.
 
-**WHAT IS NOT PROVED, AND WHERE IT STOPS.**  (i) The general Ky Fan inequality `delta * sum_{k<=nu} |tan 2 theta_k| <= 2 ||B||_nu` and the arbitrary-unitarily-invariant-norm endpoint `delta N(tan 2 Theta_0) <= 2 N(B)` are NOT proved.  (ii) The cutoff data is packaged as the structure `TauCeti.BoundedCutoff A U tau` and is consumed, not constructed: the instance from `specProjection hA (Icc (-T) a)` for a self-adjoint `LinearPMap` -- whose four fields are `specProjection_mem_domain`, `norm_sub_smul_le_of_mem_specRange`, `specProjection_apply_domain` and the `proj_inter` product with `specProjection hA (Iic a)` -- is left to be built, together with `tendsto_specProjection_Icc` for the hypothesis of the `_of_tendsto` forms.  Until that is done the pole-exclusion theorem is conditional on a family of cutoffs being supplied.
+**WHAT IS NOT PROVED, AND WHERE IT STOPS.**  (i) The general Ky Fan inequality `delta * sum_{k<=nu} |tan 2 theta_k| <= 2 ||B||_nu` and the arbitrary-unitarily-invariant-norm endpoint `delta N(tan 2 Theta_0) <= 2 N(B)` are NOT proved.  (ii) The cutoff data is packaged as the structure `TauCeti.BoundedCutoff A U tau` and is consumed, not constructed: the instance from `specProjection hA (Icc (-T) a)` for a self-adjoint `LinearPMap` -- whose four fields are `specProjection_mem_domain`, `norm_sub_smul_le_of_mem_specRange`, `specProjection_apply_domain` and the `proj_inter` product with `specProjection hA (Iic a)` -- is left to be built, together with strong convergence of the centered projections for the hypothesis of the `_of_tendsto` forms.  Until that is done the pole-exclusion theorem is conditional on a family of cutoffs being supplied.
 
 **THE CUTOFF IS NOW CONSTRUCTED, 2026-08-09 (Claude Opus 5).  THE POLE-EXCLUSION THEOREM IS UNCONDITIONAL.  ROW STATUS STILL UNCHANGED.**
 
@@ -4191,7 +4189,7 @@ The gap recorded above -- `TauCeti.BoundedCutoff` was consumed but never produce
 * `specProjection_eq_starProjection_specRange` -- the spectral projection IS the Mathlib `starProjection` onto its range, which is what lets the block algebra (written against `Submodule.starProjection`) talk about spectral subspaces at all.
 * `reducesSubspace_specRange` -- a spectral subspace reduces the operator: both projections preserve `D(A)` and both summands are invariant.  Built from `specProjection_mem_domain` and `apply_mem_specRange`.
 * `spectralCutoff hA c (hcT : |c| <= T) : BoundedCutoff A (specRange hA (Iic c)) T` with `toProj = specProjection hA (Icc (-T) c)`.  Its range lies in `specRange hA (Iic c)` because spectral projections multiply (`proj_inter` at `Icc (-T) c subset Iic c`); it lies in `D(A)` by `mem_domain_of_mem_specRange_of_bounded`; `A` is bounded by `T` on it by `norm_sub_smul_le_of_mem_specRange` at `c = 0`; and it is invariant by `specProjection_apply_domain`.
-* `tendsto_spectralCutoff` -- `1_{[-(|c|+n), c]}(A) x -> x` for `x` in the spectral subspace, from `tendsto_specProjection_Icc` composed with `n |-> |c| + n` and the product rule `proj (Icc (-T) T) * proj (Iic c) = proj (Icc (-T) c)` for `c <= T`.
+* `tendsto_spectralCutoff` -- `1_{[-(|c|+n), c]}(A) x -> x` for `x` in the spectral subspace, from `ProjValMeasure.tendsto_proj_apply` at the centered intervals, composed with `n |-> |c| + n` and the product rule `proj (Icc (-T) T) * proj (Iic c) = proj (Icc (-T) c)` for `c <= T`.
 
 Consequently `norm_offDiagonalPart_apply_le_specRange` and `diagonalBlockBound_mul_le_norm_diagonalPart_apply_specRange` state, **with no cutoff hypothesis of any kind**: for `A` self-adjoint, `U = 1_{(-inf, c]}(A)`, quadratic form at most `a` on `U` and at least `b` on `U-perp`, `B` bounded and fully off-diagonal, and `Z` a self-adjoint involution commuting with `A + B` on `D(A)`,
 
@@ -4342,7 +4340,7 @@ FOR THIS ROW: item (b) does not close.  Its obstruction is now the attainment cl
 
 **importance:** `technical`  **section:** 6 appendix  **source:** Lemma 6.3  **kind:** lemma  **status:** `compiled_exact`  **verification:** `proved_in_build`  **completion:** `accepted`
 
-**Summary.** A nearly Ky-Fan-optimal finite-rank compression has small off-block trace norm.
+**Summary.** Near-saturation of the sum of the leading squared singular values gives a bound on the off-block operator norm.
 
 **Scope gap.** CLOSED 2026-08-09 (Claude Opus 5).  The gap recorded below was real and is now discharged: `lemma6_3_approximationNumber_leakage_real` and `lemma6_3_singularValue_leakage_real` (`DavisKahan/Sources/DavisKahan1970/Section6AppendixLeakageReal.lean`) are Lemma 6.3 over a REAL Hilbert space of arbitrary dimension -- real operator `K : E →L[ℝ] F`, real subspaces `P`, `Q`, real approximation numbers, real operator norm -- with the source-faithful block hypothesis `K ∘ P = Q ∘ K ∘ P` unchanged and no dimension hypothesis on the approximation-number form.  PRIOR TEXT, for the record: real-scalar/infinite-dimensional: every declaration was `InnerProductSpace ℂ` only, confirmed by elaboration 2026-08-07 under the corrected repo-wide method, with no real endpoint anywhere in the repo.
 
@@ -4350,8 +4348,8 @@ FOR THIS ROW: item (b) does not close.  Its obstruction is now the attainment cl
 
 - `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_approximationNumber_leakage_complex`
 - `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_singularValue_leakage_complex`
-- `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_approximationNumber_leakage_of_energySplit`
-- `TauCeti.DavisKahan1970.Section6Appendix.hilbertSchmidtEnergy_domain_projection_add_real`
+- `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_approximationNumber_leakage`
+- `TauCeti.DavisKahan1970.Section6Appendix.approximationNumberEnergy_domain_projection_add`
 - `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_approximationNumber_leakage_real`
 - `TauCeti.DavisKahan1970.Section6Appendix.lemma6_3_singularValue_leakage_real`
 - `TauCeti.DavisKahan1970.lemma6_3_leakage_separable_complex`
@@ -4366,6 +4364,8 @@ STATUS CORRECTED 2026-08-07 (Fable 5): `partial_or_wrapper_missing` -> `compiled
 **M32, THE SECTION 6 SCALAR TRANCHE, 2026-08-09 (Claude Opus 5).**  **THE REAL-SCALAR AXIS IS CLOSED, BY PROOF, AND THE ROUTE WAS NOT THE ONE THE BLOCKER PREDICTED.**  The blocker's standing ROUTE note says a real wrapper 'should go through' the complexification route 'rather than by reproving over `RCLike`, since several proofs use the complex continuous functional calculus essentially'.  MEASURED for this lemma: the proof uses no functional calculus at all.  Of its eight supporting declarations, seven are scalar generic verbatim -- they consume only `approximationSingularValue`, `approximationNumberEnergy_eq_sum_range_of_rank_le`, `approximationNumber_comp_le_norm_mul` and `starProjection_norm_le`, all of which are already `RCLike`.  Exactly ONE step was complex-only: the Pythagorean splitting `hilbertSchmidtEnergy_domain_projection_add_complex`, and only because the column-energy bridge `approximationNumberEnergy_eq_basisEnergy` (`Ideals/HilbertSchmidtBasis.lean`) is stated over `ℂ`.
 
 So `Section6AppendixLeakage.lean` was generalized to `RCLike 𝕜` (`approximationEnergy` and its five lemmas, plus the new engine `lemma6_3_approximationNumber_leakage_of_energySplit`, which takes the splitting for the one operator that needs it as a hypothesis), and only the splitting was transported.  `Section6AppendixLeakageReal.lean` proves `hilbertSchmidtEnergy_domain_projection_add_real` by reading the complex splitting at `complexify L` and `complexifySubmodule P`: complexification preserves the whole approximation singular-value sequence hence the energy (`approximationNumberEnergy_complexify`), the orthogonal projection onto a complexified real subspace is the complexification of the real one (`starProjection_complexifySubmodule`), and complexification carries `1 - P` to `1 - complexify P`.  `lemma6_3_approximationNumber_leakage_real` and the finite-dimensional `lemma6_3_singularValue_leakage_real` are then the ℝ instances of the same engine the ℂ forms use, word for word the complex statements with `InnerProductSpace ℂ` replaced by `InnerProductSpace ℝ`, at arbitrary dimension.  Both axiom-clean (`[propext, Classical.choice, Quot.sound]`), both in the default build.
+
+2026-11-28: TauCeti #16348 supplies the orthogonal domain energy split. The scalar-generic leakage theorem uses it through the squared-approximation-number reconciliation, and the real and complex source statements use that common proof.
 
 **Next action.** No hostile-review hole is currently recorded for this source passage. Preserve exact source scope and re-audit if the distributable source specification changes.
 
@@ -5151,7 +5151,7 @@ WHAT IS NOW PROVED ABOUT THE PRINTED SEQUENCE, stated exactly and not overstated
 
 WHERE THE CHAIN STOPS, both gaps named and neither hidden.  (1) No monotone bijection `N ~=o beamEigenvalues` is constructed; Mathlib's enumeration API (`Nat.nth`, `Nat.Subtype.orderIsoOfNat`) covers subsets of `N` only, and there is no ready-made "unbounded + locally finite subset of `R` is order-isomorphic to `N`".  Given the two theorems above this is PURE ORDER THEORY with no analysis left.  (2) Local finiteness is proved for the POINT spectrum, not for `realSpectrum`; the missing bridge is "every nonzero real spectral point of `beamOperator` is an eigenvalue", which sits INSIDE the body of `realSpectrum_beamOperator_subset` (`BeamSpectrum.lean:892`, the `hasEigenvalue_or_mem_resolventSet` branch) but is not its statement.  Extracting it restructures ~90 lines of Fredholm assembly; it is not new mathematics.
 
-**THREE ERRORS IN THIS ROW'S OWN RECORD OF THE ROUTE, all found by executing it.**  (i) "THE SINGLE MISSING INPUT is that `BeamL2` is INFINITE-DIMENSIONAL" -- THERE WERE TWO.  Mathlib has NOTHING about how many eigenvalues of a compact operator lie outside a disc (checked across `Mathlib/Analysis/Normed/Operator/Compact/*` and `InnerProductSpace/Spectrum.lean`); `TauCeti.finite_setOf_hasEigenvalue_le_norm` had to be proved from scratch, via `c`-separated images inside a totally bounded set.  (ii) THE RECORDED ROUTE REACHES ONLY "INFINITELY MANY", NOT "UNBOUNDED": "finitely many eigenspaces would exhaust the space" yields an infinite eigenvalue SET, and infinitely many distinct reals above 500 is entirely compatible with all of them lying below 501.  The bullet silently read "infinitely many" as "unbounded"; the conclusion survives only THROUGH the accumulation theorem in (i), which this row did not record.  (iii) The suggested `contToLp p != 0` route is not supported as implied: the moments are fine (`integral_unitIocMeasure_pow` gives every monomial moment), but the POSITIVITY step `integral |p|^2 > 0` is positive-definiteness of the Hilbert matrix, and no "continuous and a.e. zero implies zero" lemma for `unitIocMeasure` exists anywhere.  Disjoint-interval indicators need neither -- and the repository ALREADY had indicator machinery for this measure (`TauCeti.cellIndicatorLp`, `partitionCell`) that the recorded route overlooked.
+**THREE ERRORS IN THIS ROW'S OWN RECORD OF THE ROUTE, all found by executing it.**  (i) "THE SINGLE MISSING INPUT is that `BeamL2` is INFINITE-DIMENSIONAL" -- THERE WERE TWO.  Mathlib has NOTHING about how many eigenvalues of a compact operator lie outside a disc (checked across `Mathlib/Analysis/Normed/Operator/Compact/*` and `InnerProductSpace/Spectrum.lean`); `TauCeti.finite_setOf_hasEigenvalue_le_norm` had to be proved from scratch, via `c`-separated images inside a totally bounded set. The maintained proofs now use `IsCompactOperator.finite_eigenvalues_norm_ge` from TauCeti #30636.  (ii) THE RECORDED ROUTE REACHES ONLY "INFINITELY MANY", NOT "UNBOUNDED": "finitely many eigenspaces would exhaust the space" yields an infinite eigenvalue SET, and infinitely many distinct reals above 500 is entirely compatible with all of them lying below 501.  The bullet silently read "infinitely many" as "unbounded"; the conclusion survives only THROUGH the accumulation theorem in (i), which this row did not record.  (iii) The suggested `contToLp p != 0` route is not supported as implied: the moments are fine (`integral_unitIocMeasure_pow` gives every monomial moment), but the POSITIVITY step `integral |p|^2 > 0` is positive-definiteness of the Hilbert matrix, and no "continuous and a.e. zero implies zero" lemma for `unitIocMeasure` exists anywhere.  Disjoint-interval indicators need neither -- and the repository ALREADY had indicator machinery for this measure (`TauCeti.cellIndicatorLp`, `partitionCell`) that the recorded route overlooked.
 
 VERIFIED TRUE: `BeamL2` infinite-dimensionality was indeed nowhere in the repository and not used from Mathlib.
 
@@ -5229,7 +5229,7 @@ exposed on the source surface as `real_freeBeam_positive_spectrum_eq_characteris
 - `TauCeti.DavisKahan.FreeBeam.Model.eigenspace_beamResolvent_zero_eq_bot`
 - `TauCeti.not_finiteDimensional_lpTwo_unitIocMeasure`
 - `TauCeti.not_finiteDimensional_lpTwo_of_pairwise_disjoint`
-- `TauCeti.finite_setOf_hasEigenvalue_le_norm`
+- `IsCompactOperator.finite_eigenvalues_norm_ge`
 - `TauCeti.exists_hasEigenvalue_norm_lt`
 - `TauCeti.exists_isLeast_of_finite_inter_Iic`
 - `TauCeti.nonempty_orderIso_nat_of_unbounded_of_finite_inter_Iic`

@@ -12,6 +12,9 @@ public import DavisKahan.SpectralTheory.Real.SpectralRestriction
 
 public section
 
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
+
 open TauCeti.DavisKahan.Angle
 
 
@@ -111,7 +114,7 @@ theorem sinTheta_addBounded_gauge_real_isometric
       A ⟨X (x : F), hXdom x⟩ = X (A₀ x))
     (hF₁dom : ∀ y : Λ₁.domain, F₁ (y : G) ∈ A.domain)
     (hF₁intertwines : ∀ y : Λ₁.domain,
-      (TauCeti.LinearPMap.addBounded A V) ⟨F₁ (y : G), hF₁dom y⟩ =
+      (V.toLinearMap +ᵥ A) ⟨F₁ (y : G), hF₁dom y⟩ =
         F₁ (Λ₁ y))
     (hXiso : IsometricEmbedding X) (hF₁iso : IsometricEmbedding F₁)
     {δ : ℝ} (hδ : 0 < δ) (hgap : FormBoundedSylvesterGap A₀ Λ₁ δ)
@@ -121,8 +124,8 @@ theorem sinTheta_addBounded_gauge_real_isometric
   let D := boundedPerturbationSinThetaData A V A₀ Λ₁ X F₁
     hXdom hXintertwines hF₁dom hF₁intertwines
   have hD : _root_.IsSelfAdjoint D.A := by
-    change _root_.IsSelfAdjoint (TauCeti.LinearPMap.addBounded A V)
-    exact addBounded_isSelfAdjoint A hA V hV
+    change _root_.IsSelfAdjoint (V.toLinearMap +ᵥ A)
+    exact isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hV)
   have hXnorm : ‖X‖ ≤ 1 := opNorm_le_one_of_isometry hXiso
   have hResMem : N.Mem D.residual := by
     change N.Mem (V ∘L X)
@@ -151,7 +154,7 @@ theorem sinTheta_addBounded_gauge_real_block
       A ⟨X (x : F), hXdom x⟩ = X (A₀ x))
     (hF₁dom : ∀ y : Λ₁.domain, F₁ (y : G) ∈ A.domain)
     (hF₁intertwines : ∀ y : Λ₁.domain,
-      (TauCeti.LinearPMap.addBounded A V) ⟨F₁ (y : G), hF₁dom y⟩ =
+      (V.toLinearMap +ᵥ A) ⟨F₁ (y : G), hF₁dom y⟩ =
         F₁ (Λ₁ y))
     (hF₁iso : IsometricEmbedding F₁)
     {δ : ℝ} (hδ : 0 < δ) (hgap : FormBoundedSylvesterGap A₀ Λ₁ δ)
@@ -161,8 +164,8 @@ theorem sinTheta_addBounded_gauge_real_block
   let D := boundedPerturbationSinThetaData A V A₀ Λ₁ X F₁
     hXdom hXintertwines hF₁dom hF₁intertwines
   have hD : _root_.IsSelfAdjoint D.A := by
-    change _root_.IsSelfAdjoint (TauCeti.LinearPMap.addBounded A V)
-    exact addBounded_isSelfAdjoint A hA V hV
+    change _root_.IsSelfAdjoint (V.toLinearMap +ᵥ A)
+    exact isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hV)
   have hResMem : N.Mem D.residual := by
     change N.Mem (V ∘L X)
     exact N.comp_right_mem X hVmem
@@ -209,11 +212,11 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
     (hgap : FormBoundedSylvesterGap
       (realSelfAdjointSpectralRestriction A hA S hS)
       (realSelfAdjointSpectralRestriction A hA Sᶜ hS.compl) δ)
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : E) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : E →L[ℝ] E) (x : E) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : E), hJdom x⟩ =
-        V.reflectionOperator (A x))
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : E →L[ℝ] E) (x : E), hJdom x⟩ =
+        (V.reflection : E →L[ℝ] E) (A x))
     (hRmem : N.Mem R) :
     N.Mem (sinTwoThetaIdealBlock
         (realSelfAdjointSpectralSubspace A hA S hS) V) ∧
@@ -226,7 +229,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
   set Uc := realSelfAdjointSpectralSubspace A hA Sᶜ hS.compl with hUc
   set A₀ := realSelfAdjointSpectralRestriction A hA S hS with hA₀def
   set Λ := realSelfAdjointSpectralRestriction A hA Sᶜ hS.compl with hΛdef
-  set J : E →L[ℝ] E := V.reflectionOperator with hJ
+  set J : E →L[ℝ] E := (V.reflection : E →L[ℝ] E) with hJ
   set X : U →L[ℝ] E := U.subtypeL with hX
   set F₁ : Uc →L[ℝ] E := J ∘L Uc.subtypeL with hF₁
   -- domain and intertwining data for the exact block
@@ -241,7 +244,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
   have hF₁dom : ∀ y : Λ.domain, F₁ (y : Uc) ∈ A.domain := fun y =>
     hJdom ⟨((y : Uc) : E), hUcdom y⟩
   have hF₁int : ∀ y : Λ.domain,
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Uc), hF₁dom y⟩ =
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩ =
         F₁ (Λ y) := by
     intro y
     have hAy : A ⟨((y : Uc) : E), hUcdom y⟩ =
@@ -249,7 +252,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
       exact realSelfAdjointSpectralRestriction_inclusion_intertwines
         A hA Sᶜ hS.compl y
     calc
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Uc), hF₁dom y⟩
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩
           = J (A ⟨((y : Uc) : E), hUcdom y⟩) :=
             hJintertwines ⟨((y : Uc) : E), hUcdom y⟩
       _ = J ((Λ y : Uc) : E) := congrArg J hAy
@@ -273,7 +276,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
       rfl
     have hadj : F₁.adjoint = Uc.subtypeL.adjoint ∘L J := by
       rw [hF₁, ContinuousLinearMap.adjoint_comp, hJ,
-        adjoint_reflectionOperator V]
+        (V.isSelfAdjoint_reflection).adjoint_eq]
     have hsymm : V.reflection.symm = V.reflection := V.reflection_symm
     change J (Uc.subtypeL (F₁.adjoint x)) = _
     rw [hadj]
@@ -283,7 +286,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
     change J (Uc.starProjection (J x)) =
       V.reflection (Uc.starProjection (V.reflection.symm x))
     rw [hsymm]
-    simp only [hJ, Submodule.reflectionOperator_apply_eq_reflection]
+    simp only [hJ, LinearIsometryEquiv.coe_coe'']
   have hambient := projectionProduct_mem_and_gauge_le_isometric
     N U
     (Uᗮ.map (V.reflection.toLinearEquiv : E →ₗ[ℝ] E)) F₁ hF₁iso hFproj hraw.1
@@ -296,12 +299,12 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_real
       exact congrArg (fun z : Uc => (z : E))
         (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self v)
     have hJJ : (J ∘L J : E →L[ℝ] E) = ContinuousLinearMap.id ℝ E :=
-      Submodule.reflectionOperator_involutive V
+      V.reflection_mul_self
     calc F₁.adjoint ∘L F₁
         = (Uc.subtypeL.adjoint ∘L J.adjoint) ∘L (J ∘L Uc.subtypeL) := by
           rw [hF₁, ContinuousLinearMap.adjoint_comp]
       _ = Uc.subtypeL.adjoint ∘L (J ∘L J) ∘L Uc.subtypeL := by
-          rw [hJ, adjoint_reflectionOperator V]
+          rw [hJ, (V.isSelfAdjoint_reflection).adjoint_eq]
           rfl
       _ = Uc.subtypeL.adjoint ∘L Uc.subtypeL := by
           rw [hJJ, ContinuousLinearMap.id_comp]
@@ -363,11 +366,11 @@ theorem sinTwoTheta_reflectionResidual_gauge_real
     (hgap : FormBoundedSylvesterGap
       (realSelfAdjointSpectralRestriction A hA S hS)
       (realSelfAdjointSpectralRestriction A hA Sᶜ hS.compl) δ)
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : E) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : E →L[ℝ] E) (x : E) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : E), hJdom x⟩ =
-        V.reflectionOperator (A x))
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : E →L[ℝ] E) (x : E), hJdom x⟩ =
+        (V.reflection : E →L[ℝ] E) (A x))
     (hRmem : N.Mem R) :
     N.Mem (sinTwoThetaIdealBlock
         (realSelfAdjointSpectralSubspace A hA S hS) V) ∧
@@ -408,11 +411,11 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
     (hgap : FormBoundedSylvesterGap
       (TauCeti.LinearPMap.reducingRestriction A U hred)
       (TauCeti.LinearPMap.reducingRestriction A Uᗮ hred.orthogonal) δ)
-    (hJdom : ∀ x : A.domain, V.reflectionOperator (x : E) ∈ A.domain)
+    (hJdom : ∀ x : A.domain, (V.reflection : E →L[ℝ] E) (x : E) ∈ A.domain)
     (hJintertwines : ∀ x : A.domain,
-      (TauCeti.LinearPMap.addBounded A R)
-          ⟨V.reflectionOperator (x : E), hJdom x⟩ =
-        V.reflectionOperator (A x))
+      (R.toLinearMap +ᵥ A)
+          ⟨(V.reflection : E →L[ℝ] E) (x : E), hJdom x⟩ =
+        (V.reflection : E →L[ℝ] E) (A x))
     (hRmem : N.Mem R) :
     N.Mem (sinTwoThetaIdealBlock U V) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock U V) ≤
@@ -421,7 +424,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
   set Uc := (Uᗮ : Submodule ℝ E) with hUc
   set A₀ := TauCeti.LinearPMap.reducingRestriction A U hred with hA₀def
   set Λ := TauCeti.LinearPMap.reducingRestriction A Uᗮ hred.orthogonal with hΛdef
-  set J : E →L[ℝ] E := V.reflectionOperator with hJ
+  set J : E →L[ℝ] E := (V.reflection : E →L[ℝ] E) with hJ
   set X : U →L[ℝ] E := U.subtypeL with hX
   set F₁ : Uc →L[ℝ] E := J ∘L Uc.subtypeL with hF₁
   -- domain and intertwining data for the exact block
@@ -438,7 +441,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
   have hF₁dom : ∀ y : Λ.domain, F₁ (y : Uc) ∈ A.domain := fun y =>
     hJdom ⟨((y : Uc) : E), hUcdom y⟩
   have hF₁int : ∀ y : Λ.domain,
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Uc), hF₁dom y⟩ =
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩ =
         F₁ (Λ y) := by
     intro y
     have hAy : A ⟨((y : Uc) : E), hUcdom y⟩ =
@@ -446,7 +449,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
       (TauCeti.LinearPMap.coe_reducingRestriction_apply A Uᗮ hred.orthogonal
         (y : Uc) (hUcdom y)).symm
     calc
-      (TauCeti.LinearPMap.addBounded A R) ⟨F₁ (y : Uc), hF₁dom y⟩
+      (R.toLinearMap +ᵥ A) ⟨F₁ (y : Uc), hF₁dom y⟩
           = J (A ⟨((y : Uc) : E), hUcdom y⟩) :=
             hJintertwines ⟨((y : Uc) : E), hUcdom y⟩
       _ = J ((Λ y : Uc) : E) := congrArg J hAy
@@ -473,7 +476,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
       rfl
     have hadj : F₁.adjoint = Uc.subtypeL.adjoint ∘L J := by
       rw [hF₁, ContinuousLinearMap.adjoint_comp, hJ,
-        adjoint_reflectionOperator V]
+        (V.isSelfAdjoint_reflection).adjoint_eq]
     have hsymm : V.reflection.symm = V.reflection := V.reflection_symm
     change J (Uc.subtypeL (F₁.adjoint x)) = _
     rw [hadj]
@@ -483,7 +486,7 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
     change J (Uc.starProjection (J x)) =
       V.reflection (Uc.starProjection (V.reflection.symm x))
     rw [hsymm]
-    simp only [hJ, Submodule.reflectionOperator_apply_eq_reflection]
+    simp only [hJ, LinearIsometryEquiv.coe_coe'']
   have hambient := projectionProduct_mem_and_gauge_le_isometric
     N U
     (Uᗮ.map (V.reflection.toLinearEquiv : E →ₗ[ℝ] E)) F₁ hF₁iso hFproj hraw.1
@@ -496,12 +499,12 @@ theorem sinTwoTheta_reflectionResidual_block_gauge_reducing_real
       exact congrArg (fun z : Uc => (z : E))
         (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self v)
     have hJJ : (J ∘L J : E →L[ℝ] E) = ContinuousLinearMap.id ℝ E :=
-      Submodule.reflectionOperator_involutive V
+      V.reflection_mul_self
     calc F₁.adjoint ∘L F₁
         = (Uc.subtypeL.adjoint ∘L J.adjoint) ∘L (J ∘L Uc.subtypeL) := by
           rw [hF₁, ContinuousLinearMap.adjoint_comp]
       _ = Uc.subtypeL.adjoint ∘L (J ∘L J) ∘L Uc.subtypeL := by
-          rw [hJ, adjoint_reflectionOperator V]
+          rw [hJ, (V.isSelfAdjoint_reflection).adjoint_eq]
           rfl
       _ = Uc.subtypeL.adjoint ∘L Uc.subtypeL := by
           rw [hJJ, ContinuousLinearMap.id_comp]
@@ -572,13 +575,13 @@ variable (A : E →ₗ.[ℝ] E) (hA : IsSelfAdjoint A)
 of the self-adjoint operator. -/
 theorem realSpectralReflection_mem_domain
     (S : Set ℝ) (hS : MeasurableSet S) (x : A.domain) :
-    (realSelfAdjointSpectralSubspace A hA S hS).reflectionOperator (x : E) ∈
+    ((realSelfAdjointSpectralSubspace A hA S hS).reflection : E →L[ℝ] E) (x : E) ∈
       A.domain := by
   have hP : (realSelfAdjointSpectralSubspace A hA S hS).starProjection (x : E)
       ∈ A.domain := by
     rw [← realSelfAdjointSpectralProjection_eq_starProjection A hA S hS]
     exact realSelfAdjointSpectralProjection_mem_domain A hA hS x
-  rw [Submodule.reflectionOperator_apply]
+  rw [Submodule.reflection_apply_smul]
   exact A.domain.sub_mem (A.domain.smul_mem (2 : ℝ) hP) x.property
 
 /-- Reflection through a genuine real spectral range commutes with the
@@ -586,9 +589,9 @@ self-adjoint operator on its domain. -/
 theorem realSelfAdjoint_apply_spectralReflection
     (S : Set ℝ) (hS : MeasurableSet S) (x : A.domain) :
     A
-        ⟨(realSelfAdjointSpectralSubspace A hA S hS).reflectionOperator (x : E),
+        ⟨((realSelfAdjointSpectralSubspace A hA S hS).reflection : E →L[ℝ] E) (x : E),
           realSpectralReflection_mem_domain A hA S hS x⟩ =
-      (realSelfAdjointSpectralSubspace A hA S hS).reflectionOperator
+      ((realSelfAdjointSpectralSubspace A hA S hS).reflection : E →L[ℝ] E)
         (A x) := by
   set U := realSelfAdjointSpectralSubspace A hA S hS with hUdef
   have hproj : realSelfAdjointSpectralProjection A hA S hS = U.starProjection :=
@@ -598,10 +601,10 @@ theorem realSelfAdjoint_apply_spectralReflection
     exact realSelfAdjointSpectralProjection_mem_domain A hA hS x
   let px : A.domain := ⟨U.starProjection (x : E), hP⟩
   have hreflect :
-      (⟨U.reflectionOperator (x : E),
+      (⟨(U.reflection : E →L[ℝ] E) (x : E),
         realSpectralReflection_mem_domain A hA S hS x⟩ : A.domain) =
         (2 : ℝ) • px - x :=
-    Subtype.ext (Submodule.reflectionOperator_apply U (x : E))
+    Subtype.ext (Submodule.reflection_apply_smul U (x : E))
   let qx : A.domain :=
     ⟨realSelfAdjointSpectralProjection A hA S hS (x : E),
       realSelfAdjointSpectralProjection_mem_domain A hA hS x⟩
@@ -618,7 +621,7 @@ theorem realSelfAdjoint_apply_spectralReflection
         realSelfAdjoint_apply_spectralProjection A hA hS x
       _ = U.starProjection (A x) := by rw [hproj]
   rw [hreflect, LinearPMap.map_sub, LinearPMap.map_smul,
-    Submodule.reflectionOperator_apply, hPcomm]
+    Submodule.reflection_apply_smul, hPcomm]
 
 variable (Eop : E →L[ℝ] E) (hEop : Eop.IsSymmetric)
 
@@ -627,11 +630,11 @@ of the perturbed operator preserves the original domain, because the two
 operators have the same domain. -/
 theorem realPerturbedSpectralReflection_mem_domain
     (S : Set ℝ) (hS : MeasurableSet S) (x : A.domain) :
-    (realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-      (addBounded_isSelfAdjoint A hA Eop hEop) S hS).reflectionOperator
+    (realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+      (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS).reflection
         (x : E) ∈ A.domain := by
-  let C := TauCeti.LinearPMap.addBounded A Eop
-  let hC : IsSelfAdjoint C := addBounded_isSelfAdjoint A hA Eop hEop
+  let C := (Eop.toLinearMap +ᵥ A)
+  let hC : IsSelfAdjoint C := isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)
   let xc : C.domain := ⟨(x : E), x.property⟩
   exact realSpectralReflection_mem_domain C hC S hS xc
 
@@ -640,20 +643,21 @@ through a spectral range of `A + E` is the same as adding the bounded operator
 `E - J E J`. -/
 theorem real_add_reflectionPerturbation_intertwines
     (S : Set ℝ) (hS : MeasurableSet S) (x : A.domain) :
-    (TauCeti.LinearPMap.addBounded A (reflectionPerturbation
-        (realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (addBounded_isSelfAdjoint A hA Eop hEop) S hS) Eop))
-        ⟨(realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-            (addBounded_isSelfAdjoint A hA Eop hEop) S hS).reflectionOperator
+    ((reflectionPerturbation
+        (realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS) Eop).toLinearMap +ᵥ A)
+        ⟨(realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+            (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop))
+              S hS).reflection
               (x : E),
           realPerturbedSpectralReflection_mem_domain A hA Eop hEop S hS x⟩ =
-      (realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-        (addBounded_isSelfAdjoint A hA Eop hEop) S hS).reflectionOperator
+      (realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+        (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) S hS).reflection
           (A x) := by
-  set C := TauCeti.LinearPMap.addBounded A Eop with hCdef
-  set hC : IsSelfAdjoint C := addBounded_isSelfAdjoint A hA Eop hEop with hCsa
+  set C := (Eop.toLinearMap +ᵥ A) with hCdef
+  set hC : IsSelfAdjoint C := isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop) with hCsa
   set V := realSelfAdjointSpectralSubspace C hC S hS with hVdef
-  set J : E →L[ℝ] E := V.reflectionOperator with hJdef
+  set J : E →L[ℝ] E := (V.reflection : E →L[ℝ] E) with hJdef
   set D : E →L[ℝ] E := reflectionPerturbation V Eop with hDdef
   have hJdomA : J (x : E) ∈ A.domain :=
     realPerturbedSpectralReflection_mem_domain A hA Eop hEop S hS x
@@ -665,14 +669,15 @@ theorem real_add_reflectionPerturbation_intertwines
     calc
       A ⟨J (x : E), hJdomA⟩ + Eop (J (x : E)) =
           C
-            ⟨J (x : E), realSpectralReflection_mem_domain C hC S hS xc⟩ := rfl
+            ⟨J (x : E), realSpectralReflection_mem_domain C hC S hS xc⟩ :=
+        add_comm _ _
       _ = J (C xc) := hcommC
-      _ = J (A x + Eop (x : E)) := rfl
+      _ = J (A x + Eop (x : E)) := congrArg J (add_comm _ _)
   have hJJ : J (J (x : E)) = (x : E) := by
-    simpa only [J, Submodule.reflectionOperator_apply_eq_reflection] using
+    simpa only [J, LinearIsometryEquiv.coe_coe''] using
       V.reflection_reflection (x : E)
   have hreflection (y : E) : V.reflection y = J y :=
-    (Submodule.reflectionOperator_apply_eq_reflection V y).symm
+    rfl
   have hDapply : D (J (x : E)) = Eop (J (x : E)) - J (Eop (x : E)) := by
     calc
       D (J (x : E)) =
@@ -686,10 +691,10 @@ theorem real_add_reflectionPerturbation_intertwines
         rw [hreflection (Eop (J (J (x : E))))]
       _ = Eop (J (x : E)) - J (Eop (x : E)) := by rw [hJJ]
   calc
-    (TauCeti.LinearPMap.addBounded A D)
+    (D.toLinearMap +ᵥ A)
         ⟨J (x : E), realPerturbedSpectralReflection_mem_domain
           A hA Eop hEop S hS x⟩ =
-      A ⟨J (x : E), hJdomA⟩ + D (J (x : E)) := rfl
+      A ⟨J (x : E), hJdomA⟩ + D (J (x : E)) := add_comm _ _
     _ = A ⟨J (x : E), hJdomA⟩ +
         (Eop (J (x : E)) - J (Eop (x : E))) := by rw [hDapply]
     _ = (A ⟨J (x : E), hJdomA⟩ + Eop (J (x : E))) -
@@ -720,15 +725,15 @@ theorem sinTwoTheta_addBounded_gauge_real
     (hEmem : N.Mem Eop) :
     N.Mem (sinTwoThetaIdealBlock
         (realSelfAdjointSpectralSubspace A hA S hS)
-        (realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (addBounded_isSelfAdjoint A hA Eop hEop) T hT)) ∧
+        (realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) T hT)) ∧
       δ * N.gaugeReal (sinTwoThetaIdealBlock
         (realSelfAdjointSpectralSubspace A hA S hS)
-        (realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-          (addBounded_isSelfAdjoint A hA Eop hEop) T hT)) ≤
+        (realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+          (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) T hT)) ≤
         2 * N.gaugeReal Eop := by
-  set V := realSelfAdjointSpectralSubspace (TauCeti.LinearPMap.addBounded A Eop)
-    (addBounded_isSelfAdjoint A hA Eop hEop) T hT with hVdef
+  set V := realSelfAdjointSpectralSubspace (Eop.toLinearMap +ᵥ A)
+    (isSelfAdjoint_perturb_bounded hA (isSelfAdjoint_iff_isSymmetric.mpr hEop)) T hT with hVdef
   set D : E →L[ℝ] E := reflectionPerturbation V Eop with hDdef
   have hD : D.IsSymmetric := reflectionPerturbation_isSelfAdjoint V Eop hEop
   have hDideal := reflectionPerturbation_mem_and_gauge_le

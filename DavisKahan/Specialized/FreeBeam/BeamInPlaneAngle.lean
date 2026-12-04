@@ -179,9 +179,7 @@ theorem beam_ritz_coordinate_identity (ε : ℝ) {f : BeamL2} {lam : ℝ}
     Submodule.sub_starProjection_mem_orthogonal f
   have hsym : ⟪(beamPerturbed ε) ⟨(v : BeamL2), hvdom⟩, f⟫_ℂ
       = ⟪(v : BeamL2), (beamPerturbed ε) ⟨f, hfdom⟩⟫_ℂ :=
-    (TauCeti.LinearPMap.isSymmetric_iff _).mp
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint
-        (beamPerturbed_isSelfAdjoint ε)) ⟨(v : BeamL2), hvdom⟩ ⟨f, hfdom⟩
+    (beamPerturbed_isSelfAdjoint ε).isFormalAdjoint ⟨(v : BeamL2), hvdom⟩ ⟨f, hfdom⟩
   rw [beamPerturbed_apply_of_mem_beamTrial ε hvmem hvdom, hf, inner_smul_right] at hsym
   have hR : beamPerturbation ε (v : BeamL2) = beamResidual ε v := rfl
   rw [hR] at hsym

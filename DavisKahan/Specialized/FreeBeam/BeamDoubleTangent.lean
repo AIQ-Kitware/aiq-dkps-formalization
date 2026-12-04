@@ -10,6 +10,9 @@ public import ForTauCeti.Analysis.InnerProductSpace.DoubleAngle.SpectralCutoff
 
 public section
 
+open _root_.LinearPMap (isSelfAdjoint_perturb_bounded)
+open _root_.ContinuousLinearMap (isSelfAdjoint_iff_isSymmetric)
+
 open TauCeti.DavisKahan.Angle
 
 
@@ -134,7 +137,7 @@ theorem norm_beamRitzOffDiagonal_lower_le (ε : ℝ) {x : BeamL2} (hx : x ∈ be
   have h := norm_beamRitzResidual_le ε ⟨x, hx⟩
   have hres : beamResidual ε ⟨x, hx⟩ = beamPerturbation ε x := rfl
   rw [hres] at h
-  rw [Submodule.starProjection_orthogonal_apply]
+  rw [Submodule.starProjection_orthogonal_val]
   exact h
 
 /-- **The upper off-diagonal block has the same norm**, by adjointness: it is
@@ -188,7 +191,7 @@ theorem beamRitzOffDiagonal_apply (ε : ℝ) (v : BeamL2) :
       (beamTrial.diagBlock (beamPerturbation ε)) v = _
     rw [Submodule.diagBlock_apply]
   have hv : beamTrial.starProjection v + beamTrialᗮ.starProjection v = v := by
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     abel
   have hHv : beamPerturbation ε v
       = beamPerturbation ε (beamTrial.starProjection v)
@@ -197,12 +200,12 @@ theorem beamRitzOffDiagonal_apply (ε : ℝ) (v : BeamL2) :
   have e1 : beamTrialᗮ.starProjection (beamPerturbation ε (beamTrial.starProjection v))
       = beamPerturbation ε (beamTrial.starProjection v)
         - beamTrial.starProjection (beamPerturbation ε (beamTrial.starProjection v)) :=
-    Submodule.starProjection_orthogonal_apply _ _
+    Submodule.starProjection_orthogonal_val _
   have e2 : beamTrial.starProjection (beamPerturbation ε (beamTrialᗮ.starProjection v))
       = beamPerturbation ε (beamTrialᗮ.starProjection v)
         - beamTrialᗮ.starProjection
             (beamPerturbation ε (beamTrialᗮ.starProjection v)) := by
-    rw [Submodule.starProjection_orthogonal_apply beamTrial
+    rw [Submodule.starProjection_orthogonal_val (K := beamTrial)
       (beamPerturbation ε (beamTrialᗮ.starProjection v))]
     abel
   rw [h1, hHv, e1, e2]
@@ -232,7 +235,7 @@ theorem norm_beamRitzOffDiagonal_le (ε : ℝ) :
     rw [norm_add_sq (𝕜 := ℂ), hab]
     simp
   have hv : beamTrial.starProjection v + beamTrialᗮ.starProjection v = v := by
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     abel
   have hcross : ⟪beamTrial.starProjection v, beamTrialᗮ.starProjection v⟫_ℂ = 0 :=
     (beamTrialᗮ.starProjection_apply_mem v) _ (beamTrial.starProjection_apply_mem v)
@@ -258,18 +261,18 @@ theorem norm_beamRitzOffDiagonal_le (ε : ℝ) :
 deleting its off-diagonal blocks relative to the trial splitting. -/
 @[expose]
 def beamComparison (ε : ℝ) : BeamL2 →ₗ.[ℂ] BeamL2 :=
-  TauCeti.LinearPMap.addBounded beamOperator (beamRitzDiagonal ε)
+  ((beamRitzDiagonal ε).toLinearMap +ᵥ beamOperator)
 
 /-- `Â` is self-adjoint: it is the self-adjoint free beam plus a bounded symmetric
 operator. -/
 theorem beamComparison_isSelfAdjoint (ε : ℝ) : _root_.IsSelfAdjoint (beamComparison ε) :=
-  addBounded_isSelfAdjoint beamOperator beamOperator_isSelfAdjoint _
-    (beamRitzDiagonal_isSelfAdjoint ε)
+  isSelfAdjoint_perturb_bounded beamOperator_isSelfAdjoint
+    (isSelfAdjoint_iff_isSymmetric.mpr (beamRitzDiagonal_isSelfAdjoint ε))
 
 /-- `Â` acts as the free beam plus the diagonal block of the perturbation. -/
 theorem beamComparison_apply (ε : ℝ) {x : BeamL2} (hx : x ∈ beamOperator.domain) :
     (beamComparison ε) ⟨x, hx⟩
-      = beamOperator ⟨x, hx⟩ + beamRitzDiagonal ε x := rfl
+      = beamOperator ⟨x, hx⟩ + beamRitzDiagonal ε x := add_comm _ _
 
 /-- `Â + B = A + ε t`: deleting the off-diagonal blocks and restoring them. -/
 theorem beamComparison_add_offDiagonal (ε : ℝ) {x : BeamL2}
@@ -277,7 +280,7 @@ theorem beamComparison_add_offDiagonal (ε : ℝ) {x : BeamL2}
     (beamComparison ε) ⟨x, hx⟩ + beamRitzOffDiagonal ε x
       = (beamPerturbed ε) ⟨x, hx⟩ := by
   have h2 : (beamPerturbed ε) ⟨x, hx⟩
-      = beamOperator ⟨x, hx⟩ + beamPerturbation ε x := rfl
+      = beamOperator ⟨x, hx⟩ + beamPerturbation ε x := add_comm _ _
   have h3 : beamRitzOffDiagonal ε x
       = beamPerturbation ε x - beamRitzDiagonal ε x :=
     congrArg (fun f : BeamL2 →L[ℂ] BeamL2 => f x) (beamRitzOffDiagonal_eq ε)
@@ -292,8 +295,7 @@ theorem beamOperator_apply_mem_orthogonal (x : beamOperator.domain) :
   have hudom : u ∈ beamOperator.domain := beamTrial_le_domain hu
   have hsym : ⟪beamOperator x, u⟫_ℂ
       = ⟪(x : BeamL2), beamOperator ⟨u, hudom⟩⟫_ℂ :=
-    (TauCeti.LinearPMap.isSymmetric_iff _).mp
-      (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint beamOperator_isSelfAdjoint)
+    beamOperator_isSelfAdjoint.isFormalAdjoint
       x ⟨u, hudom⟩
   have hzero : beamOperator ⟨u, hudom⟩ = 0 :=
     beamOperator_apply_trial hu hudom
@@ -304,13 +306,13 @@ theorem beamOperator_apply_mem_orthogonal (x : beamOperator.domain) :
 complementary projection vanishes. -/
 theorem starProjection_orthogonal_eq_zero_of_mem_beamTrial {x : BeamL2}
     (hx : x ∈ beamTrial) : beamTrialᗮ.starProjection x = 0 := by
-  rw [Submodule.starProjection_orthogonal_apply,
+  rw [Submodule.starProjection_orthogonal_val,
     Submodule.starProjection_eq_self_iff.2 hx, sub_self]
 
 /-- The trial projection of a vector orthogonal to the trial subspace vanishes. -/
 theorem starProjection_eq_zero_of_mem_beamTrial_orthogonal {x : BeamL2}
     (hx : x ∈ beamTrialᗮ) : beamTrial.starProjection x = 0 := by
-  have h := Submodule.starProjection_orthogonal_apply beamTrial x
+  have h := Submodule.starProjection_orthogonal_val (K := beamTrial) x
   rw [Submodule.starProjection_eq_self_iff.2 hx] at h
   have : x - beamTrial.starProjection x = x := h.symm
   simpa using this
@@ -464,7 +466,7 @@ def beamTrialCutoff (ε : ℝ) :
 
 /-- The spectral projection of `A + ε t` onto `(-∞, 500]`. -/
 abbrev beamLowProjection (ε : ℝ) : BeamL2 →L[ℂ] BeamL2 :=
-  TauCeti.LinearPMap.specProjection (beamPerturbed_isSelfAdjoint ε)
+  ((beamPerturbed ε).spectralPVM (beamPerturbed_isSelfAdjoint ε)).proj
     (Set.Iic 500) measurableSet_Iic
 
 /-- The reducing reflection `Z = 2Q - 1` of the perturbed beam at the cut `500`. -/
@@ -484,15 +486,15 @@ theorem beamLowReflection_isSelfAdjoint (ε : ℝ) :
     simp
   have hone : IsSelfAdjoint (1 : BeamL2 →L[ℂ] BeamL2) := star_one _
   have hQ : IsSelfAdjoint (beamLowProjection ε) :=
-    TauCeti.LinearPMap.isSelfAdjoint_specProjection _ _ _
+    (_root_.LinearPMap.spectralPVM _ _).isSelfAdjoint_proj _ _
   have h2Q : IsSelfAdjoint ((2 : ℂ) • beamLowProjection ε) := h2.smul hQ
   exact IsSelfAdjoint.sub (R := BeamL2 →L[ℂ] BeamL2) h2Q hone
 
 /-- The reflection is an involution. -/
 theorem beamLowReflection_sq (ε : ℝ) :
     beamLowReflection ε * beamLowReflection ε = 1 := by
-  have hQ := TauCeti.LinearPMap.specProjection_apply_self
-    (beamPerturbed_isSelfAdjoint ε) (Set.Iic 500) measurableSet_Iic
+  have hQ := ((beamPerturbed ε).spectralPVM (beamPerturbed_isSelfAdjoint ε)).proj_apply_proj
+    (Set.Iic 500) measurableSet_Iic
   refine ContinuousLinearMap.ext fun x => ?_
   show beamLowReflection ε (beamLowReflection ε x) = x
   have hstep : beamLowProjection ε (beamLowReflection ε x) = beamLowProjection ε x := by
@@ -507,8 +509,7 @@ theorem beamLowReflection_mem_domain (ε : ℝ) {x : BeamL2}
     (hx : x ∈ (beamPerturbed ε).domain) :
     beamLowReflection ε x ∈ (beamPerturbed ε).domain := by
   have hQ : beamLowProjection ε x ∈ (beamPerturbed ε).domain :=
-    TauCeti.LinearPMap.specProjection_mem_domain (beamPerturbed_isSelfAdjoint ε)
-      _ _ ⟨x, hx⟩
+    ((beamPerturbed_isSelfAdjoint ε).intertwines_spectralPVM_proj _ _).mem_domain ⟨x, hx⟩
   rw [beamLowReflection_apply]
   exact (beamPerturbed ε).domain.sub_mem
     ((beamPerturbed ε).domain.smul_mem _ hQ) hx
@@ -527,15 +528,15 @@ theorem beamPerturbed_comm_beamLowReflection (ε : ℝ)
     (beamPerturbed ε) ⟨beamLowReflection ε (x : BeamL2), hzd⟩
       = beamLowReflection ε ((beamPerturbed ε) x) := by
   have hQd : beamLowProjection ε (x : BeamL2) ∈ (beamPerturbed ε).domain :=
-    TauCeti.LinearPMap.specProjection_mem_domain (beamPerturbed_isSelfAdjoint ε) _ _ x
+    ((beamPerturbed_isSelfAdjoint ε).intertwines_spectralPVM_proj _ _).mem_domain x
   have hsplit : (⟨beamLowReflection ε (x : BeamL2), hzd⟩ :
         (beamPerturbed ε).domain)
       = (2 : ℂ) • (⟨beamLowProjection ε (x : BeamL2), hQd⟩ :
           (beamPerturbed ε).domain) - x := by
     apply Subtype.ext
     exact beamLowReflection_apply ε (x : BeamL2)
-  have hcomm := TauCeti.LinearPMap.specProjection_apply_domain
-    (beamPerturbed_isSelfAdjoint ε) (Set.Iic 500) measurableSet_Iic x
+  have hcomm := (((beamPerturbed_isSelfAdjoint ε).intertwines_spectralPVM_proj
+      (Set.Iic 500) measurableSet_Iic).apply_eq x).symm
   rw [hsplit, _root_.LinearPMap.map_sub, _root_.LinearPMap.map_smul, hcomm,
     beamLowReflection_apply]
 

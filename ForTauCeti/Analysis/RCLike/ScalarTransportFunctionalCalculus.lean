@@ -191,22 +191,7 @@ theorem realAlgebra_eq_of_isScalarTower
     exact IsScalarTower.algebraMap_apply ℝ 𝕜 (E →L[𝕜] E) r
   exact hl.trans hr.symm
 
-
-
-/-- The continuous functional calculus over `ℝ` for bounded self-adjoint operators over
-an arbitrary `RCLike` field, supplied by the canonical TauCeti instance.
-
-The local theorem name is retained for downstream users that activate it explicitly;
-the instance itself and its proof now live upstream. -/
-theorem continuousFunctionalCalculusReal
-    {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-    [CompleteSpace E] :
-    ContinuousFunctionalCalculus ℝ (E →L[𝕜] E) IsSelfAdjoint :=
-  instContinuousFunctionalCalculusRCLikeIsSelfAdjoint
-
 end ContinuousLinearMap
-
-attribute [local instance 100] ContinuousLinearMap.continuousFunctionalCalculusReal
 
 namespace TauCeti
 namespace ScalarTransport
@@ -258,9 +243,10 @@ Davis--Kahan double-angle statements are about. -/
 omit [CompleteSpace E] in
 /-- The transport carries the reflection operator of a subspace. -/
 @[simp] theorem reflectionOperator_clm (S : Submodule 𝕜 E) [S.HasOrthogonalProjection] :
-    (submodule (e := e) S).reflectionOperator = clm (e := e) S.reflectionOperator := by
-  rw [Submodule.reflectionOperator_eq_two_smul_sub_id,
-    Submodule.reflectionOperator_eq_two_smul_sub_id, two_smul, two_smul, starProjection_clm,
+    ((submodule (e := e) S).reflection : ScalarTransport e E →L[𝕂] ScalarTransport e E) =
+      clm (e := e) (S.reflection : E →L[𝕜] E) := by
+  rw [Submodule.coe_reflection,
+    Submodule.coe_reflection, two_smul, two_smul, starProjection_clm,
     clm_sub, clm_add]
   rfl
 

@@ -41,23 +41,23 @@ theorem tanTwoTheta_ambient_unbounded_whereDefinedUIN_complex
     (hA : IsSelfAdjoint A)
     (hBsa : IsSelfAdjoint B)
     (hB : TauCeti.IsOddFor
-      (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) B)
+      (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) B)
     (hV : DavisKahan.ReflectionIntertwines A B V)
     (hUa : ∀ x : A.domain,
-      (x : G) ∈ TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic →
+      (x : G) ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range →
       RCLike.re ⟪A x, (x : G)⟫_ℂ ≤ a * ‖(x : G)‖ ^ 2)
     (hUb : ∀ x : A.domain,
       (x : G) ∈
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic)ᗮ →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range)ᗮ →
       b * ‖(x : G)‖ ^ 2 ≤ RCLike.re ⟪A x, (x : G)⟫_ℂ)
     (hab : a < b) :
     (∀ t ∈ spectrum ℝ (TauCeti.DavisKahan.Angle.angleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V),
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V),
         Real.cos (2 * t) ≠ 0) ∧
       (N.Mem (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) → N.Mem B →
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) → N.Mem B →
       (b - a) * N.gaugeReal (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V) ≤
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V) ≤
         2 * N.gaugeReal B) := by
   obtain ⟨hcos, -, -⟩ :=
     tanTwoTheta_ambient_unbounded_normalizedUIN_complex (kyFanNormalizedUnitaryInvariantNorm 1 one_pos)
@@ -65,7 +65,7 @@ theorem tanTwoTheta_ambient_unbounded_whereDefinedUIN_complex
   refine ⟨hcos, ?_⟩
   exact whereDefinedUIN_of_normalizedUnitaryInvariant_mul N (sub_pos.mpr hab) two_pos
     (X := (TauCeti.DavisKahan.Angle.absTanTwoAngleOperatorC
-        (TauCeti.LinearPMap.specRange hA (Set.Iic c) measurableSet_Iic) V)) (Y := B) fun M hM => by
+        (((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) V)) (Y := B) fun M hM => by
       obtain ⟨-, hm, hl⟩ :=
         tanTwoTheta_ambient_unbounded_normalizedUIN_complex M V hA hBsa hB hV hUa hUb hab hM
       exact ⟨hm, hl⟩
@@ -81,7 +81,7 @@ theorem tanTwoTheta_directed_unboundedResidual_whereDefinedUIN_complex
     {A : Ea →ₗ.[ℂ] Ea} {B : Ea →L[ℂ] Ea} {a b : ℝ}
     (hA : IsSelfAdjoint A) (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : Ea) ∈ U →
       RCLike.re ⟪A x, (x : Ea)⟫_ℂ ≤ a * ‖(x : Ea)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : Ea) ∈ Uᗮ →
@@ -165,7 +165,7 @@ theorem tanTwoTheta_directed_unboundedResidual_whereDefinedUIN_real
     (hA : _root_.IsSelfAdjoint A)
     (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : E) ∈ U → ⟪A x, (x : E)⟫_ℝ ≤ a * ‖(x : E)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : E) ∈ Uᗮ → b * ‖(x : E)‖ ^ 2 ≤ ⟪A x, (x : E)⟫_ℝ)
     (hab : a < b) :
@@ -199,7 +199,7 @@ theorem tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_comp
     (V : Submodule ℂ E) [V.HasOrthogonalProjection]
     (hA : IsSelfAdjoint A) (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : E) ∈ U →
       RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ a * ‖(x : E)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : E) ∈ Uᗮ →
@@ -232,7 +232,7 @@ theorem tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_real
     (V : Submodule ℝ E) [V.HasOrthogonalProjection]
     (hA : IsSelfAdjoint A) (hred : _root_.LinearPMap.IsReducing A U)
     (hB : TauCeti.IsOddFor U B)
-    (hV : _root_.LinearPMap.IsReducing (TauCeti.LinearPMap.addBounded A B) V)
+    (hV : _root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V)
     (hUa : ∀ x : A.domain, (x : E) ∈ U →
       RCLike.re ⟪A x, (x : E)⟫_ℝ ≤ a * ‖(x : E)‖ ^ 2)
     (hUb : ∀ x : A.domain, (x : E) ∈ Uᗮ →

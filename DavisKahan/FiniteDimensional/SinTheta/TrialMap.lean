@@ -6,11 +6,12 @@ Authors: Jon Crall, GPT 5.6 High
 module
 
 public import ForTauCeti.Analysis.InnerProductSpace.Spectral.Subspace
-public import ForTauCeti.Analysis.InnerProductSpace.FrameFactorization
+public import TauCeti.Analysis.InnerProductSpace.Polar.Isometry
+public import ForTauCeti.Analysis.InnerProductSpace.RectangularSingularValues
 public import ForTauCeti.Analysis.InnerProductSpace.Residual.Ritz
 public import ForTauCeti.Analysis.InnerProductSpace.Residual.TrialMap
 public import ForTauCeti.Analysis.InnerProductSpace.Residual.AngleEmbedding
-public import ForTauCeti.Analysis.InnerProductSpace.Sylvester.Interval
+public import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.SinTheta.Basic
 
 /-!
 # Generalized finite-dimensional Davis--Kahan theorems
@@ -34,14 +35,15 @@ so their conditioning losses are visible in theorem statements.
 
 /-! ## Construction status
 
-The shared injective-trial-map coordinate layer now lives in
-`DavisKahan.FiniteDimensional.FrameFactorization`.  It provides the canonical rectangular
-polar factorization `X = Q T`, proves that `Q` is isometric with
-`range Q = range X`, and packages the positive Gram square root `T` as a
-linear equivalence.  It also proves `‖T⁻¹‖ ≤ ε⁻¹`, the corresponding
-right-ideal estimate for every rectangular UI norm, and the assembled
-frame-to-sine transport inequality
+TauCeti's finite polar factorization writes an injective rectangular trial map
+as `X = Q T`, with `Q = X.polarIsometry hX` and `T = X.operatorAbsEquiv hX`.
+The lower frame bound controls the inverse coordinate and its composition
+cost in a unitarily invariant seminorm. The assembled sine estimate is
 `ε * N (P_{Vᗮ} Q) ≤ N (P_{Vᗮ} X)`.
+
+The paper's frame and Gram lower-bound predicates were moved here from
+`ForTauCeti.Analysis.InnerProductSpace.FrameFactorization` (DKPS `b806b36`,
+Jon Crall and GPT 5.6 High, Kitware copyright, Apache-2.0).
 
 Theorem 6.1 is assembled below from this coordinate layer and the raw
 projected Sylvester identity.  The source-complete endpoints accept either
@@ -55,7 +57,6 @@ singular-value sequence.
 public section
 
 namespace TauCeti
-namespace DavisKahan.FiniteDimensional
 
 open scoped InnerProductSpace BigOperators Topology
 open Module (finrank)
@@ -66,16 +67,92 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
   [FiniteDimensional 𝕜 F]
 
+/-- A quantitative lower frame bound for a not-necessarily-isometric trial
+map.  Davis--Kahan's parameter `e` is this lower singular-value bound. -/
+@[expose]
+def LowerFrameBound (X : F →ₗ[𝕜] E) (ε : ℝ) : Prop :=
+  ∀ y, ε * ‖y‖ ≤ ‖X y‖
+
+/-- Davis--Kahan's Gram-operator lower bound
+`X⋆ X ≥ ε² I`, written as its quadratic-form inequality.
+
+The real part makes the definition uniform over `ℝ` and `ℂ`; for the positive
+Gram operator the quadratic form is real and equals `‖X y‖²`. -/
+def GramLowerBound (X : F →ₗ[𝕜] E) (ε : ℝ) : Prop :=
+  ∀ y, ε ^ 2 * ‖y‖ ^ 2 ≤
+    RCLike.re ⟪(X.adjoint ∘ₗ X) y, y⟫_𝕜
+
+/-- A nonnegative lower frame bound implies the corresponding Gram-operator
+quadratic-form bound. -/
+theorem LowerFrameBound.gramLowerBound {X : F →ₗ[𝕜] E} {ε : ℝ}
+    (hframe : LowerFrameBound X ε) (hε : 0 ≤ ε) :
+    GramLowerBound X ε := by
+  intro y
+  rw [re_inner_adjointCompSelf_self, ← mul_pow]
+  exact (sq_le_sq₀ (mul_nonneg hε (norm_nonneg y)) (norm_nonneg _)).2 (hframe y)
+
+/-- A Gram lower bound implies a norm lower bound for any sign of `ε`. -/
+theorem GramLowerBound.lowerFrameBound {X : F →ₗ[𝕜] E} {ε : ℝ}
+    (hgram : GramLowerBound X ε) :
+    LowerFrameBound X ε := by
+  intro y
+  by_cases hnonneg : 0 ≤ ε * ‖y‖
+  · have hy := hgram y
+    rw [re_inner_adjointCompSelf_self, ← mul_pow] at hy
+    exact (sq_le_sq₀ hnonneg (norm_nonneg _)).1 hy
+  · exact (le_of_not_ge hnonneg).trans (norm_nonneg _)
+
+/-- For a nonnegative parameter, the paper's Gram lower bound and the norm-form
+lower frame bound are equivalent. -/
+theorem lowerFrameBound_iff_gramLowerBound (X : F →ₗ[𝕜] E) {ε : ℝ}
+    (hε : 0 ≤ ε) :
+    LowerFrameBound X ε ↔ GramLowerBound X ε := by
+  constructor
+  · intro hframe
+    exact hframe.gramLowerBound hε
+  · intro hgram
+    exact hgram.lowerFrameBound
+
+omit [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] in
+/-- A positive lower frame bound implies injectivity. -/
+theorem LowerFrameBound.injective {X : F →ₗ[𝕜] E} {ε : ℝ}
+    (hframe : LowerFrameBound X ε) (hε : 0 < ε) :
+    Function.Injective X := by
+  intro x y hxy
+  have hmul : ε * ‖x - y‖ ≤ 0 := by
+    simpa [map_sub, hxy] using hframe (x - y)
+  have hnorm : ‖x - y‖ ≤ 0 := by
+    nlinarith [norm_nonneg (x - y)]
+  apply sub_eq_zero.mp
+  exact norm_eq_zero.mp (le_antisymm hnorm (norm_nonneg _))
+
+/-- A positive Gram lower bound implies injectivity. -/
+theorem GramLowerBound.injective {X : F →ₗ[𝕜] E} {ε : ℝ}
+    (hgram : GramLowerBound X ε) (hε : 0 < ε) :
+    Function.Injective X :=
+  (hgram.lowerFrameBound).injective hε
+
+omit [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] in
+/-- Put the positive frame bound in the form used by the inverse-modulus estimate. -/
+theorem LowerFrameBound.norm_le_inv_mul {X : F →ₗ[𝕜] E} {ε : ℝ}
+    (hframe : LowerFrameBound X ε) (hε : 0 < ε) (x : F) :
+    ‖x‖ ≤ ε⁻¹ * ‖X x‖ :=
+  (le_inv_mul_iff₀ hε).2 (hframe x)
+
+namespace DavisKahan.FiniteDimensional
+
 /-- The geometric sine block is the raw complementary trial block followed by
 the inverse frame coordinate. -/
-theorem complementaryTrialBlock_comp_trialGramSqrtEquiv_symm
+theorem complementaryTrialBlock_comp_operatorAbsEquiv_symm
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗ[𝕜] E) (hX : Function.Injective X) :
     complementaryTrialBlock U X ∘ₗ
-        (trialGramSqrtEquiv X hX).symm.toLinearMap =
-      sinThetaEmbedding U (orthonormalizedEmbedding X hX) := by
-  rw [complementaryTrialBlock, sinThetaEmbedding, LinearMap.comp_assoc,
-    trialMap_comp_trialGramSqrtEquiv_symm X hX]
+        (X.operatorAbsEquiv hX).symm.toLinearMap =
+      sinThetaEmbedding U (X.polarIsometry hX) := by
+  ext y
+  change Uᗮ.starProjection (X ((X.operatorAbsEquiv hX).symm y)) =
+    Uᗮ.starProjection (X.polarIsometry hX y)
+  rw [X.polarIsometry_apply hX]
 
 /-- Lower-frame transport from the raw complementary block to the canonical
 sine-angle map in every rectangular unitarily invariant norm. -/
@@ -84,14 +161,14 @@ theorem lowerFrame_mul_uiNorm_sinTheta_le_complementaryTrialBlock
     (U : Submodule 𝕜 E) [U.HasOrthogonalProjection]
     (X : F →ₗ[𝕜] E) (hX : Function.Injective X)
     {ε : ℝ} (hframe : LowerFrameBound X ε) (hε : 0 < ε) :
-    ε * N (sinThetaEmbedding U (orthonormalizedEmbedding X hX)) ≤
+    ε * N (sinThetaEmbedding U (X.polarIsometry hX)) ≤
       N (complementaryTrialBlock U X) := by
-  have hideal := uiNorm_comp_trialGramSqrtEquiv_symm_le
-    N X hX hframe hε (complementaryTrialBlock U X)
-  rw [complementaryTrialBlock_comp_trialGramSqrtEquiv_symm U X hX] at hideal
+  have hideal := N.map_comp_operatorAbsEquiv_symm_le (complementaryTrialBlock U X) hX
+    (hframe.norm_le_inv_mul hε)
+  rw [complementaryTrialBlock_comp_operatorAbsEquiv_symm U X hX] at hideal
   calc
-    ε * N (sinThetaEmbedding U (orthonormalizedEmbedding X hX)) ≤
-        ε * (N (complementaryTrialBlock U X) * ε⁻¹) :=
+    ε * N (sinThetaEmbedding U (X.polarIsometry hX)) ≤
+        ε * (ε⁻¹ * N (complementaryTrialBlock U X)) :=
       mul_le_mul_of_nonneg_left hideal hε.le
     _ = N (complementaryTrialBlock U X) := by
       field_simp [hε.ne']
@@ -103,7 +180,7 @@ The coordinate Rayleigh quotient `(X⋆X)⁻¹ X⋆ A X` is similar to this oper
 but is generally only self-adjoint for the Gram inner product. -/
 @[expose] noncomputable def generalizedCompression (A : E →ₗ[𝕜] E)
     (X : F →ₗ[𝕜] E) (hX : Function.Injective X) : F →ₗ[𝕜] F :=
-  compression A (orthonormalizedEmbedding X hX)
+  compression A (X.polarIsometry hX)
 
 /-- The whitened generalized compression is symmetric for a symmetric
 ambient operator.
@@ -114,7 +191,7 @@ ordinary-self-adjoint operator.
 theorem isSymmetric_generalizedCompression {A : E →ₗ[𝕜] E}
     (hA : A.IsSymmetric) (X : F →ₗ[𝕜] E) (hX : Function.Injective X) :
     (generalizedCompression A X hX).IsSymmetric := by
-  exact isSymmetric_compression hA (orthonormalizedEmbedding X hX)
+  exact hA.adjoint_conj (X.polarIsometry hX).toLinearMap
 
 /-- The interval/exterior spectral hypothesis for a generalized trial pair,
 in either orientation.
@@ -124,10 +201,8 @@ unwanted exact spectrum of `A` on `Vᗮ` outside the enlarged interval.  The
 second branch reverses those roles, as allowed in Davis--Kahan Theorem 6.1. -/
 def TrialComplementIntervalGap (M : F →ₗ[𝕜] F) (A : E →ₗ[𝕜] E)
     (V : Submodule 𝕜 E) (a b δ : ℝ) : Prop :=
-  (Module.End.PointSpectrumIn M ⊤ (Set.Icc a b) ∧
-      Module.End.PointSpectrumIn A Vᗮ {lam | lam ∉ Set.Ioo (a - δ) (b + δ)}) ∨
-    (Module.End.PointSpectrumIn A Vᗮ (Set.Icc a b) ∧
-      Module.End.PointSpectrumIn M ⊤ {lam | lam ∉ Set.Ioo (a - δ) (b + δ)})
+  Module.End.PointIntervalExteriorGap M ⊤ A Vᗮ a b δ ∨
+    Module.End.PointIntervalExteriorGap A Vᗮ M ⊤ a b δ
 
 /-- **Raw generalized sine-block residual estimate, every UI norm.**
 
@@ -139,64 +214,33 @@ theorem complementaryTrialBlock_residual_le_of_intervalGap
     {A : E →ₗ[𝕜] E} (hA : A.IsSymmetric)
     {V : Submodule 𝕜 E} [V.HasOrthogonalProjection] (hV : (V ∈ Module.End.invtSubmodule A))
     (X : F →ₗ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {a b δ : ℝ} (hδ : 0 < δ)
+    {a b δ : ℝ} (_hδ : 0 < δ)
     (hgap : TrialComplementIntervalGap M A V a b δ) :
     δ * N (complementaryTrialBlock V X) ≤ N (generalResidual A X M) := by
-  have hVperp : (Vᗮ ∈ Module.End.invtSubmodule A) :=
-      LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hV
-  let AV : Vᗮ →ₗ[𝕜] Vᗮ := A.restrict hVperp
-  let Y : F →ₗ[𝕜] Vᗮ :=
-    Vᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ X
-  let C : F →ₗ[𝕜] Vᗮ :=
-    Vᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ generalResidual A X M
-  let NV : UnitarilyInvariantSeminorm 𝕜 F Vᗮ :=
-    N.codomainIsometryTransport Vᗮ.subtypeₗᵢ
-  have hAV : AV.IsSymmetric := hA.restrict_invariant hVperp
-  have hgap' : UnorderedIntervalSylvesterGap AV M a b δ := by
-    rcases hgap with hforward | hreverse
-    · exact Or.inl ⟨hforward.1,
-        (pointSpectrumIn_restrict_iff A hVperp _).2 hforward.2⟩
-    · exact Or.inr ⟨
-        (pointSpectrumIn_restrict_iff A hVperp _).2 hreverse.1,
-        hreverse.2⟩
-  have hEq : AV ∘ₗ Y - Y ∘ₗ M = C := by
-    ext x
+  rcases hgap with hforward | hreverse
+  · have hbound := N.mul_map_starProjection_comp_le_map_sylvester_apply
+      (A := A.toContinuousLinearMap) (M := M.toContinuousLinearMap) hA hM
+      ((Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp hV)
+      hforward X.toContinuousLinearMap
+    rw [ContinuousLinearMap.sylvester_apply] at hbound
+    exact hbound
+  · have hVperp := (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp
+      (LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hV)
+    let Y := Vᗮ.starProjection ∘L X.toContinuousLinearMap
+    have hbound := N.mul_map_le_map_sylvester_apply_of_pointIntervalExteriorGap_of_mem
+      (A := A.toContinuousLinearMap) (B := M.toContinuousLinearMap) hA hM hVperp
+      (fun _ _ ↦ Submodule.mem_top) hreverse (X := Y)
+      (fun y ↦ Vᗮ.starProjection_apply_mem (X y))
+      (fun y hy ↦ by simp_all [Submodule.top_orthogonal_eq_bot])
+    rw [ContinuousLinearMap.sylvester_apply] at hbound
+    change δ * N (complementaryTrialBlock V X) ≤
+      N (A ∘ₗ complementaryTrialBlock V X - complementaryTrialBlock V X ∘ₗ M) at hbound
     have hred := (hA.isReducing_iff_mem_invtSubmodule V).mpr hV
-    have hx := LinearMap.congr_fun
-      (hred.sylvester_starProjection_orthogonal_comp X M) x
-    change A (Vᗮ.starProjection (X x)) - Vᗮ.starProjection (X (M x)) =
-      Vᗮ.starProjection (generalResidual A X M x)
-    exact hx
-  have hY : NV Y = N (complementaryTrialBlock V X) := by
-    change N (Vᗮ.subtypeₗᵢ.toLinearMap ∘ₗ Y) =
-      N (complementaryTrialBlock V X)
-    congr 1
-  have hC : NV C =
-      N (Vᗮ.starProjection.toLinearMap ∘ₗ generalResidual A X M) := by
-    change N (Vᗮ.subtypeₗᵢ.toLinearMap ∘ₗ C) =
-      N (Vᗮ.starProjection.toLinearMap ∘ₗ generalResidual A X M)
-    congr 1
-  have hproj : ‖(Vᗮ.starProjection.toLinearMap).toContinuousLinearMap‖ ≤ 1 := by
-    refine (Vᗮ.starProjection.toLinearMap).toContinuousLinearMap.opNorm_le_bound
-      zero_le_one fun x => ?_
-    change ‖Vᗮ.starProjection x‖ ≤ 1 * ‖x‖
-    simpa using Vᗮ.norm_starProjection_apply_le x
-  have hC_le : NV C ≤ N (generalResidual A X M) := by
-    rw [hC]
-    calc
-      N (Vᗮ.starProjection.toLinearMap ∘ₗ generalResidual A X M)
-          ≤ ‖(Vᗮ.starProjection.toLinearMap).toContinuousLinearMap‖ *
-              N (generalResidual A X M) :=
-        N.map_comp_le_left _ _ (c :=
-          ‖(Vᗮ.starProjection.toLinearMap).toContinuousLinearMap‖)
-          (fun x => (Vᗮ.starProjection.toLinearMap).toContinuousLinearMap.le_opNorm x)
-      _ ≤ 1 * N (generalResidual A X M) :=
-        mul_le_mul_of_nonneg_right hproj (apply_nonneg N _)
-      _ = N (generalResidual A X M) := one_mul _
-  have hSylvester :=
-    uiNorm_sylvester_le_of_unorderedIntervalGap NV hAV hM hδ hgap' hEq
-  rw [hY] at hSylvester
-  exact hSylvester.trans hC_le
+    have hEq : A ∘ₗ complementaryTrialBlock V X - complementaryTrialBlock V X ∘ₗ M =
+        Vᗮ.starProjection.toLinearMap ∘ₗ generalResidual A X M :=
+      hred.sylvester_starProjection_orthogonal_comp X M
+    rw [hEq] at hbound
+    exact hbound.trans (N.map_starProjection_comp_le Vᗮ (generalResidual A X M))
 
 /-- **Davis--Kahan Theorem 6.1, source-complete interval/exterior form.**
 
@@ -213,7 +257,7 @@ theorem generalizedSinTheta_residual_le_of_intervalGap
     (hframe : LowerFrameBound X ε)
     (hgap : TrialComplementIntervalGap M A V a b δ) :
     δ * ε * N (sinThetaEmbedding V
-      (orthonormalizedEmbedding X (hframe.injective hε))) ≤
+      (X.polarIsometry (hframe.injective hε))) ≤
       N (generalResidual A X M) := by
   have htransport := lowerFrame_mul_uiNorm_sinTheta_le_complementaryTrialBlock
     N V X (hframe.injective hε) hframe hε
@@ -221,9 +265,9 @@ theorem generalizedSinTheta_residual_le_of_intervalGap
     N hA hV X hM hδ hgap
   calc
     δ * ε * N (sinThetaEmbedding V
-        (orthonormalizedEmbedding X (hframe.injective hε))) =
+        (X.polarIsometry (hframe.injective hε))) =
         δ * (ε * N (sinThetaEmbedding V
-          (orthonormalizedEmbedding X (hframe.injective hε)))) := by ring
+          (X.polarIsometry (hframe.injective hε)))) := by ring
     _ ≤ δ * N (complementaryTrialBlock V X) :=
       mul_le_mul_of_nonneg_left htransport hδ.le
     _ ≤ N (generalResidual A X M) := hraw
@@ -243,7 +287,7 @@ theorem generalizedSinTheta_residual_le_of_gramLowerBound
     (hgram : GramLowerBound X ε)
     (hgap : TrialComplementIntervalGap M A V a b δ) :
     δ * ε * N (sinThetaEmbedding V
-      (orthonormalizedEmbedding X (hgram.injective hε))) ≤
+      (X.polarIsometry (hgram.injective hε))) ≤
       N (generalResidual A X M) := by
   exact generalizedSinTheta_residual_le_of_intervalGap
     N hA hV X hM hδ hε (hgram.lowerFrameBound) hgap
@@ -266,12 +310,12 @@ theorem generalizedSinTheta0_residual_le_of_gramLowerBound
     (sinTheta0 : F →ₗ[𝕜] E)
     (hsin : sinTheta0.singularValues =
       (sinThetaEmbedding V
-        (orthonormalizedEmbedding X (hgram.injective hε))).singularValues) :
+        (X.polarIsometry (hgram.injective hε))).singularValues) :
     δ * ε * N sinTheta0 ≤ N (generalResidual A X M) := by
   have hcanonical := generalizedSinTheta_residual_le_of_gramLowerBound
     N hA hV X hM hδ hε hgram hgap
   have hnorm : N sinTheta0 = N (sinThetaEmbedding V
-      (orthonormalizedEmbedding X (hgram.injective hε))) :=
+      (X.polarIsometry (hgram.injective hε))) :=
     N.map_eq_of_singularValues_eq hsin
   rw [hnorm]
   exact hcanonical
@@ -292,15 +336,15 @@ theorem generalizedSinTheta_residual_le
     (hframe : LowerFrameBound X ε)
     (hMspec : Module.End.PointSpectrumIn M ⊤ (Set.Icc a b))
     (hAspec : Module.End.PointSpectrumIn A Vᗮ {lam | lam ∉ Set.Ioo (a - δ) (b + δ)}) :
-    δ * ε * N (sinThetaEmbedding V (orthonormalizedEmbedding X hX)) ≤
+    δ * ε * N (sinThetaEmbedding V (X.polarIsometry hX)) ≤
       N (generalResidual A X M) := by
   have htransport := lowerFrame_mul_uiNorm_sinTheta_le_complementaryTrialBlock
     N V X hX hframe hε
   have hraw := complementaryTrialBlock_residual_le_of_intervalGap
     N hA hV X hM hδ (Or.inl ⟨hMspec, hAspec⟩)
   calc
-    δ * ε * N (sinThetaEmbedding V (orthonormalizedEmbedding X hX)) =
-        δ * (ε * N (sinThetaEmbedding V (orthonormalizedEmbedding X hX))) := by ring
+    δ * ε * N (sinThetaEmbedding V (X.polarIsometry hX)) =
+        δ * (ε * N (sinThetaEmbedding V (X.polarIsometry hX))) := by ring
     _ ≤ δ * N (complementaryTrialBlock V X) :=
       mul_le_mul_of_nonneg_left htransport hδ.le
     _ ≤ N (generalResidual A X M) := hraw

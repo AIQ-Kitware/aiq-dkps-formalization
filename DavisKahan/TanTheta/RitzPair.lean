@@ -146,7 +146,7 @@ theorem ofReducesSubspace (h : _root_.LinearPMap.IsReducing A V) :
             + ⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ = x := by
       apply Subtype.ext
       show V.starProjection ((x : H)) + Vᗮ.starProjection ((x : H)) = (x : H)
-      rw [Submodule.starProjection_orthogonal_apply]
+      rw [Submodule.starProjection_orthogonal_val]
       abel
     have hmap : A x = A ⟨V.starProjection ((x : H)), hVdom⟩
         + A ⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ := by
@@ -159,7 +159,7 @@ theorem ofReducesSubspace (h : _root_.LinearPMap.IsReducing A V) :
       h.isInvariant_orthogonal.apply_mem _ (Vᗮ.starProjection_apply_mem _)
     rw [hmap, map_add]
     have h0 : Vᗮ.starProjection (A (⟨V.starProjection ((x : H)), hVdom⟩ : A.domain)) = 0 := by
-      rw [Submodule.starProjection_orthogonal_apply,
+      rw [Submodule.starProjection_orthogonal_val,
         Submodule.starProjection_eq_self_iff.mpr hinV, sub_self]
     have h1 : Vᗮ.starProjection (A (⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ : A.domain))
         = A ⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ :=
@@ -189,26 +189,26 @@ perturbed operator or to Davis--Kahan. -/
 theorem reflection_commutes_of_reducesSubspace
     {T : H →ₗ.[𝕜] H} {V : Submodule 𝕜 H} [V.HasOrthogonalProjection]
     (h : _root_.LinearPMap.IsReducing T V) :
-    ∃ hmaps : TauCeti.LinearPMap.MapsDomainTo T T (V.reflectionOperator),
+    ∃ hmaps : TauCeti.LinearPMap.MapsDomainTo T T ((V.reflection : H →L[𝕜] H)),
       ∀ x : T.domain,
-        T ⟨V.reflectionOperator ((x : H)), hmaps x⟩
-          = V.reflectionOperator (T x) := by
+        T ⟨(V.reflection : H →L[𝕜] H) ((x : H)), hmaps x⟩
+          = (V.reflection : H →L[𝕜] H) (T x) := by
   have hzeroV : ∀ z : H, z ∈ Vᗮ → V.starProjection z = 0 := by
     intro z hz
-    have hs := Submodule.starProjection_orthogonal_apply (U := V) z
+    have hs := Submodule.starProjection_orthogonal_val (K := V) z
     rw [Submodule.starProjection_eq_self_iff.mpr hz] at hs
     exact sub_eq_self.mp hs.symm
   have hzeroVp : ∀ z : H, z ∈ V → Vᗮ.starProjection z = 0 := by
     intro z hz
-    rw [Submodule.starProjection_orthogonal_apply,
+    rw [Submodule.starProjection_orthogonal_val,
       Submodule.starProjection_eq_self_iff.mpr hz, sub_self]
-  have hrefl : ∀ y : H, V.reflectionOperator y
+  have hrefl : ∀ y : H, (V.reflection : H →L[𝕜] H) y
       = V.starProjection y - Vᗮ.starProjection y := by
     intro y
-    rw [Submodule.starProjection_orthogonal_apply,
-      Submodule.reflectionOperator_apply, two_smul]
+    rw [Submodule.starProjection_orthogonal_val,
+      Submodule.reflection_apply_smul, two_smul]
     abel
-  have hmaps : TauCeti.LinearPMap.MapsDomainTo T T (V.reflectionOperator) := by
+  have hmaps : TauCeti.LinearPMap.MapsDomainTo T T ((V.reflection : H →L[𝕜] H)) := by
     intro x
     rw [hrefl]
     exact T.domain.sub_mem (h.starProjection_mem_domain x.property)
@@ -222,10 +222,10 @@ theorem reflection_commutes_of_reducesSubspace
           + ⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ = x := by
     apply Subtype.ext
     show V.starProjection ((x : H)) + Vᗮ.starProjection ((x : H)) = (x : H)
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     abel
   have hsplit :
-      (⟨V.reflectionOperator ((x : H)), hmaps x⟩ : T.domain)
+      (⟨(V.reflection : H →L[𝕜] H) ((x : H)), hmaps x⟩ : T.domain)
           = (⟨V.starProjection ((x : H)), hVdom⟩ : T.domain)
             - ⟨Vᗮ.starProjection ((x : H)), hVpdom⟩ := by
     apply Subtype.ext
@@ -253,19 +253,19 @@ theorem reflection_commutes_of_reducesSubspace
 
 /-- **The reflection in `V` intertwines the perturbed operator.**
 
-The domain-aware statement that `V.reflectionOperator` maps `A`'s domain into
+The domain-aware statement that `(V.reflection : H →L[𝕜] H)` maps `A`'s domain into
 itself and that reflecting commutes with `A + B` on that domain.  Self-adjointness
 and involutivity of the reflection are *not* fields: they hold for every
 subspace. -/
 structure ReflectionIntertwines (A : H →ₗ.[𝕜] H) (B : H →L[𝕜] H)
     (V : Submodule 𝕜 H) [V.HasOrthogonalProjection] where
   /-- The reflection preserves the domain of `A`. -/
-  mapsDomain : TauCeti.LinearPMap.MapsDomainTo A A (V.reflectionOperator)
+  mapsDomain : TauCeti.LinearPMap.MapsDomainTo A A ((V.reflection : H →L[𝕜] H))
   /-- Reflecting commutes with the perturbed operator on the domain. -/
   commutes : ∀ x : A.domain,
-    A ⟨V.reflectionOperator (x : H), mapsDomain x⟩ +
-        B (V.reflectionOperator (x : H))
-      = V.reflectionOperator (A x) + V.reflectionOperator (B (x : H))
+    A ⟨(V.reflection : H →L[𝕜] H) (x : H), mapsDomain x⟩ +
+        B ((V.reflection : H →L[𝕜] H) (x : H))
+      = (V.reflection : H →L[𝕜] H) (A x) + (V.reflection : H →L[𝕜] H) (B (x : H))
 
 namespace ReflectionIntertwines
 
@@ -276,26 +276,23 @@ omit [CompleteSpace H] in
 /-- **A subspace that reduces the perturbed operator gives a reflection
 intertwiner.**
 
-`_root_.LinearPMap.IsReducing (A.addBounded B) V` is the generic vocabulary
+`_root_.LinearPMap.IsReducing (B.toLinearMap +ᵥ A) V` is the generic vocabulary
 for "`V` reduces `A + B`", and `A + B` has exactly `A`'s domain, so the reflection
 `2 P_V - 1` preserves that domain.  Commutation is
 `TauCeti.DavisKahan.reflection_commutes_of_reducesSubspace` read through
-`addBounded_apply`.
+`LinearPMap.vadd_apply`.
 
 This is the bridge that keeps the source theorem free of a competing reduction
 vocabulary: a caller holding a `_root_.LinearPMap.IsReducing` -- from a spectral subspace of the
 perturbed operator, say -- constructs nothing by hand. -/
 theorem ofReducesSubspace
     (h : _root_.LinearPMap.IsReducing
-      (TauCeti.LinearPMap.addBounded A B) V) :
+      (B.toLinearMap +ᵥ A) V) :
     ReflectionIntertwines A B V := by
   obtain ⟨hmaps, hcomm⟩ := reflection_commutes_of_reducesSubspace h
   refine ⟨hmaps, fun x => ?_⟩
-  have hx := hcomm x
-  simp only [TauCeti.LinearPMap.addBounded_apply] at hx
-  refine hx.trans ?_
-  have hsplit : ((TauCeti.LinearPMap.addBounded A B) x : H) = A x + B ((x : H)) := rfl
-  rw [hsplit, map_add]
+  simpa only [_root_.LinearPMap.vadd_apply, ContinuousLinearMap.coe_coe, map_add, add_comm]
+    using hcomm x
 
 end ReflectionIntertwines
 

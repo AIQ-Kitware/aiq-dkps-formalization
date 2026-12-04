@@ -110,7 +110,7 @@ theorem complementProjection_comp_subtypeL :
     Vᗮ.starProjection ∘L (V.subtypeL : V →L[𝕜] H) = 0 := by
   ext v
   change Vᗮ.starProjection (v : H) = 0
-  rw [Submodule.starProjection_orthogonal_apply,
+  rw [Submodule.starProjection_orthogonal_val,
     Submodule.starProjection_eq_self_iff.mpr v.property, sub_self]
 
 /-- The off-diagonal block only sees the residual: `P_{Vᗮ} A P_V = P_{Vᗮ} R E₀*`.
@@ -204,8 +204,7 @@ theorem starProjection_apply_eq_trialCompression_adjoint
     V.starProjection (A x) =
       (trialCompression V M R).adjoint (x : H) := by
   refine ext_inner_left 𝕜 fun y => ?_
-  have hsym := (TauCeti.LinearPMap.isSymmetric_iff _).mp
-    (TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hA)
+  have hsym := hA.isFormalAdjoint
     (⟨V.starProjection y, starProjection_mem_domain hVdom y⟩ : A.domain) x
   calc ⟪y, V.starProjection (A x)⟫_𝕜
       = ⟪V.starProjection y, A x⟫_𝕜 := by
@@ -248,7 +247,7 @@ theorem trialOffDiagonalBlock_sub_adjoint_apply
     simp only [ContinuousLinearMap.comp_apply] at h
     unfold trialOffDiagonalBlock
     simp only [ContinuousLinearMap.comp_apply, h,
-      Submodule.starProjection_orthogonal_apply]
+      Submodule.starProjection_orthogonal_val]
   have hXadj : (trialOffDiagonalBlock V M R).adjoint y =
       (trialCompression V M R).adjoint y -
         V.starProjection (trialCompression V M R y) := by
@@ -263,7 +262,7 @@ theorem trialOffDiagonalBlock_sub_adjoint_apply
       Submodule.starProjection_eq_self_iff.mpr (V.starProjection_apply_mem z)
     rw [trialOffDiagonalBlock_adjoint]
     simp only [ContinuousLinearMap.comp_apply,
-      Submodule.starProjection_orthogonal_apply, map_sub]
+      Submodule.starProjection_orthogonal_val, map_sub]
     rw [h1, ← hcomm, hidem]
   rw [hX, hXadj]
   abel
@@ -279,12 +278,12 @@ private theorem proj_proj (U : Submodule 𝕜 H) [U.HasOrthogonalProjection] (z 
 omit [CompleteSpace H] in
 private theorem projPerp_proj (U : Submodule 𝕜 H) [U.HasOrthogonalProjection]
     (z : H) : Uᗮ.starProjection (U.starProjection z) = 0 := by
-  rw [Submodule.starProjection_orthogonal_apply, proj_proj, sub_self]
+  rw [Submodule.starProjection_orthogonal_val, proj_proj, sub_self]
 
 omit [CompleteSpace H] in
 private theorem proj_projPerp (U : Submodule 𝕜 H) [U.HasOrthogonalProjection]
     (z : H) : U.starProjection (Uᗮ.starProjection z) = 0 := by
-  rw [Submodule.starProjection_orthogonal_apply, map_sub, proj_proj, sub_self]
+  rw [Submodule.starProjection_orthogonal_val, map_sub, proj_proj, sub_self]
 
 private theorem trialOffDiagonalBlock_apply (z : H) :
     trialOffDiagonalBlock V M R z =
@@ -334,8 +333,8 @@ theorem reflectionDefect_trialOffDiagonalPart :
 /-- The reflection through the trial subspace preserves the domain. -/
 theorem reflectionOperator_mem_domain
     (hVdom : ∀ v : V, (v : H) ∈ A.domain) (x : A.domain) :
-    V.reflectionOperator (x : H) ∈ A.domain := by
-  rw [Submodule.reflectionOperator_apply]
+    (V.reflection : H →L[𝕜] H) (x : H) ∈ A.domain := by
+  rw [Submodule.reflection_apply_smul]
   exact A.domain.sub_mem (A.domain.smul_mem _ (starProjection_mem_domain hVdom _))
     x.property
 
@@ -349,57 +348,57 @@ theorem trialReflection_intertwines
     (hVdom : ∀ v : V, (v : H) ∈ A.domain)
     (hres : ∀ v : V, A ⟨(v : H), hVdom v⟩ = R v + ((M v : V) : H))
     (x : A.domain) :
-    (TauCeti.LinearPMap.addBounded A ((-2 : 𝕜) • trialOffDiagonalPart V M R))
-        ⟨V.reflectionOperator (x : H), reflectionOperator_mem_domain hVdom x⟩ =
-      V.reflectionOperator (A x) := by
+    (((-2 : 𝕜) • trialOffDiagonalPart V M R).toLinearMap +ᵥ A)
+        ⟨(V.reflection : H →L[𝕜] H) (x : H), reflectionOperator_mem_domain hVdom x⟩ =
+      (V.reflection : H →L[𝕜] H) (A x) := by
   -- the reflected vector, as a domain element
   have hsplit :
-      (⟨V.reflectionOperator (x : H), reflectionOperator_mem_domain hVdom x⟩ :
+      (⟨(V.reflection : H →L[𝕜] H) (x : H), reflectionOperator_mem_domain hVdom x⟩ :
           A.domain) =
         (2 : 𝕜) • (⟨V.starProjection (x : H),
           starProjection_mem_domain hVdom (x : H)⟩ : A.domain) - x := by
     apply Subtype.ext
-    simp [Submodule.reflectionOperator_apply V (x : H)]
-  have hadd : (TauCeti.LinearPMap.addBounded A ((-2 : 𝕜) • trialOffDiagonalPart V M R))
-        ⟨V.reflectionOperator (x : H), reflectionOperator_mem_domain hVdom x⟩ =
+    simp [Submodule.reflection_apply_smul V (x : H)]
+  have hadd : (((-2 : 𝕜) • trialOffDiagonalPart V M R).toLinearMap +ᵥ A)
+        ⟨(V.reflection : H →L[𝕜] H) (x : H), reflectionOperator_mem_domain hVdom x⟩ =
       A
-          ⟨V.reflectionOperator (x : H), reflectionOperator_mem_domain hVdom x⟩ +
-        ((-2 : 𝕜) • trialOffDiagonalPart V M R) (V.reflectionOperator (x : H)) :=
-    rfl
+          ⟨(V.reflection : H →L[𝕜] H) (x : H), reflectionOperator_mem_domain hVdom x⟩ +
+        ((-2 : 𝕜) • trialOffDiagonalPart V M R) ((V.reflection : H →L[𝕜] H) (x : H)) :=
+    add_comm _ _
   have h1 : A
-        ⟨V.reflectionOperator (x : H), reflectionOperator_mem_domain hVdom x⟩ =
+        ⟨(V.reflection : H →L[𝕜] H) (x : H), reflectionOperator_mem_domain hVdom x⟩ =
       (2 : 𝕜) • trialCompression V M R (x : H) - A x := by
     rw [hsplit, LinearPMap.map_sub, LinearPMap.map_smul,
       apply_starProjection_eq_trialCompression hVdom hres (x : H)]
-  have h2 : V.reflectionOperator (A x) =
+  have h2 : (V.reflection : H →L[𝕜] H) (A x) =
       (2 : 𝕜) • (trialCompression V M R).adjoint (x : H) - A x := by
-    rw [Submodule.reflectionOperator_apply,
+    rw [Submodule.reflection_apply_smul,
       starProjection_apply_eq_trialCompression_adjoint hA hVdom hres x]
-  have hPrefl : V.starProjection (V.reflectionOperator (x : H)) =
+  have hPrefl : V.starProjection ((V.reflection : H →L[𝕜] H) (x : H)) =
       V.starProjection (x : H) := by
-    rw [Submodule.reflectionOperator_apply, map_sub, map_smul, proj_proj V]
+    rw [Submodule.reflection_apply_smul, map_sub, map_smul, proj_proj V]
     module
-  have hQrefl : Vᗮ.starProjection (V.reflectionOperator (x : H)) =
+  have hQrefl : Vᗮ.starProjection ((V.reflection : H →L[𝕜] H) (x : H)) =
       -Vᗮ.starProjection (x : H) := by
-    rw [Submodule.reflectionOperator_apply, map_sub, map_smul, projPerp_proj V]
+    rw [Submodule.reflection_apply_smul, map_sub, map_smul, projPerp_proj V]
     module
-  have hXrefl : trialOffDiagonalBlock V M R (V.reflectionOperator (x : H)) =
+  have hXrefl : trialOffDiagonalBlock V M R ((V.reflection : H →L[𝕜] H) (x : H)) =
       trialOffDiagonalBlock V M R (x : H) := by
     rw [trialOffDiagonalBlock_apply, hPrefl, ← trialOffDiagonalBlock_apply]
   have hXadjrefl :
-      (trialOffDiagonalBlock V M R).adjoint (V.reflectionOperator (x : H)) =
+      (trialOffDiagonalBlock V M R).adjoint ((V.reflection : H →L[𝕜] H) (x : H)) =
         -(trialOffDiagonalBlock V M R).adjoint (x : H) := by
     rw [trialOffDiagonalBlock_adjoint_apply, hQrefl, map_neg, map_neg,
       ← trialOffDiagonalBlock_adjoint_apply]
-  have hdefect : trialOffDiagonalPart V M R (V.reflectionOperator (x : H)) =
+  have hdefect : trialOffDiagonalPart V M R ((V.reflection : H →L[𝕜] H) (x : H)) =
       trialCompression V M R (x : H) -
         (trialCompression V M R).adjoint (x : H) := by
-    show trialOffDiagonalBlock V M R (V.reflectionOperator (x : H)) +
-      (trialOffDiagonalBlock V M R).adjoint (V.reflectionOperator (x : H)) = _
+    show trialOffDiagonalBlock V M R ((V.reflection : H →L[𝕜] H) (x : H)) +
+      (trialOffDiagonalBlock V M R).adjoint ((V.reflection : H →L[𝕜] H) (x : H)) = _
     rw [hXrefl, hXadjrefl, ← sub_eq_add_neg,
       trialOffDiagonalBlock_sub_adjoint_apply hA hVdom hres (x : H)]
   have h3 : ((-2 : 𝕜) • trialOffDiagonalPart V M R)
-        (V.reflectionOperator (x : H)) =
+        ((V.reflection : H →L[𝕜] H) (x : H)) =
       (2 : 𝕜) • (trialCompression V M R).adjoint (x : H) -
         (2 : 𝕜) • trialCompression V M R (x : H) := by
     rw [smul_apply, hdefect]

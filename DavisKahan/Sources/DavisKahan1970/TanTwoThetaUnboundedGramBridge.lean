@@ -16,8 +16,13 @@ public import DavisKahan.InfiniteDimensional.DoubleAngle
 public import DavisKahan.Geometry.Polar.DirectRotation
 public import ForTauCeti.Analysis.SpecialFunctions.TanArcsin
 public import DavisKahan.Sources.DavisKahan1970.Ideals.SpectralSelection
+import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Isometry
 
 public section
+
+open ContinuousLinearMap (toPointwiseConvergenceCLM)
+open scoped Topology
+open Filter
 
 open TauCeti.DavisKahan.Angle
 
@@ -273,12 +278,12 @@ own double-angle representative. -/
 theorem blockCompression_mul_reflectionOperator
     (Ω Γ : Submodule 𝕜 G) [Ω.HasOrthogonalProjection] [Γ.HasOrthogonalProjection]
     (K : G →L[𝕜] G) :
-    blockCompression Ω Γ (K * Γ.reflectionOperator)
+    blockCompression Ω Γ (K * (Γ.reflection : G →L[𝕜] G))
       = blockCompression Ω Γ K := by
   ext x
   simp only [blockCompression, ContinuousLinearMap.coe_comp, Function.comp_apply,
     mul_apply_eq_comp, Submodule.subtypeL_apply]
-  rw [Submodule.reflectionOperator_apply_of_mem Γ x.2]
+  rw [LinearIsometryEquiv.coe_coe'', Submodule.reflection_mem_subspace_eq_self x.2]
 
 /-- **A `Γ → Γᗮ` compression only sees the `Γᗮ ← Γ` block of a diagonal pair.**
 
@@ -523,18 +528,11 @@ In particular each principal angle is counted **once**, as the directed
 statement requires -- the ambient `unboundedReflectionTangent U J_V` counts it
 twice, which is why the directed clause must not be routed through it. -/
 theorem hasSameApproximationNumbers_reflectionSineCorner_sinTwoThetaIdealBlock :
-    (reflectionSineCorner U V.reflectionOperator).SameSingularValues
+    (reflectionSineCorner U (V.reflection : H →L[ℂ] H)).SameSingularValues
       (DavisKahan.sinTwoThetaIdealBlock U V) := by
-  set J : H →L[ℂ] H := V.reflectionOperator with hJdef
+  set J : H →L[ℂ] H := (V.reflection : H →L[ℂ] H) with hJdef
   have hJsa : IsSelfAdjoint J :=
-    TauCeti.DavisKahanExt.isSelfAdjoint_reflectionOperator V
-  have hJ2 : J * J = 1 := TauCeti.DavisKahan.reflectionOperator_mul_self_complex V
-  have hJJ : ∀ x, J (J x) = x := fun x => by
-    have h := congrArg (fun T : H →L[ℂ] H => T x) hJ2
-    simpa using h
-  have hJnorm : ‖J‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
-      rw [TauCeti.norm_apply_of_isSelfAdjoint_of_mul_self hJsa hJ2, one_mul]
+    Submodule.isSelfAdjoint_reflection V
   -- the corner, extended to the ambient space
   have hamb : Uᗮ.subtypeL ∘L reflectionSineCorner U J ∘L U.subtypeL.adjoint
       = Uᗮ.starProjection ∘L J ∘L U.starProjection := by
@@ -559,26 +557,27 @@ theorem hasSameApproximationNumbers_reflectionSineCorner_sinTwoThetaIdealBlock :
     rw [Submodule.reflection_symm]
     ext x
     simp only [ContinuousLinearMap.comp_apply, hJdef,
-      Submodule.reflectionOperator_apply_eq_reflection,
+      LinearIsometryEquiv.coe_coe'',
       LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
   apply (ContinuousLinearMap.sameSingularValues_iff _ _).mpr
   intro n
-  apply NNReal.eq
-  calc ((reflectionSineCorner U J).singularValue n : ℝ)
-      = ((Uᗮ.subtypeL ∘L reflectionSineCorner U J ∘L
-          U.subtypeL.adjoint).singularValue n : ℝ) :=
-        ((congrArg NNReal.toReal ((ContinuousLinearMap.sameSingularValues_iff _ _).mp
+  calc (reflectionSineCorner U J).singularValue n
+      = (Uᗮ.subtypeL ∘L reflectionSineCorner U J ∘L U.subtypeL.adjoint).singularValue n :=
+        ((ContinuousLinearMap.sameSingularValues_iff _ _).mp
           (ContinuousLinearMap.sameSingularValues_ambientSubspaceBlock U Uᗮ
-            (reflectionSineCorner U J)) n))).symm
-    _ = ((Uᗮ.starProjection ∘L J ∘L U.starProjection).singularValue n : ℝ) := by
-        rw [hamb]
-    _ = ((U.starProjection ∘L J ∘L Uᗮ.starProjection).singularValue n : ℝ) := by
+            (reflectionSineCorner U J)) n).symm
+    _ = (Uᗮ.starProjection ∘L J ∘L U.starProjection).singularValue n := by rw [hamb]
+    _ = (U.starProjection ∘L J ∘L Uᗮ.starProjection).singularValue n := by
         rw [← hstar, ContinuousLinearMap.star_eq_adjoint,
           ContinuousLinearMap.singularValue_adjoint]
-    _ = (((U.starProjection ∘L J ∘L Uᗮ.starProjection) ∘L J).singularValue n : ℝ) :=
-        ((congrArg NNReal.toReal ((ContinuousLinearMap.sameSingularValues_iff _ _).mp
-          (ContinuousLinearMap.sameSingularValues_comp_right hJnorm hJnorm hJJ) n))).symm
-    _ = ((DavisKahan.sinTwoThetaIdealBlock U V).singularValue n : ℝ) := by rw [hblock]
+    _ = ((U.starProjection ∘L J ∘L Uᗮ.starProjection) ∘L J).singularValue n := by
+        let h : H →L[ℂ] H := U.starProjection ∘L J ∘L Uᗮ.starProjection
+        have hs := h.singularValue_comp_linearIsometryEquiv V.reflection
+          (LinearIsometryEquiv.refl ℂ H) n
+        change (ContinuousLinearMap.id ℂ H ∘L h ∘L J).singularValue n = h.singularValue n at hs
+        rw [ContinuousLinearMap.id_comp] at hs
+        exact hs.symm
+    _ = (DavisKahan.sinTwoThetaIdealBlock U V).singularValue n := by rw [hblock]
 
 end IdealBlockBridge
 
@@ -683,11 +682,9 @@ theorem isSelfAdjoint_cutoffCorner (Ω : TauCeti.BoundedCutoff A U τ) :
 *every* `BoundedCutoff`, so no consumer of `cutoffCorner` has to ask for it as a
 hypothesis. -/
 theorem isOrthogonalProjectionMap_cutoffCorner (Ω : TauCeti.BoundedCutoff A U τ) :
-    TauCeti.ApproximationNumber.IsOrthogonalProjectionMap (cutoffCorner Ω) := by
-  refine ⟨?_, ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp
-    (isSelfAdjoint_cutoffCorner Ω)⟩
-  rw [← ContinuousLinearMap.mul_def]
-  exact (isIdempotentElem_cutoffCorner Ω).eq
+    (cutoffCorner Ω).toLinearMap.IsSymmetricProjection := by
+  exact ⟨ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.mpr (isIdempotentElem_cutoffCorner Ω),
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp (isSelfAdjoint_cutoffCorner Ω)⟩
 
 end ScalarGenericCutoff
 
@@ -748,9 +745,10 @@ full trial subspace. -/
 theorem tendsto_sum_tanArcsin_approximationNumber_reflectionSineCorner_comp
     (hS1 : ‖U.offDiagBlock Z‖ < 1)
     {ι : Type*} {P : ι → U →L[ℂ] U} {l : Filter ι}
-    (hPproj : ∀ i, TauCeti.ApproximationNumber.IsOrthogonalProjectionMap (P i))
-    (hP : TauCeti.ApproximationNumber.StronglyTendsto P l
-      (ContinuousLinearMap.id ℂ U))
+    (hPproj : ∀ i, (P i).toLinearMap.IsSymmetricProjection)
+    (hP : Tendsto
+      (toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) U U ∘ P) l
+      (𝓝 (toPointwiseConvergenceCLM ℂ (RingHom.id ℂ) U U (ContinuousLinearMap.id ℂ U))))
     (k : ℕ) :
     Filter.Tendsto
       (fun i => ∑ n ∈ Finset.range k, Real.tan (Real.arcsin
@@ -764,7 +762,7 @@ theorem tendsto_sum_tanArcsin_approximationNumber_reflectionSineCorner_comp
     lt_of_le_of_lt ((NNReal.coe_le_coe.mpr (ContinuousLinearMap.singularValue_le_nnnorm _ n)))
       (lt_of_le_of_lt norm_reflectionSineCorner_le hS1)
   exact (TanArcsin.continuousAt_tanArcsin h0 h1).tendsto.comp
-    (TauCeti.ApproximationNumber.approximationSingularValue_comp_strongProjection_tendsto_complex
+    (TauCeti.ApproximationNumber.approximationSingularValue_comp_strongProjection_tendsto
       hPproj hP n (reflectionSineCorner U Z))
 
 end

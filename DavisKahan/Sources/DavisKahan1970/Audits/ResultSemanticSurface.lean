@@ -333,7 +333,8 @@ calculus: the real calculus on `E →L[𝕜] E` is a theorem at every `RCLike` f
 #check @TauCeti.DavisKahan1970.sinTwoTheta_ambient_unbounded_reducing_symmetricNorming_complex
 #check @TauCeti.DavisKahan1970.sinTwoTheta_ambient_unbounded_reducing_symmetricNorming_real
 -- The four steps of the role reversal.
-#check @TauCeti.LinearPMap.addBounded_neg_cancel
+#check @neg_vadd_vadd
+#check @LinearPMap.vadd_domain
 #check @TauCeti.DavisKahan.Angle.sinTwoAngleOperator_comm
 #check @TauCeti.DavisKahan.ExactSinTheta.SymmetricNormingFunction.gauge_neg
 #check @TauCeti.DavisKahan.ExactSinTheta.SymmetricNormingFunction.mem_neg
@@ -543,7 +544,7 @@ Status: **TERMINAL EXACT**.
 #check @TauCeti.DavisKahan1970.spectrum_genericCosineBlock_subset_Icc
 #check @TauCeti.sameSpectralMultiplicity_cfc_iff
 #check @TauCeti.OperatorUnitaryEquiv.cfc_real
-#check @TauCeti.continuous_conjStarAlgEquiv
+#check @LinearIsometryEquiv.continuous_conjStarAlgEquiv
 #check @TauCeti.DavisKahan1970.genericCosineBlock_nonneg
 #check @TauCeti.DavisKahan1970.genericCosineBlock_le_one
 -- The same, over a real Hilbert space, on the source's own angle operator.
@@ -759,11 +760,9 @@ Status: **TERMINAL EXACT**.
 
 Status: **TERMINAL EXACT**.
 
-The canonical witnesses are the two fixed-field statements.  `lemma5_1` is generic
-over `RCLike 𝕜` and carries `HasApproximationNumberStrongCutoff 𝕜`, a capability
-class whose single field is Lemma 5.1 itself; it is a facade over the two proofs
-below and is kept as supporting evidence so the generic development can cite one
-name.  A registered witness for a printed lemma should not assume that lemma.
+The two fixed-field statements are the canonical registered witnesses.
+`lemma5_1` uses the same proof for arbitrary `RCLike` scalars. TauCeti's converse
+min–max theorem supplies the localization from source completeness.
 -/
 
 #check @TauCeti.DavisKahan1970.lemma5_1_complex

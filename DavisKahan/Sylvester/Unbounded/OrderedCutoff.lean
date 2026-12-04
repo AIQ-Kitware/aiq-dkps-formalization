@@ -7,6 +7,7 @@ module
 
 public import DavisKahan.Sylvester.FilledTruncation
 public import DavisKahan.OperatorIdeal.ApproximationNumbers.ScalarGeneric
+public import TauCeti.Analysis.InnerProductSpace.Sylvester.Basic
 
 /-!
 
@@ -34,10 +35,7 @@ variable {E F : Type v}
   [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
 
-
-section ApproximationNumberEndpointAssumptions
-
-variable [HasApproximationNumberStrongCutoff.{u, v, 0} 𝕜]
+omit [CompleteSpace E] in
 /-- Finite Ky Fan inequalities for all right spectral cutoffs pass to the
 original operators.  This is the topological limit step in the two-unbounded
 ordered Sylvester argument; the remaining analytic input is the corresponding
@@ -52,19 +50,10 @@ theorem kyFanApproximationGauge_le_of_cutoff_le
         ((C ∘L PCB.cutoff τ).kyFanGauge k : ℝ)) :
     δ * (X.kyFanGauge k : ℝ) ≤
       (C.kyFanGauge k : ℝ) := by
-  have hPproj : ∀ τ : ℝ,
-      IsOrthogonalProjectionMap (PCB.cutoff τ) := by
-    intro τ
-    exact PCB.isOrthogonalProjection τ
-  have hPstrong : StronglyTendsto
-      (fun τ : ℝ => PCB.cutoff τ) atTop
-      (ContinuousLinearMap.id 𝕜 F) := by
-    intro x
-    simpa using PCB.tendsto_identity x
-  have hX := kyFanApproximationGauge_comp_strongProjection_tendsto
-    hPproj hPstrong k X
-  have hC := kyFanApproximationGauge_comp_strongProjection_tendsto
-    hPproj hPstrong k C
+  have hX := ApproximationNumber.kyFanApproximationGauge_comp_strongProjection_tendsto
+    PCB.isOrthogonalProjection PCB.tendsto_identity k X
+  have hC := ApproximationNumber.kyFanApproximationGauge_comp_strongProjection_tendsto
+    PCB.isOrthogonalProjection PCB.tendsto_identity k C
   have hcutEventually : ∀ᶠ τ : ℝ in atTop,
       δ * ((X ∘L PCB.cutoff τ).kyFanGauge k : ℝ) ≤
         ((C ∘L PCB.cutoff τ).kyFanGauge k : ℝ) := by
@@ -72,28 +61,6 @@ theorem kyFanApproximationGauge_le_of_cutoff_le
     exact hcut τ hτ
   exact le_of_tendsto_of_tendsto
     (tendsto_const_nhds.mul hX) hC hcutEventually
-
-/-- Finite Ky Fan gauges also converge under strong orthogonal cutoffs on
-the target side. -/
-theorem kyFanApproximationGauge_left_comp_strongProjection_tendsto_direct
-    {ι : Type} {P : ι → E →L[𝕜] E} {l : Filter ι}
-    (hPproj : ∀ i, IsOrthogonalProjectionMap (P i))
-    (hP : StronglyTendsto P l (ContinuousLinearMap.id 𝕜 E))
-    (k : ℕ) (K : F →L[𝕜] E) :
-    Tendsto
-      (fun i => ((P i ∘L K).kyFanGauge k : ℝ))
-      l (𝓝 ((K.kyFanGauge k : ℝ))) := by
-  have hright := kyFanApproximationGauge_comp_strongProjection_tendsto
-    hPproj hP k K.adjoint
-  have hpoint : ∀ i,
-      ((P i ∘L K).kyFanGauge k : ℝ) =
-        ((K.adjoint ∘L P i).kyFanGauge k : ℝ) :=
-    fun i => kyFanApproximationGauge_proj_comp_eq_adjoint_comp (hPproj i) K
-  have hlimit : (K.kyFanGauge k : ℝ) =
-      (K.adjoint.kyFanGauge k : ℝ) := by
-    symm
-    exact (congrArg NNReal.toReal (ContinuousLinearMap.kyFanGauge_adjoint K k))
-  simpa only [hpoint, hlimit] using hright
 
 /-- Left-cutoff finite Ky Fan inequalities pass to the original operators. -/
 theorem kyFanApproximationGauge_le_of_leftCutoff_le
@@ -106,19 +73,10 @@ theorem kyFanApproximationGauge_le_of_leftCutoff_le
         ((PCA.cutoff τ ∘L C).kyFanGauge k : ℝ)) :
     δ * (X.kyFanGauge k : ℝ) ≤
       (C.kyFanGauge k : ℝ) := by
-  have hPproj : ∀ τ : ℝ,
-      IsOrthogonalProjectionMap (PCA.cutoff τ) := by
-    intro τ
-    exact PCA.isOrthogonalProjection τ
-  have hPstrong : StronglyTendsto
-      (fun τ : ℝ => PCA.cutoff τ) atTop
-      (ContinuousLinearMap.id 𝕜 E) := by
-    intro x
-    simpa using PCA.tendsto_identity x
-  have hX := kyFanApproximationGauge_left_comp_strongProjection_tendsto_direct
-    hPproj hPstrong k X
-  have hC := kyFanApproximationGauge_left_comp_strongProjection_tendsto_direct
-    hPproj hPstrong k C
+  have hX := ApproximationNumber.kyFanApproximationGauge_left_comp_strongProjection_tendsto
+    PCA.isOrthogonalProjection PCA.tendsto_identity k X
+  have hC := ApproximationNumber.kyFanApproximationGauge_left_comp_strongProjection_tendsto
+    PCA.isOrthogonalProjection PCA.tendsto_identity k C
   have hcutEventually : ∀ᶠ τ : ℝ in atTop,
       δ * ((PCA.cutoff τ ∘L X).kyFanGauge k : ℝ) ≤
         ((PCA.cutoff τ ∘L C).kyFanGauge k : ℝ) := by
@@ -127,7 +85,6 @@ theorem kyFanApproximationGauge_le_of_leftCutoff_le
   exact le_of_tendsto_of_tendsto
     (tendsto_const_nhds.mul hX) hC hcutEventually
 
-omit [HasApproximationNumberStrongCutoff 𝕜] in
 /-- Double spectral cutoff turns a domain-aware equation into an ordinary
 bounded equation between the filled truncations, parametrically in the cutoff
 and truncation interfaces.
@@ -154,8 +111,8 @@ theorem doubleCutoff_filled_sylvester_equation
   let PB : F →L[𝕜] F := PCB.cutoff τB
   let TA : E →L[𝕜] E := TCA.truncation τA
   let TB : F →L[𝕜] F := TCB.truncation τB
-  have hPAidem := (PCA.isOrthogonalProjection τA).1
-  have hPBidem := (PCB.isOrthogonalProjection τB).1
+  have hPAidem := (PCA.isOrthogonalProjection τA).isIdempotentElem.eq
+  have hPBidem := (PCB.isOrthogonalProjection τB).isIdempotentElem.eq
   have hTAcomm := TCA.commutes_cutoff τA
   have hTBcomm := TCB.commutes_cutoff τB
   ext x
@@ -170,11 +127,9 @@ theorem doubleCutoff_filled_sylvester_equation
   obtain ⟨_hPBcutdom, hTBcut⟩ :=
     TCB.eq_on_cutoff τB x
   have hPAPAx : PA (PA (X (PB x))) = PA (X (PB x)) := by
-    have h := congrArg (fun S : E →L[𝕜] E => S (X (PB x))) hPAidem
-    simpa only [PA, ContinuousLinearMap.comp_apply] using h
+    exact congrArg (fun S : E →ₗ[𝕜] E => S (X (PB x))) hPAidem
   have hPBPBx : PB (PB x) = PB x := by
-    have h := congrArg (fun S : F →L[𝕜] F => S x) hPBidem
-    simpa only [PB, ContinuousLinearMap.comp_apply] using h
+    exact congrArg (fun S : F →ₗ[𝕜] F => S x) hPBidem
   have hTAPA : TA (PA (X (PB x))) = TA (X (PB x)) := by
     have h := congrArg (fun S : E →L[𝕜] E => S (X (PB x))) hTAcomm.1
     simpa only [TA, PA, ContinuousLinearMap.comp_apply] using h
@@ -207,6 +162,7 @@ theorem doubleCutoff_filled_sylvester_equation
   simp only [map_sub] at heqPA
   exact heqPA
 
+omit [CompleteSpace E] in
 /-- Pointwise cutoff estimates for every finite Ky Fan gauge imply the full
 family of Ky Fan inequalities used by Fan dominance. -/
 theorem all_kyFanApproximationGauge_le_of_cutoff_le
@@ -222,28 +178,6 @@ theorem all_kyFanApproximationGauge_le_of_cutoff_le
   intro k
   exact kyFanApproximationGauge_le_of_cutoff_le hB PCB k
     (fun τ hτ => hcut τ hτ k)
-
-omit [CompleteSpace E] [CompleteSpace F]
-  [HasApproximationNumberStrongCutoff 𝕜] in
-/-- **Shifting both blocks of a Sylvester equation by the same scalar leaves it
-unchanged.**
-
-`(A - m) X - X (B - m) = A X - X B`, because the two `m X` terms cancel.  Both
-semibounded-direct bounds below derived this inline. -/
-private theorem sylvester_shift_invariant
-    (AF : E →L[𝕜] E) (BF : F →L[𝕜] F) (Xc : F →L[𝕜] E) (Cc : F →L[𝕜] E)
-    (m : ℝ) (hEqCut : AF ∘L Xc - Xc ∘L BF = Cc) :
-    (AF - ((m : ℝ) : 𝕜) • ContinuousLinearMap.id 𝕜 E) ∘L Xc -
-        Xc ∘L (BF - ((m : ℝ) : 𝕜) • ContinuousLinearMap.id 𝕜 F) = Cc := by
-  ext x
-  have hraw := congrArg (fun T : F →L[𝕜] E => T x) hEqCut
-  simp only [ContinuousLinearMap.comp_apply, sub_apply,
-    smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul] at hraw ⊢
-  calc
-    AF (Xc x) - ((m : ℝ) : 𝕜) • Xc x -
-        (Xc (BF x) - ((m : ℝ) : 𝕜) • Xc x) =
-      AF (Xc x) - Xc (BF x) := by module
-    _ = Cc x := hraw
 
 /-- Ky Fan estimate obtained from bounded spectral truncations. -/
 theorem kyFan_unbounded_sylvester_le_of_semibounded_direct
@@ -332,9 +266,11 @@ theorem kyFan_unbounded_sylvester_le_of_semibounded_direct
     linarith
   have hρδ : 0 < ρ + δ := by linarith
   obtain ⟨hA1inv, hA1invNorm⟩ :=
-    boundedInverseData_of_coercive_direct hρδ hA1coer
-  have hEqShift : A1 ∘L Xc - Xc ∘L B1 = Cc :=
-    sylvester_shift_invariant AF BF Xc Cc m hEqCut
+    isUnit_and_norm_ringInverse_le_of_coercive hρδ hA1coer
+  have hEqShift : A1 ∘L Xc - Xc ∘L B1 = Cc := by
+    rw [← ContinuousLinearMap.sylvester_apply]
+    change (AF - (m : 𝕜) • 1).sylvester (BF - (m : 𝕜) • 1) Xc = Cc
+    rwa [ContinuousLinearMap.sub_smul_one_sylvester_sub_smul_one, ContinuousLinearMap.sylvester_apply]
   let N := (show TauCeti.SymmetricOperatorIdealFamily 𝕜 from
     { toOperatorIdealFamily := OperatorIdealFamily.kyFan 𝕜 k hk
       gauge_adjoint := (OperatorIdealFamily.kyFan 𝕜 k hk).gauge_adjoint })
@@ -436,9 +372,11 @@ theorem kyFan_unbounded_sylvester_le_of_semibounded_direct_swapped
     linarith
   have hρδ : 0 < ρ + δ := by linarith
   obtain ⟨hB1inv, hB1invNorm⟩ :=
-    boundedInverseData_of_coercive_direct hρδ hB1coer
-  have hEqShift : A1 ∘L Xc - Xc ∘L B1 = Cc :=
-    sylvester_shift_invariant AF BF Xc Cc m hEqCut
+    isUnit_and_norm_ringInverse_le_of_coercive hρδ hB1coer
+  have hEqShift : A1 ∘L Xc - Xc ∘L B1 = Cc := by
+    rw [← ContinuousLinearMap.sylvester_apply]
+    change (AF - (m : 𝕜) • 1).sylvester (BF - (m : 𝕜) • 1) Xc = Cc
+    rwa [ContinuousLinearMap.sub_smul_one_sylvester_sub_smul_one, ContinuousLinearMap.sylvester_apply]
   let N := (show TauCeti.SymmetricOperatorIdealFamily 𝕜 from
     { toOperatorIdealFamily := OperatorIdealFamily.kyFan 𝕜 k hk
       gauge_adjoint := (OperatorIdealFamily.kyFan 𝕜 k hk).gauge_adjoint })
@@ -521,8 +459,6 @@ theorem unbounded_sylvester_mem_and_gauge_le_direct_swapped
       (kyFan_unbounded_sylvester_le_of_semibounded_direct_swapped
         hA hB PCA TCA PCB TCB hδ hAc hBc hEq)
 
-
-end ApproximationNumberEndpointAssumptions
 
 end Sylvester
 end DavisKahan

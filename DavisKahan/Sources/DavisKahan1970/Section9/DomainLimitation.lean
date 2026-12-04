@@ -214,8 +214,8 @@ theorem diagonalOperator_isSelfAdjoint (d : ℕ → ℝ) :
 
 /-- Symmetry on the maximal domain follows from native self-adjointness. -/
 theorem diagonalOperator_isSymmetric (d : ℕ → ℝ) :
-    TauCeti.LinearPMap.IsSymmetric (diagonalOperator d) :=
-  TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint (diagonalOperator_isSelfAdjoint d)
+    (diagonalOperator d).IsFormalAdjoint (diagonalOperator d) :=
+  (diagonalOperator_isSelfAdjoint d).isFormalAdjoint
 
 /-- The maximal diagonal domain is dense. -/
 theorem dense_diagonalDomain (d : ℕ → ℝ) :

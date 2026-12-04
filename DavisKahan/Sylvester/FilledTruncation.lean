@@ -7,7 +7,10 @@ module
 
 public import DavisKahan.SpectralTheory.BoundedTruncation
 public import DavisKahan.Sylvester.Bounded
-public import ForTauCeti.Analysis.InnerProductSpace.CoerciveUnit
+public import TauCeti.Analysis.InnerProductSpace.Coercive
+public import TauCeti.Analysis.InnerProductSpace.QuadraticForm.OpNorm
+public import TauCeti.Analysis.Normed.Operator.Basic
+public import TauCeti.Analysis.InnerProductSpace.Symmetric.Projection
 
 /-!
 # Interface-parametric filled spectral truncations
@@ -62,7 +65,7 @@ theorem filledTruncation_isSymmetric
     (a τ : ℝ) :
     (filledTruncation A hA Pcut Tcut a τ).IsSymmetric := by
   have hT := Tcut.isSymmetric τ
-  have hP := (Pcut.isOrthogonalProjection τ).2
+  have hP := (Pcut.isOrthogonalProjection τ).isSymmetric
   exact hT.add (LinearMap.IsSymmetric.smul (RCLike.conj_ofReal a)
     (LinearMap.IsSymmetric.id.sub hP))
 
@@ -79,23 +82,13 @@ theorem cutoff_complement_identities
     let P := Pcut.cutoff τ
     ⟪P x, x - P x⟫_𝕜 = 0 ∧
       ‖P x‖ ^ 2 + ‖x - P x‖ ^ 2 = ‖x‖ ^ 2 := by
-  let P := Pcut.cutoff τ
   have hP := Pcut.isOrthogonalProjection τ
-  have hPP : P (P x) = P x := by
-    have h := congrArg (fun T : H →L[𝕜] H => T x) hP.1
-    simpa only [P, ContinuousLinearMap.comp_apply] using h
-  have hPQ : P (x - P x) = 0 := by
-    rw [map_sub, hPP, sub_self]
-  have horth : ⟪P x, x - P x⟫_𝕜 = 0 := by
-    calc
-      ⟪P x, x - P x⟫_𝕜 = ⟪x, P (x - P x)⟫_𝕜 := hP.2 x (x - P x)
-      _ = 0 := by simp only [hPQ, inner_zero_right]
-  refine ⟨horth, ?_⟩
-  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
-    (P x) (x - P x) horth
-  rw [show P x + (x - P x) = x by abel] at h
-  rw [sq, sq, sq]
-  linarith
+  have horth : ⟪Pcut.cutoff τ x, x - Pcut.cutoff τ x⟫_𝕜 = 0 := by
+    change ⟪(Pcut.cutoff τ).toLinearMap x, (1 - (Pcut.cutoff τ).toLinearMap) x⟫_𝕜 = 0
+    rw [hP.isSymmetric]
+    change ⟪x, ((Pcut.cutoff τ).toLinearMap * (1 - (Pcut.cutoff τ).toLinearMap)) x⟫_𝕜 = 0
+    rw [hP.isIdempotentElem.mul_one_sub_self, LinearMap.zero_apply, inner_zero_right]
+  exact ⟨horth, (hP.norm_sq_eq_add_norm_sq x).symm⟩
 
 /-- A filled truncation commutes with its cutoff, and either compression
 recovers the bounded truncation. -/
@@ -113,27 +106,25 @@ theorem filledTruncation_commutes_cutoff
         Tcut.truncation τ := by
   let P := Pcut.cutoff τ
   let T := Tcut.truncation τ
-  have hP := (Pcut.isOrthogonalProjection τ).1
+  have hP := (Pcut.isOrthogonalProjection τ).isIdempotentElem.eq
   have hT := Tcut.commutes_cutoff τ
   constructor
   · ext x
-    have hPP := congrArg (fun S : H →L[𝕜] H => S x) hP
+    have hPP : P (P x) = P x := congrArg (fun S : H →ₗ[𝕜] H => S x) hP
     have hTP := congrArg (fun S : H →L[𝕜] H => S x) hT.1
     change T (P x) + ((a : ℝ) : 𝕜) • (P x - P (P x)) = T x
     rw [show T (P x) = T x by
       simpa only [P, T, ContinuousLinearMap.comp_apply] using hTP]
-    rw [show P (P x) = P x by
-      simpa only [P, ContinuousLinearMap.comp_apply] using hPP]
+    rw [hPP]
     simp
   · ext x
-    have hPP := congrArg (fun S : H →L[𝕜] H => S x) hP
+    have hPP : P (P x) = P x := congrArg (fun S : H →ₗ[𝕜] H => S x) hP
     have hPT := congrArg (fun S : H →L[𝕜] H => S x) hT.2
     change P (T x + ((a : ℝ) : 𝕜) • (x - P x)) = T x
     rw [map_add, map_smul, map_sub]
     rw [show P (T x) = T x by
       simpa only [P, T, ContinuousLinearMap.comp_apply] using hPT]
-    rw [show P (P x) = P x by
-      simpa only [P, ContinuousLinearMap.comp_apply] using hPP]
+    rw [hPP]
     simp
 
 /-- On a cutoff vector, a filled truncation agrees with the original closed
@@ -174,7 +165,8 @@ theorem filledTruncation_tendsto_on_domain
       (fun τ : ℝ => filledTruncation A hA Pcut Tcut a τ (x : H))
       atTop (𝓝 (A x)) := by
   have hT := Tcut.tendsto_on_domain x
-  have hP := Pcut.tendsto_identity (x : H)
+  have hP : Tendsto (fun τ : ℝ => Pcut.cutoff τ (x : H)) atTop (𝓝 (x : H)) :=
+    PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mp Pcut.tendsto_identity x
   have hQ : Tendsto (fun τ : ℝ => (x : H) - Pcut.cutoff τ (x : H))
       atTop (𝓝 0) := by
     have h := (tendsto_const_nhds (x := (x : H)) (f := atTop (α := ℝ))).sub hP
@@ -219,16 +211,14 @@ private theorem cutoff_orthogonality {H : Type v}
   have hPT : P (T x) = T x := by
     have h := congrArg (fun S : H →L[𝕜] H => S x) hcomm.2
     simpa only [P, T, ContinuousLinearMap.comp_apply] using h
-  have hPP : P (P x) = P x := by
-    have h := congrArg (fun S : H →L[𝕜] H => S x)
-      (Pcut.isOrthogonalProjection τ).1
-    simpa only [P, ContinuousLinearMap.comp_apply] using h
+  have hPP : P (P x) = P x :=
+    congrArg (fun S : H →ₗ[𝕜] H => S x) (Pcut.isOrthogonalProjection τ).isIdempotentElem.eq
   have hPQ : P (x - P x) = 0 := by rw [map_sub, hPP, sub_self]
   have hTorth : ⟪T x, x - P x⟫_𝕜 = 0 := by
     calc
       ⟪T x, x - P x⟫_𝕜 = ⟪P (T x), x - P x⟫_𝕜 := by rw [hPT]
       _ = ⟪T x, P (x - P x)⟫_𝕜 :=
-        (Pcut.isOrthogonalProjection τ).2 (T x) (x - P x)
+        (Pcut.isOrthogonalProjection τ).isSymmetric (T x) (x - P x)
       _ = 0 := by simp only [hPQ, inner_zero_right]
   have hQorth : ⟪x - P x, P x⟫_𝕜 = 0 := by
     rw [← inner_conj_symm, hproj.1, map_zero]
@@ -272,10 +262,8 @@ theorem filledTruncation_lowerBound
   have hPT : P (T x) = T x := by
     have h := congrArg (fun S : H →L[𝕜] H => S x) hcomm.2
     simpa only [P, T, ContinuousLinearMap.comp_apply] using h
-  have hPP : P (P x) = P x := by
-    have h := congrArg (fun S : H →L[𝕜] H => S x)
-      (Pcut.isOrthogonalProjection τ).1
-    simpa only [P, ContinuousLinearMap.comp_apply] using h
+  have hPP : P (P x) = P x :=
+    congrArg (fun S : H →ₗ[𝕜] H => S x) (Pcut.isOrthogonalProjection τ).isIdempotentElem.eq
   have hPQ : P (x - P x) = 0 := by rw [map_sub, hPP, sub_self]
   obtain ⟨hTorth, hTinner, hQinner⟩ :=
     cutoff_orthogonality A hA Pcut Tcut τ x
@@ -313,10 +301,8 @@ theorem filledTruncation_upperBound
   have hPT : P (T x) = T x := by
     have h := congrArg (fun S : H →L[𝕜] H => S x) hcomm.2
     simpa only [P, T, ContinuousLinearMap.comp_apply] using h
-  have hPP : P (P x) = P x := by
-    have h := congrArg (fun S : H →L[𝕜] H => S x)
-      (Pcut.isOrthogonalProjection τ).1
-    simpa only [P, ContinuousLinearMap.comp_apply] using h
+  have hPP : P (P x) = P x :=
+    congrArg (fun S : H →ₗ[𝕜] H => S x) (Pcut.isOrthogonalProjection τ).isIdempotentElem.eq
   have hPQ : P (x - P x) = 0 := by rw [map_sub, hPP, sub_self]
   obtain ⟨hTorth, hTinner, hQinner⟩ :=
     cutoff_orthogonality A hA Pcut Tcut τ x
@@ -333,37 +319,18 @@ theorem filledTruncation_upperBound
   rw [← hproj.2]
   linarith
 
-/-- A coercive bounded operator supplies explicit inverse data with the sharp
-inverse norm bound. -/
-theorem boundedInverseData_of_coercive_direct
+/-- A coercive bounded operator is invertible, with the sharp inverse norm bound. -/
+theorem isUnit_and_norm_ringInverse_le_of_coercive
     {H : Type v}
     [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
     {A : H →L[𝕜] H} {a : ℝ} (ha : 0 < a)
     (hcoer : ∀ x, a * ‖x‖ ^ 2 ≤ RCLike.re ⟪A x, x⟫_𝕜) :
-    ∃ hInv : BoundedInverseData A, ‖hInv.inv‖ ≤ a⁻¹ := by
-  have hunit : IsUnit A :=
-    _root_.ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map _
-      (c := ⟨a, by positivity⟩) ha
-      (fun z => (mul_comm _ _).le.trans ((hcoer z).trans (RCLike.re_le_norm _)))
-  let J : H →L[𝕜] H := Ring.inverse A
-  have hJA : J ∘L A = ContinuousLinearMap.id 𝕜 H := by
-    exact Ring.inverse_mul_cancel A hunit
-  have hAJ : A ∘L J = ContinuousLinearMap.id 𝕜 H := by
-    exact Ring.mul_inverse_cancel A hunit
-  let hInv : BoundedInverseData A := ⟨J, hJA, hAJ⟩
-  refine ⟨hInv, ?_⟩
-  refine ContinuousLinearMap.opNorm_le_bound J (inv_nonneg.mpr ha.le) ?_
-  intro y
-  have hlow := _root_.ContinuousLinearMap.mul_norm_le_norm_apply_of_coercive A
-    hcoer (J y)
-  have hJy : A (J y) = y := by
-    have h := congrArg (fun T : H →L[𝕜] H => T y) hAJ
-    simpa only [J, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply] using h
-  rw [hJy] at hlow
-  calc
-    ‖J y‖ ≤ ‖y‖ / a := (le_div_iff₀ ha).2 (by simpa [mul_comm] using hlow)
-    _ = a⁻¹ * ‖y‖ := by rw [div_eq_mul_inv, mul_comm]
+    IsUnit A ∧ ‖Ring.inverse A‖ ≤ a⁻¹ := by
+  refine ⟨A.isUnit_of_coercive ha hcoer,
+    ContinuousLinearMap.norm_ringInverse_le_of_forall_norm_le (inv_nonneg.mpr ha.le) ?_⟩
+  intro x
+  rw [le_inv_mul_iff₀ ha]
+  exact A.mul_norm_le_norm_apply_of_coercive hcoer x
 
 /-- The negative-semidefinite shift of a bounded symmetric operator becomes a
 norm-bounded positive operator after adding its operator norm. -/
@@ -373,11 +340,12 @@ theorem norm_add_opNorm_id_le_of_nonpos_direct
     {B : H →L[𝕜] H} (hBsym : B.IsSymmetric)
     (hBnonpos : ∀ x, RCLike.re ⟪B x, x⟫_𝕜 ≤ 0) :
     ‖B + ((‖B‖ : ℝ) : 𝕜) • ContinuousLinearMap.id 𝕜 H‖ ≤ ‖B‖ := by
-  refine TauCeti.ContinuousLinearMap.norm_le_of_abs_re_inner_map_self_le
+  refine _root_.ContinuousLinearMap.norm_le_of_forall_norm_eq_one_abs_re_inner_map_self_le
+    (B + ((‖B‖ : ℝ) : 𝕜) • ContinuousLinearMap.id 𝕜 H)
     ?_ (norm_nonneg B) ?_
   · exact hBsym.add (LinearMap.IsSymmetric.smul
       (RCLike.conj_ofReal ‖B‖) LinearMap.IsSymmetric.id)
-  · intro x
+  · intro x hx
     have habs : |RCLike.re ⟪B x, x⟫_𝕜| ≤ ‖B‖ * ‖x‖ ^ 2 := by
       calc
         |RCLike.re ⟪B x, x⟫_𝕜| ≤ ‖⟪B x, x⟫_𝕜‖ := RCLike.abs_re_le_norm _
@@ -391,6 +359,7 @@ theorem norm_add_opNorm_id_le_of_nonpos_direct
     simp only [add_apply, smul_apply, ContinuousLinearMap.id_apply,
       inner_add_left, map_add, inner_smul_left, RCLike.conj_ofReal,
       RCLike.re_ofReal_mul, inner_self_eq_norm_sq]
+    simp only [hx, one_pow, mul_one] at hlower hupper ⊢
     rw [abs_of_nonneg]
     · linarith
     · linarith

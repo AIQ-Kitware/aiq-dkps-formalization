@@ -19,6 +19,7 @@ public import ForTauCeti.Analysis.InnerProductSpace.SinTheta.OperatorNorm
 public import TauCeti.Analysis.InnerProductSpace.Projection.SinTheta
 public import ForTauCeti.Analysis.InnerProductSpace.Projection.Gap
 public import ForTauCeti.Analysis.InnerProductSpace.SinTheta.DirectedBounds
+public import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Sylvester.Basic
 
 /-!
 # The complete finite-dimensional `sin Θ` theorem family
@@ -60,11 +61,10 @@ over it. It is divided at its own `## Perturbation form` boundary:
   module imports;
 * this file keeps the **perturbation form** — the transport lemmas for the
   canonical isometric inclusion of a subspace, and the theorems built on them:
-  `sinTheta_perturbation_le`,
-  `sinTheta_perturbation_le_of_orderedGap`,
-  `opNorm_sinThetaMap_le_of_intervalGap`,
-  `frobenius_sinTheta_residual_le_of_spectralDistance`,
-  `frobenius_sinTheta_le` and `kyFan_sinTheta_le`.
+  `sinTheta_perturbation_le_of_orderedGap` and
+  `frobenius_sinTheta_residual_le_of_spectralDistance`. The interval/exterior
+  perturbation bounds are supplied by TauCeti’s `SinTheta.Basic` and
+  `SinTheta.Corollaries`.
 
 The former pairwise `sinTheta_perturbation_le_of_spectralDistance` facade is
 retired: its consumer now applies the accepted TauCeti `SinTheta.Pairwise`
@@ -181,39 +181,6 @@ private theorem domainTransport_residual_le
     _ = N (B - A) := mul_one _
 
 
-/-- **Davis--Kahan `sin Θ`, perturbation form, every square UI norm.**
--/
-theorem sinTheta_perturbation_le
-    (N : UnitarilyInvariantSeminorm 𝕜 E E)
-    {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric) (hB : B.IsSymmetric)
-    {U V : Submodule 𝕜 E} [U.HasOrthogonalProjection]
-    [V.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A)) (hV : (V ∈
-        Module.End.invtSubmodule B))
-    {a b δ : ℝ} (hδ : 0 < δ)
-    (hgap : PointIntervalExteriorGap A U B Vᗮ a b δ) :
-    δ * N ((U.sinThetaMap V).toLinearMap) ≤ N (B - A) := by
-  let NU : UnitarilyInvariantSeminorm 𝕜 U E :=
-    N.domainIsometryTransport U.subtypeₗᵢ
-  have hM : (A.restrict hU).IsSymmetric := hA.restrict_invariant hU
-  have hMspec : Module.End.PointSpectrumIn (A.restrict hU) ⊤ (Set.Icc a b) :=
-    (pointSpectrumIn_restrict_iff A hU (Set.Icc a b)).2 hgap.1
-  have hres :
-      δ * NU (sinThetaEmbedding V U.subtypeₗᵢ) ≤
-        NU (residual B U.subtypeₗᵢ (A.restrict hU)) :=
-    sinTheta_residual_le (A := B) (U := V) (M := A.restrict hU)
-      NU hB hV U.subtypeₗᵢ hM hδ hMspec hgap.2
-  have hsin :
-      NU (sinThetaEmbedding V U.subtypeₗᵢ) = N ((U.sinThetaMap V).toLinearMap) :=
-    domainTransport_sinThetaEmbedding_apply N U V
-  have hresBound :
-      NU (residual B U.subtypeₗᵢ (A.restrict hU)) ≤ N (B - A) :=
-    domainTransport_residual_le (B := B) N hU
-  calc
-    δ * N ((U.sinThetaMap V).toLinearMap) =
-        δ * NU (sinThetaEmbedding V U.subtypeₗᵢ) := by rw [hsin]
-    _ ≤ NU (residual B U.subtypeₗᵢ (A.restrict hU)) := hres
-    _ ≤ N (B - A) := hresBound
-
 /-- Ordered half-line perturbation form.
 -/
 theorem sinTheta_perturbation_le_of_orderedGap
@@ -223,14 +190,14 @@ theorem sinTheta_perturbation_le_of_orderedGap
     [V.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A)) (hV : (V ∈
         Module.End.invtSubmodule B))
     {δ : ℝ} (hδ : 0 < δ)
-    (hgap : OrderedGap A U B Vᗮ δ) :
+    (hgap : Module.End.PointOrderedGap A U B Vᗮ δ) :
     δ * N ((U.sinThetaMap V).toLinearMap) ≤ N (B - A) := by
   let NU : UnitarilyInvariantSeminorm 𝕜 U E :=
     N.domainIsometryTransport U.subtypeₗᵢ
   have hM : (A.restrict hU).IsSymmetric := hA.restrict_invariant hU
-  have hgap' : OrderedGap (A.restrict hU) ⊤ B Vᗮ δ := by
-    intro lam μ hlam hμ
-    apply hgap lam μ
+  have hgap' : Module.End.PointOrderedGap (A.restrict hU) ⊤ B Vᗮ δ := by
+    refine Module.End.pointOrderedGap_iff.mpr fun lam hlam μ hμ => ?_
+    apply hgap.add_le
     · rw [← restrictedPointSpectrum_restrict A hU]
       exact hlam
     · exact hμ
@@ -252,28 +219,6 @@ theorem sinTheta_perturbation_le_of_orderedGap
     _ ≤ NU (residual B U.subtypeₗᵢ (A.restrict hU)) := hres
     _ ≤ N (B - A) := hresBound
 
-/-- **Sharp one-sided interval/exterior `sin Θ` bound in operator norm.**
-
-The analytic estimate is delegated to the polar-absorption Sylvester theorem.
-Finite dimensionality enters only through restriction of the two diagonal
-blocks and the finite spectral bridge used by that theorem. -/
-theorem opNorm_sinThetaMap_le_of_intervalGap
-    {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric) (hB : B.IsSymmetric)
-    {U V : Submodule 𝕜 E} [U.HasOrthogonalProjection]
-    [V.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A)) (hV : (V ∈
-        Module.End.invtSubmodule B))
-    {a b δ : ℝ} (hδ : 0 < δ)
-    (hgap : PointIntervalExteriorGap A U B Vᗮ a b δ) :
-    δ * ‖(U.sinThetaMap V)‖ ≤
-      ‖(B - A).toContinuousLinearMap‖ := by
-  have hnative : (U.sinThetaMap V).toLinearMap.toContinuousLinearMap =
-      U.sinThetaMap V := by
-    ext x
-    rfl
-  simpa only [UnitarilyInvariantSeminorm.opNorm_apply, hnative] using
-    sinTheta_perturbation_le (UnitarilyInvariantSeminorm.opNorm 𝕜 E E)
-      hA hB hU hV hδ hgap
-
 /-- General disjoint-spectrum residual form for the Frobenius norm, with
 the sharp constant one.  Unlike a general symmetric gauge, the square norm
 can be estimated entrywise in eigenbases of the two compressed operators. -/
@@ -281,8 +226,8 @@ theorem frobenius_sinTheta_residual_le_of_spectralDistance
     {A : E →ₗ[𝕜] E} (hA : A.IsSymmetric) {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {δ : ℝ} (hδ : 0 < δ)
-    (hgap : PointSpectraSeparated M ⊤ A Uᗮ δ) :
+    {δ : ℝ} (_hδ : 0 < δ)
+    (hgap : Module.End.PointSpectraSeparated M ⊤ A Uᗮ δ) :
     δ * UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := E)
         (sinThetaEmbedding U X) ≤
       UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := E)
@@ -295,21 +240,23 @@ theorem frobenius_sinTheta_residual_le_of_spectralDistance
   let C : F →ₗ[𝕜] Uᗮ :=
     Uᗮ.orthogonalProjectionOnto.toLinearMap ∘ₗ residual A X M
   have hAU : AU.IsSymmetric := hA.restrict_invariant hUperp
-  have hgap' : PointSpectraSeparated AU ⊤ M ⊤ δ := by
-    intro lam mu hlam hmu
+  have hgap' : Module.End.PointSpectraSeparated AU ⊤ M ⊤ δ := by
+    refine Module.End.pointSpectraSeparated_iff.mpr fun lam hlam mu hmu => ?_
     have hlam' : lam ∈ Module.End.restrictedPointSpectrum A Uᗮ := by
       rw [← restrictedPointSpectrum_restrict A hUperp]
       exact hlam
-    have hsep := hgap mu lam hmu hlam'
-    simpa [abs_sub_comm] using hsep
+    exact hgap.symm.le_abs_sub hlam' hmu
   have hEq : AU ∘ₗ Y - Y ∘ₗ M = C :=
     sylvester_projectedResidual_eq hA hU hUperp X M
-  have hSylv := frobenius_sylvester_le_of_pointSpectraSeparated
-    hAU hM hδ hgap' hEq
+  have hSylv := ContinuousLinearMap.mul_frobenius_le_frobenius_sylvester_apply
+    (A := AU.toContinuousLinearMap) (B := M.toContinuousLinearMap) hAU hM hgap'
+    Y.toContinuousLinearMap
+  simp only [ContinuousLinearMap.sylvester_apply, ContinuousLinearMap.toLinearMap_sub,
+    ContinuousLinearMap.toLinearMap_comp, LinearMap.coe_toContinuousLinearMap, hEq] at hSylv
   have hY : UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := Uᗮ) Y =
       UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := E)
         (sinThetaEmbedding U X) := by
-    rw [← UnitarilyInvariantSeminorm.frobenius_subtype_comp Uᗮ Y]
+    rw [← Y.frobenius_linearIsometry_comp Uᗮ.subtypeₗᵢ]
     congr 1
   have hC : UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := Uᗮ) C ≤
       UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := F) (F := E)
@@ -318,44 +265,12 @@ theorem frobenius_sinTheta_residual_le_of_spectralDistance
         Uᗮ.starProjection.toLinearMap ∘ₗ residual A X M := by
       ext x
       simp [C, ContinuousLinearMap.coe_coe, LinearMap.comp_apply]
-    rw [← UnitarilyInvariantSeminorm.frobenius_subtype_comp Uᗮ C, hCembed]
+    rw [← C.frobenius_linearIsometry_comp Uᗮ.subtypeₗᵢ, hCembed]
     have hproj := (UnitarilyInvariantSeminorm.frobenius
       (𝕜 := 𝕜) (E := F) (F := E)).map_starProjection_comp_le Uᗮ
         (residual A X M).toContinuousLinearMap
     simpa [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe] using hproj
   rw [hY] at hSylv
   exact hSylv.trans hC
-
-/-- Frobenius form.
--/
-theorem frobenius_sinTheta_le
-    {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric) (hB : B.IsSymmetric)
-    {U V : Submodule 𝕜 E} [U.HasOrthogonalProjection]
-    [V.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A)) (hV : (V ∈
-        Module.End.invtSubmodule B))
-    {a b δ : ℝ} (hδ : 0 < δ)
-    (hgap : PointIntervalExteriorGap A U B Vᗮ a b δ) :
-    δ * UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := E) (F := E)
-        (U.sinThetaMap V).toLinearMap ≤
-      UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := E) (F := E) (B - A) := by
-  exact sinTheta_perturbation_le (UnitarilyInvariantSeminorm.frobenius (𝕜 := 𝕜) (E := E) (F := E))
-    hA hB hU hV hδ hgap
-
-/-- Ky Fan form, simultaneously controlling every singular-value prefix.
--/
-theorem kyFan_sinTheta_le
-    {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric) (hB : B.IsSymmetric)
-    {U V : Submodule 𝕜 E} [U.HasOrthogonalProjection]
-    [V.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A)) (hV : (V ∈
-        Module.End.invtSubmodule B))
-    {a b δ : ℝ} (hδ : 0 < δ)
-    (hgap : PointIntervalExteriorGap A U B Vᗮ a b δ) (k : ℕ) :
-    δ * ((U.sinThetaMap V).toLinearMap).kyFanSum k ≤ (B - A).kyFanSum k := by
-  let NK : UnitarilyInvariantSeminorm 𝕜 E E :=
-    (UnitarilyInvariantSeminorm.kyFan
-      (𝕜 := 𝕜) (E := E) (F := E) k)
-  have h := sinTheta_perturbation_le NK hA hB hU hV hδ hgap
-  simpa only [NK, UnitarilyInvariantSeminorm.kyFan_apply] using h
-
 
 end TauCeti

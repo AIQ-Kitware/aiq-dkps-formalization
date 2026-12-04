@@ -7,6 +7,7 @@ module
 
 public import ForTauCeti.Analysis.InnerProductSpace.LinearPMap.SpectralVectorBounds
 public import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Additivity
+public import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Null
 
 /-!
 # Rayleigh--Ritz: a trial subspace certifies a spectral gap
@@ -67,58 +68,9 @@ variable {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
 measure gives the set no mass.  Everything about *which* sets matter for a fixed
 vector is a statement about an honest Borel measure, and this is the bridge. -/
 theorem specProjection_apply_eq_zero_iff_diag (B : Set ℝ) (hB : MeasurableSet B) (x : H) :
-    specProjection hA B hB x = 0 ↔ (A.spectralPVM hA).diag x B = 0 := by
-  rw [← ProjValMeasure.enorm_sq_proj_apply (A.spectralPVM hA) B hB x, ← specProjection_def]
-  simp [pow_eq_zero_iff]
-
-/-- Composition of spectral projections is the projection of the intersection,
-applied to a vector. -/
-theorem specProjection_apply_specProjection {B C : Set ℝ} (hB : MeasurableSet B)
-    (hC : MeasurableSet C) (x : H) :
-    specProjection hA B hB (specProjection hA C hC x)
-      = specProjection hA (B ∩ C) (hB.inter hC) x := by
-  have h := congrArg (fun T : H →L[ℂ] H => T x) ((A.spectralPVM hA).proj_inter B C hB hC)
-  simpa only [specProjection_def, _root_.mul_apply_eq_comp] using h
-
-/-- A vector with no spectral mass on `C` has none on a subset of `C`. -/
-theorem specProjection_apply_eq_zero_of_subset {B C : Set ℝ} (hB : MeasurableSet B)
-    (hC : MeasurableSet C) (hsub : B ⊆ C) {x : H}
-    (hx : specProjection hA C hC x = 0) :
-    specProjection hA B hB x = 0 := by
-  rw [specProjection_apply_eq_zero_iff_diag] at hx ⊢
-  exact measure_mono_null hsub hx
-
-/-- A spectral projection vanishing on `C` vanishes on every subset of `C`. -/
-theorem specProjection_eq_zero_of_subset {B C : Set ℝ} (hB : MeasurableSet B)
-    (hC : MeasurableSet C) (hsub : B ⊆ C) (h : specProjection hA C hC = 0) :
-    specProjection hA B hB = 0 := by
-  ext x
-  have hx : specProjection hA C hC x = 0 := by rw [h]; rfl
-  simpa using specProjection_apply_eq_zero_of_subset hA hB hC hsub hx
-
-/-- The projections of a set and its complement recompose the vector. -/
-theorem specProjection_add_compl_apply {B : Set ℝ} (hB : MeasurableSet B) (x : H) :
-    specProjection hA B hB x + specProjection hA Bᶜ hB.compl x = x := by
-  have h := congrArg (fun T : H →L[ℂ] H => T x) ((A.spectralPVM hA).proj_compl B hB)
-  simp only [specProjection_def] at h ⊢
-  rw [h]
-  simp
-
-/-- Spectral projections are orthogonal projections: the image of one vector is
-orthogonal to the complementary part of another. -/
-theorem inner_specProjection_sub_specProjection {B : Set ℝ} (hB : MeasurableSet B) (u v : H) :
-    ⟪specProjection hA B hB u, v - specProjection hA B hB v⟫_ℂ = 0 := by
-  have hadj : (specProjection hA B hB).adjoint = specProjection hA B hB :=
-    (isSelfAdjoint_specProjection hA B hB).adjoint_eq
-  have hidem : specProjection hA B hB (specProjection hA B hB v) = specProjection hA B hB v := by
-    have h := congrArg (fun T : H →L[ℂ] H => T v) (isIdempotentElem_specProjection hA B hB)
-    simpa only [_root_.mul_apply_eq_comp] using h
-  have hmove : ∀ w : H,
-      ⟪specProjection hA B hB u, w⟫_ℂ = ⟪u, specProjection hA B hB w⟫_ℂ := by
-    intro w
-    nth_rewrite 1 [← hadj]
-    exact ContinuousLinearMap.adjoint_inner_left _ _ _
-  rw [hmove, map_sub, hidem, sub_self, inner_zero_right]
+    (A.spectralPVM hA).proj B hB x = 0 ↔ (A.spectralPVM hA).diag x B = 0 := by
+  rw [← ProjValMeasure.enorm_sq_proj_apply (A.spectralPVM hA) B hB x]
+  simp only [pow_eq_zero_iff two_ne_zero, eNorm_eq_zero]
 
 /-! ## The energy split across a spectral projection -/
 
@@ -126,12 +78,7 @@ theorem inner_specProjection_sub_specProjection {B : Set ℝ} (hB : MeasurableSe
 @[expose]
 noncomputable def specProjectionDomain (B : Set ℝ) (hB : MeasurableSet B) (x : A.domain) :
     A.domain :=
-  ⟨specProjection hA B hB (x : H), specProjection_mem_domain hA B hB x⟩
-
-/-- The underlying set of the spectral-projection domain. -/
-@[simp]
-theorem specProjectionDomain_coe (B : Set ℝ) (hB : MeasurableSet B) (x : A.domain) :
-    ((specProjectionDomain hA B hB x : A.domain) : H) = specProjection hA B hB (x : H) := rfl
+  ⟨(A.spectralPVM hA).proj B hB (x : H), (hA.intertwines_spectralPVM_proj B hB).mem_domain x⟩
 
 /-- **The quadratic form splits across a spectral projection.**  The cross terms
 vanish because the projection commutes with `A` on the domain and is an
@@ -139,76 +86,26 @@ orthogonal projection. -/
 theorem re_inner_eq_add_specProjection (B : Set ℝ) (hB : MeasurableSet B) (x : A.domain) :
     (⟪A x, (x : H)⟫_ℂ).re
       = (⟪A (specProjectionDomain hA B hB x),
-            (specProjection hA B hB (x : H))⟫_ℂ).re
+            ((A.spectralPVM hA).proj B hB (x : H))⟫_ℂ).re
         + (⟪A (x - specProjectionDomain hA B hB x),
-            ((x : H) - specProjection hA B hB (x : H))⟫_ℂ).re := by
-  set y : A.domain := specProjectionDomain hA B hB x with hy
-  have hyc : (y : H) = specProjection hA B hB (x : H) := rfl
-  have hAy : A y = specProjection hA B hB (A x) :=
-    specProjection_apply_domain hA B hB x
-  have hz : ((x - y : A.domain) : H) = (x : H) - specProjection hA B hB (x : H) := by
-    rw [← hyc]; rfl
-  have hAz : A (x - y) = A x - specProjection hA B hB (A x) := by
-    rw [_root_.LinearPMap.map_sub, hAy]
-  have hcross₁ : ⟪A y, (x : H) - specProjection hA B hB (x : H)⟫_ℂ = 0 := by
-    rw [hAy]
-    exact inner_specProjection_sub_specProjection hA hB (A x) (x : H)
-  have hcross₂ : ⟪A (x - y), specProjection hA B hB (x : H)⟫_ℂ = 0 := by
-    rw [hAz, ← inner_conj_symm,
-      show ⟪specProjection hA B hB (x : H), A x - specProjection hA B hB (A x)⟫_ℂ = 0 from
-        inner_specProjection_sub_specProjection hA hB (x : H) (A x)]
-    simp
-  have hsplit : ⟪A x, (x : H)⟫_ℂ
-      = ⟪A y, specProjection hA B hB (x : H)⟫_ℂ
-        + ⟪A (x - y), (x : H) - specProjection hA B hB (x : H)⟫_ℂ := by
-    calc ⟪A x, (x : H)⟫_ℂ
-        = ⟪A y + A (x - y),
-            specProjection hA B hB (x : H)
-              + ((x : H) - specProjection hA B hB (x : H))⟫_ℂ := by
-          congr 1
-          · rw [hAz, hAy]; abel
-          · abel
-      _ = ⟪A y, specProjection hA B hB (x : H)⟫_ℂ
-            + ⟪A (x - y), (x : H) - specProjection hA B hB (x : H)⟫_ℂ := by
-          rw [inner_add_left, inner_add_right, inner_add_right, hcross₁, hcross₂]
-          ring
-  rw [hsplit, Complex.add_re]
-
-/-- The squared norm splits across a spectral projection. -/
-theorem norm_sq_eq_add_specProjection (B : Set ℝ) (hB : MeasurableSet B) (x : H) :
-    ‖x‖ ^ 2 = ‖specProjection hA B hB x‖ ^ 2 + ‖x - specProjection hA B hB x‖ ^ 2 := by
-  have hortho : ⟪specProjection hA B hB x, x - specProjection hA B hB x⟫_ℂ = 0 :=
-    inner_specProjection_sub_specProjection hA hB x x
-  calc ‖x‖ ^ 2
-      = ‖specProjection hA B hB x + (x - specProjection hA B hB x)‖ ^ 2 := by
-        rw [add_sub_cancel]
-    _ = ‖specProjection hA B hB x‖ ^ 2 + ‖x - specProjection hA B hB x‖ ^ 2 := by
-        simpa only [sq] using
-          norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ hortho
+            ((x : H) - (A.spectralPVM hA).proj B hB (x : H))⟫_ℂ).re := by
+  let P := (A.spectralPVM hA).proj B hB
+  have hproj : P.range.starProjection = P := ProjValMeasure.starProjection_range_proj _ _ _
+  have hmove (u v : H) : ⟪P u, v⟫_ℂ = ⟪u, P v⟫_ℂ := by
+    rw [← hproj]
+    exact P.range.inner_starProjection_left_eq_right u v
+  have hAx : A (specProjectionDomain hA B hB x) = P (A x) :=
+    ((hA.intertwines_spectralPVM_proj B hB).apply_eq x).symm
+  have hPP : ⟪P (A x), P (x : H)⟫_ℂ = ⟪A x, P (x : H)⟫_ℂ := by
+    rw [hmove, show P (P (x : H)) = P (x : H) from (A.spectralPVM hA).proj_apply_proj B hB x]
+  have hcross : ⟪P (A x), (x : H) - P (x : H)⟫_ℂ = 0 := by
+    rw [inner_sub_right, hmove (A x) (x : H), hPP, sub_self]
+  change _ = (⟪A (specProjectionDomain hA B hB x), P (x : H)⟫_ℂ).re +
+    (⟪A (x - specProjectionDomain hA B hB x), (x : H) - P (x : H)⟫_ℂ).re
+  rw [_root_.LinearPMap.map_sub, hAx, inner_sub_left, hcross, sub_zero, hPP,
+    ← Complex.add_re, ← inner_add_right, add_sub_cancel]
 
 /-! ## The strict vector-local form bounds -/
-
-/-- A projection over an empty set annihilates everything. -/
-theorem specProjection_apply_eq_zero_of_eq_empty {B : Set ℝ} (hB : MeasurableSet B)
-    (hemp : B = ∅) (x : H) : specProjection hA B hB x = 0 := by
-  rw [specProjection_apply_eq_zero_iff_diag, hemp, measure_empty]
-
-/-- The projection depends only on the set, not on the measurability witness. -/
-theorem specProjection_apply_congr {B C : Set ℝ} (h : B = C) (hB : MeasurableSet B)
-    (hC : MeasurableSet C) (x : H) :
-    specProjection hA B hB x = specProjection hA C hC x := by
-  subst h; rfl
-
-/-- A spectral projection fixes its own image. -/
-theorem specProjection_apply_self (B : Set ℝ) (hB : MeasurableSet B) (x : H) :
-    specProjection hA B hB (specProjection hA B hB x) = specProjection hA B hB x := by
-  rw [specProjection_apply_specProjection]
-  exact specProjection_apply_congr hA (Set.inter_self _) _ _ x
-
-/-- The complementary part of a vector is the projection of the complement. -/
-theorem sub_specProjection_apply {B : Set ℝ} (hB : MeasurableSet B) (x : H) :
-    x - specProjection hA B hB x = specProjection hA Bᶜ hB.compl x :=
-  sub_eq_of_eq_add' (specProjection_add_compl_apply hA hB x).symm
 
 /-- **Strict vector-local lower energy bound.**  A nonzero domain vector with no
 spectral mass in `(-∞, c]` has quadratic form *strictly* above `c‖x‖²`.
@@ -218,7 +115,7 @@ comes from locating a level `d > c` that carries some of the vector's mass —
 which exists because the mass has to sit somewhere — and splitting the energy
 there. -/
 theorem lt_re_inner_of_specProjection_Iic_apply_eq_zero {c : ℝ} (x : A.domain)
-    (hz : specProjection hA (Set.Iic c) measurableSet_Iic (x : H) = 0)
+    (hz : (A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic (x : H) = 0)
     (hx : (x : H) ≠ 0) :
     c * ‖(x : H)‖ ^ 2 < (⟪A x, (x : H)⟫_ℂ).re := by
   classical
@@ -248,32 +145,28 @@ theorem lt_re_inner_of_specProjection_Iic_apply_eq_zero {c : ℝ} (x : A.domain)
   have hce : c < e := by rw [he, hd]; linarith
   have hed : e < d := by rw [he, hd]; linarith
   set y : A.domain := specProjectionDomain hA (Set.Ici d) measurableSet_Ici x with hy
-  have hyc : (y : H) = specProjection hA (Set.Ici d) measurableSet_Ici (x : H) := rfl
+  have hyc : (y : H) = (A.spectralPVM hA).proj (Set.Ici d) measurableSet_Ici (x : H) := rfl
   have hyne : (y : H) ≠ 0 := fun h0 =>
     hn ((specProjection_apply_eq_zero_iff_diag hA _ measurableSet_Ici (x : H)).1 (hyc ▸ h0))
   -- the high piece: no mass at or below `e`
-  have hylow : specProjection hA (Set.Iic e) measurableSet_Iic (y : H) = 0 := by
-    rw [hyc, specProjection_apply_specProjection]
-    refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Ici, Set.mem_empty_iff_false, iff_false,
-      not_and, not_le]
-    intro ht
-    linarith
+  have hylow : (A.spectralPVM hA).proj (Set.Iic e) measurableSet_Iic (y : H) = 0 := by
+    have hdisj : Disjoint (Set.Iic e) (Set.Ici d) :=
+      Set.disjoint_left.2 fun _ ht hs => (not_le.2 hed) (le_trans hs ht)
+    rw [hyc, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_zero_of_disjoint measurableSet_Iic measurableSet_Ici hdisj,
+      _root_.zero_apply]
   -- the low piece: still no mass at or below `c`
   have hzc : ((x - y : A.domain) : H)
-      = specProjection hA (Set.Ici d)ᶜ measurableSet_Ici.compl (x : H) := by
+      = (A.spectralPVM hA).proj (Set.Ici d)ᶜ measurableSet_Ici.compl (x : H) := by
     change (x : H) - (y : H) = _
-    rw [hyc, sub_specProjection_apply]
-  have hzlow : specProjection hA (Set.Iic c) measurableSet_Iic ((x - y : A.domain) : H) = 0 := by
-    rw [hzc, specProjection_apply_specProjection]
-    rw [specProjection_apply_congr hA (C := Set.Iic c) ?_ _ measurableSet_Iic]
-    · exact hz
-    · ext t
-      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_compl_iff, Set.mem_Ici, not_le,
-        and_iff_left_iff_imp]
-      intro ht
-      linarith
+    rw [hyc, ProjValMeasure.proj_compl, _root_.sub_apply, ContinuousLinearMap.id_apply]
+  have hzlow : (A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic ((x - y : A.domain) : H)
+      = 0 := by
+    have hsub : Set.Iic c ⊆ (Set.Ici d)ᶜ :=
+      fun _ ht hs => (not_le.2 (hce.trans hed)) (le_trans hs ht)
+    rw [hzc, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_left_of_subset hsub measurableSet_Iic measurableSet_Ici.compl,
+      hz]
   have hybound : e * ‖(y : H)‖ ^ 2 ≤ (⟪A y, (y : H)⟫_ℂ).re :=
     le_re_inner_of_specProjection_Iic_apply_eq_zero hA (c := e) y hylow
   have hzbound : c * ‖(x : H) - (y : H)‖ ^ 2
@@ -282,8 +175,11 @@ theorem lt_re_inner_of_specProjection_Iic_apply_eq_zero {c : ℝ} (x : A.domain)
   have hform : (⟪A x, (x : H)⟫_ℂ).re
       = (⟪A y, (y : H)⟫_ℂ).re + (⟪A (x - y), (x : H) - (y : H)⟫_ℂ).re :=
     re_inner_eq_add_specProjection hA (Set.Ici d) measurableSet_Ici x
-  have hnorm : ‖(x : H)‖ ^ 2 = ‖(y : H)‖ ^ 2 + ‖(x : H) - (y : H)‖ ^ 2 :=
-    norm_sq_eq_add_specProjection hA (Set.Ici d) measurableSet_Ici (x : H)
+  have hnorm : ‖(x : H)‖ ^ 2 = ‖(y : H)‖ ^ 2 + ‖(x : H) - (y : H)‖ ^ 2 := by
+    simpa only [hyc, Submodule.starProjection_orthogonal_val,
+      ProjValMeasure.starProjection_range_proj] using
+      Submodule.norm_sq_eq_add_norm_sq_starProjection
+        (x : H) ((A.spectralPVM hA).proj (Set.Ici d) measurableSet_Ici).range
   have hypos : 0 < ‖(y : H)‖ ^ 2 := by positivity
   have hprod : c * ‖(y : H)‖ ^ 2 < e * ‖(y : H)‖ ^ 2 :=
     mul_lt_mul_of_pos_right hce hypos
@@ -295,7 +191,7 @@ theorem lt_re_inner_of_specProjection_Iic_apply_eq_zero {c : ℝ} (x : A.domain)
 /-- **Strict vector-local upper energy bound.**  Dual to
 `lt_re_inner_of_specProjection_Iic_apply_eq_zero`. -/
 theorem re_inner_lt_of_specProjection_Ici_apply_eq_zero {c : ℝ} (x : A.domain)
-    (hz : specProjection hA (Set.Ici c) measurableSet_Ici (x : H) = 0)
+    (hz : (A.spectralPVM hA).proj (Set.Ici c) measurableSet_Ici (x : H) = 0)
     (hx : (x : H) ≠ 0) :
     (⟪A x, (x : H)⟫_ℂ).re < c * ‖(x : H)‖ ^ 2 := by
   classical
@@ -325,29 +221,26 @@ theorem re_inner_lt_of_specProjection_Ici_apply_eq_zero {c : ℝ} (x : A.domain)
   have hde : d < e := by rw [he, hd]; linarith
   have hec : e < c := by rw [he, hd]; linarith
   set y : A.domain := specProjectionDomain hA (Set.Iic d) measurableSet_Iic x with hy
-  have hyc : (y : H) = specProjection hA (Set.Iic d) measurableSet_Iic (x : H) := rfl
+  have hyc : (y : H) = (A.spectralPVM hA).proj (Set.Iic d) measurableSet_Iic (x : H) := rfl
   have hyne : (y : H) ≠ 0 := fun h0 =>
     hn ((specProjection_apply_eq_zero_iff_diag hA _ measurableSet_Iic (x : H)).1 (hyc ▸ h0))
-  have hyhigh : specProjection hA (Set.Ici e) measurableSet_Ici (y : H) = 0 := by
-    rw [hyc, specProjection_apply_specProjection]
-    refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Iic, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨h1, h2⟩
-    linarith
+  have hyhigh : (A.spectralPVM hA).proj (Set.Ici e) measurableSet_Ici (y : H) = 0 := by
+    have hdisj : Disjoint (Set.Ici e) (Set.Iic d) :=
+      Set.disjoint_left.2 fun _ ht hs => (not_le.2 hde) (le_trans ht hs)
+    rw [hyc, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_zero_of_disjoint measurableSet_Ici measurableSet_Iic hdisj,
+      _root_.zero_apply]
   have hzc : ((x - y : A.domain) : H)
-      = specProjection hA (Set.Iic d)ᶜ measurableSet_Iic.compl (x : H) := by
+      = (A.spectralPVM hA).proj (Set.Iic d)ᶜ measurableSet_Iic.compl (x : H) := by
     change (x : H) - (y : H) = _
-    rw [hyc, sub_specProjection_apply]
-  have hzhigh : specProjection hA (Set.Ici c) measurableSet_Ici ((x - y : A.domain) : H) = 0 := by
-    rw [hzc, specProjection_apply_specProjection]
-    rw [specProjection_apply_congr hA (C := Set.Ici c) ?_ _ measurableSet_Ici]
-    · exact hz
-    · ext t
-      simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_compl_iff, Set.mem_Iic, not_le,
-        and_iff_left_iff_imp]
-      intro ht
-      linarith
+    rw [hyc, ProjValMeasure.proj_compl, _root_.sub_apply, ContinuousLinearMap.id_apply]
+  have hzhigh : (A.spectralPVM hA).proj (Set.Ici c) measurableSet_Ici ((x - y : A.domain) : H)
+      = 0 := by
+    have hsub : Set.Ici c ⊆ (Set.Iic d)ᶜ :=
+      fun _ ht hs => (not_le.2 (hde.trans hec)) (le_trans ht hs)
+    rw [hzc, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_left_of_subset hsub measurableSet_Ici measurableSet_Iic.compl,
+      hz]
   have hybound : (⟪A y, (y : H)⟫_ℂ).re ≤ e * ‖(y : H)‖ ^ 2 :=
     re_inner_le_of_specProjection_Ici_apply_eq_zero hA (c := e) y hyhigh
   have hzbound : (⟪A (x - y), (x : H) - (y : H)⟫_ℂ).re
@@ -356,8 +249,11 @@ theorem re_inner_lt_of_specProjection_Ici_apply_eq_zero {c : ℝ} (x : A.domain)
   have hform : (⟪A x, (x : H)⟫_ℂ).re
       = (⟪A y, (y : H)⟫_ℂ).re + (⟪A (x - y), (x : H) - (y : H)⟫_ℂ).re :=
     re_inner_eq_add_specProjection hA (Set.Iic d) measurableSet_Iic x
-  have hnorm : ‖(x : H)‖ ^ 2 = ‖(y : H)‖ ^ 2 + ‖(x : H) - (y : H)‖ ^ 2 :=
-    norm_sq_eq_add_specProjection hA (Set.Iic d) measurableSet_Iic (x : H)
+  have hnorm : ‖(x : H)‖ ^ 2 = ‖(y : H)‖ ^ 2 + ‖(x : H) - (y : H)‖ ^ 2 := by
+    simpa only [hyc, Submodule.starProjection_orthogonal_val,
+      ProjValMeasure.starProjection_range_proj] using
+      Submodule.norm_sq_eq_add_norm_sq_starProjection
+        (x : H) ((A.spectralPVM hA).proj (Set.Iic d) measurableSet_Iic).range
   have hypos : 0 < ‖(y : H)‖ ^ 2 := by positivity
   have hprod : e * ‖(y : H)‖ ^ 2 < c * ‖(y : H)‖ ^ 2 :=
     mul_lt_mul_of_pos_right hec hypos
@@ -367,12 +263,6 @@ theorem re_inner_lt_of_specProjection_Ici_apply_eq_zero {c : ℝ} (x : A.domain)
   linarith [hform, hybound, hzbound, hprod, hcnorm]
 
 /-! ## The Rayleigh--Ritz gap theorem -/
-
-/-- A projection over an empty set is the zero operator. -/
-theorem specProjection_eq_zero_of_eq_empty {B : Set ℝ} (hB : MeasurableSet B) (hemp : B = ∅) :
-    specProjection hA B hB = 0 := by
-  ext x
-  simpa using specProjection_apply_eq_zero_of_eq_empty hA hB hemp x
 
 /-- **The Ritz bound makes the low spectral compression injective on the trial
 space.**  A nonzero trial vector cannot have all its spectral mass strictly
@@ -386,7 +276,7 @@ theorem eq_zero_of_specProjection_Iic_apply_eq_zero_of_form_le
     {K : Submodule ℂ H} {α : ℝ} (hKdom : K ≤ A.domain)
     (hRitz : ∀ x : A.domain, (x : H) ∈ K → (⟪A x, (x : H)⟫_ℂ).re ≤ α * ‖(x : H)‖ ^ 2)
     {u : H} (hu : u ∈ K)
-    (h0 : specProjection hA (Set.Iic α) measurableSet_Iic u = 0) :
+    (h0 : (A.spectralPVM hA).proj (Set.Iic α) measurableSet_Iic u = 0) :
     u = 0 := by
   by_contra hne
   exact absurd (lt_re_inner_of_specProjection_Iic_apply_eq_zero hA
@@ -414,48 +304,47 @@ theorem specProjection_Ioo_eq_zero_of_rayleighRitz
     (hRitz : ∀ x : A.domain, (x : H) ∈ K → (⟪A x, (x : H)⟫_ℂ).re ≤ α * ‖(x : H)‖ ^ 2)
     (hCoercive : ∀ x : A.domain, (x : H) ∈ Kᗮ →
       β * ‖(x : H)‖ ^ 2 ≤ (⟪A x, (x : H)⟫_ℂ).re) :
-    specProjection hA (Set.Ioo α β) measurableSet_Ioo = 0 := by
+    (A.spectralPVM hA).proj (Set.Ioo α β) measurableSet_Ioo = 0 := by
   classical
   rcases le_or_gt β α with hβα | hαβ
-  · exact specProjection_eq_zero_of_eq_empty hA _ (Set.Ioo_eq_empty (not_lt.2 hβα))
+  · exact ((A.spectralPVM hA).proj_congr (Set.Ioo_eq_empty (not_lt.2 hβα))
+      measurableSet_Ioo MeasurableSet.empty).trans (A.spectralPVM hA).proj_empty
   by_contra hne
   -- a nonzero spectral vector strictly inside the gap, produced from the dense domain
   obtain ⟨v, hvdom, hv⟩ :
-      ∃ v : H, v ∈ A.domain ∧ specProjection hA (Set.Ioo α β) measurableSet_Ioo v ≠ 0 := by
+      ∃ v : H, v ∈ A.domain ∧ (A.spectralPVM hA).proj (Set.Ioo α β) measurableSet_Ioo v ≠ 0 := by
     by_contra hcon
     push Not at hcon
     refine hne (ContinuousLinearMap.ext_on (s := (A.domain : Set H))
       (by rw [Submodule.span_eq]; exact hA.dense_domain) ?_)
     intro w hw
     simpa using hcon w hw
-  set P : H →L[ℂ] H := specProjection hA (Set.Ioo α β) measurableSet_Ioo with hP
-  set Q : H →L[ℂ] H := specProjection hA (Set.Iic α) measurableSet_Iic with hQ
+  set P : H →L[ℂ] H := (A.spectralPVM hA).proj (Set.Ioo α β) measurableSet_Ioo with hP
+  set Q : H →L[ℂ] H := (A.spectralPVM hA).proj (Set.Iic α) measurableSet_Iic with hQ
   set x : H := P v with hx
   have hxne : x ≠ 0 := hv
-  have hxdom : x ∈ A.domain := specProjection_mem_domain hA _ _ ⟨v, hvdom⟩
+  have hxdom : x ∈ A.domain := (hA.intertwines_spectralPVM_proj _ _).mem_domain ⟨v, hvdom⟩
   have hxfix : P x = x := by
     rw [hx, hP]
-    exact specProjection_apply_self hA _ _ v
+    exact (A.spectralPVM hA).proj_apply_proj _ _ v
   -- everything in `W` has its spectral mass strictly below `β`
   set W : Submodule ℂ H := (Submodule.span ℂ ({x} : Set H)) ⊔ (K.map (Q : H →ₗ[ℂ] H)) with hW
-  have hxIci : specProjection hA (Set.Ici β) measurableSet_Ici x = 0 := by
-    rw [hx, hP, specProjection_apply_specProjection]
-    refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ioo, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨h1, -, h3⟩
-    linarith
-  have hQIci : ∀ u : H, specProjection hA (Set.Ici β) measurableSet_Ici (Q u) = 0 := by
+  have hxIci : (A.spectralPVM hA).proj (Set.Ici β) measurableSet_Ici x = 0 := by
+    have hdisj : Disjoint (Set.Ici β) (Set.Ioo α β) :=
+      Set.disjoint_left.2 fun _ ht hs => (not_lt.2 ht) hs.2
+    rw [hx, hP, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_zero_of_disjoint measurableSet_Ici measurableSet_Ioo hdisj,
+      _root_.zero_apply]
+  have hQIci : ∀ u : H, (A.spectralPVM hA).proj (Set.Ici β) measurableSet_Ici (Q u) = 0 := by
     intro u
-    rw [hQ, specProjection_apply_specProjection]
-    refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Iic, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨h1, h2⟩
-    linarith
-  have hWIci : ∀ w ∈ W, specProjection hA (Set.Ici β) measurableSet_Ici w = 0 := by
+    have hdisj : Disjoint (Set.Ici β) (Set.Iic α) :=
+      Set.disjoint_left.2 fun _ ht hs => (not_le.2 hαβ) (le_trans ht hs)
+    rw [hQ, ← _root_.mul_apply_eq_comp,
+      (A.spectralPVM hA).proj_mul_eq_zero_of_disjoint measurableSet_Ici measurableSet_Iic hdisj,
+      _root_.zero_apply]
+  have hWIci : ∀ w ∈ W, (A.spectralPVM hA).proj (Set.Ici β) measurableSet_Ici w = 0 := by
     have hsub : W ≤ LinearMap.ker
-        ((specProjection hA (Set.Ici β) measurableSet_Ici : H →L[ℂ] H) : H →ₗ[ℂ] H) := by
+        (((A.spectralPVM hA).proj (Set.Ici β) measurableSet_Ici : H →L[ℂ] H) : H →ₗ[ℂ] H) := by
       refine sup_le ?_ ?_
       · rw [Submodule.span_singleton_le_iff_mem]
         exact hxIci
@@ -468,7 +357,7 @@ theorem specProjection_Ioo_eq_zero_of_rayleighRitz
       · rw [Submodule.span_singleton_le_iff_mem]
         exact hxdom
       · rintro w ⟨u, hu, rfl⟩
-        exact specProjection_mem_domain hA _ _ ⟨u, hKdom hu⟩
+        exact (hA.intertwines_spectralPVM_proj _ _).mem_domain ⟨u, hKdom hu⟩
     exact fun w hw => hsub hw
   -- `W` has one dimension more than `K`
   have hQinj : Function.Injective ((Q : H →ₗ[ℂ] H) ∘ₗ K.subtype) := by
@@ -495,21 +384,17 @@ theorem specProjection_Ioo_eq_zero_of_rayleighRitz
     have hQfix : Q (a • x) = a • x := by
       rw [← hu]
       simp only [ContinuousLinearMap.coe_coe, hQ]
-      exact specProjection_apply_self hA _ _ u
+      exact (A.spectralPVM hA).proj_apply_proj _ _ u
     have hPfix : P (a • x) = a • x := by rw [map_smul, hxfix]
     have : a • x = 0 := by
       calc a • x = P (a • x) := hPfix.symm
         _ = P (Q (a • x)) := by rw [hQfix]
-        _ = specProjection hA (Set.Ioo α β ∩ Set.Iic α)
-              (measurableSet_Ioo.inter measurableSet_Iic) (a • x) := by
-          rw [hP, hQ, specProjection_apply_specProjection]
         _ = 0 := by
-          refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-          ext t
-          simp only [Set.mem_inter_iff, Set.mem_Ioo, Set.mem_Iic, Set.mem_empty_iff_false,
-            iff_false, not_and, not_le]
-          rintro ⟨h1, -⟩
-          exact h1
+          have hdisj : Disjoint (Set.Ioo α β) (Set.Iic α) :=
+            Set.disjoint_left.2 fun _ ht hs => (not_lt.2 hs) ht.1
+          rw [hP, hQ, ← _root_.mul_apply_eq_comp,
+            ProjValMeasure.proj_mul_eq_zero_of_disjoint _ measurableSet_Ioo measurableSet_Iic hdisj,
+            _root_.zero_apply]
     exact this
   have : FiniteDimensional ℂ W := by
     rw [hW]
@@ -556,9 +441,9 @@ theorem finrank_le_of_le_specRange_Iic
     {β c : ℝ} (hcβ : c < β)
     (hCoercive : ∀ x : A.domain, (x : H) ∈ Kᗮ →
       β * ‖(x : H)‖ ^ 2 ≤ (⟪A x, (x : H)⟫_ℂ).re)
-    (hdom : ∀ x ∈ specRange hA (Set.Iic c) measurableSet_Iic, x ∈ A.domain)
+    (hdom : ∀ x ∈ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range, x ∈ A.domain)
     {W : Submodule ℂ H} [FiniteDimensional ℂ W]
-    (hW : W ≤ specRange hA (Set.Iic c) measurableSet_Iic) :
+    (hW : W ≤ ((A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic).range) :
     Module.finrank ℂ W ≤ Module.finrank ℂ K := by
   classical
   set g : W →ₗ[ℂ] K :=
@@ -573,16 +458,17 @@ theorem finrank_le_of_le_specRange_Iic
       rw [← Submodule.orthogonalProjectionOnto_eq_zero_iff]
       exact hw
     -- the spectral range below `c` has form at most `c‖·‖²`
-    have hIci : specProjection hA (Set.Ici β) measurableSet_Ici ((w : W) : H) = 0 := by
-      have hfix : specProjection hA (Set.Iic c) measurableSet_Iic ((w : W) : H)
-          = ((w : W) : H) := (mem_specRange_iff hA _ _ _).1 (hW w.property)
-      rw [← hfix, specProjection_apply_specProjection]
-      refine specProjection_apply_eq_zero_of_eq_empty hA _ ?_ _
-      ext t
-      simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Iic, Set.mem_empty_iff_false,
-        iff_false]
-      rintro ⟨h1, h2⟩
-      linarith
+    have hIci : (A.spectralPVM hA).proj (Set.Ici β) measurableSet_Ici ((w : W) : H) = 0 := by
+      have hfix : (A.spectralPVM hA).proj (Set.Iic c) measurableSet_Iic ((w : W) : H)
+          = ((w : W) : H) := (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap ((A.spectralPVM hA).proj_idem _ _))
+      (x := _)).1 (hW w.property)
+      have hdisj : Disjoint (Set.Ici β) (Set.Iic c) :=
+        Set.disjoint_left.2 fun _ ht hs => (not_le.2 hcβ) (le_trans ht hs)
+      conv_lhs => rw [← hfix]
+      rw [← _root_.mul_apply_eq_comp,
+        (A.spectralPVM hA).proj_mul_eq_zero_of_disjoint measurableSet_Ici measurableSet_Iic hdisj,
+        _root_.zero_apply]
     have hlow := re_inner_lt_of_specProjection_Ici_apply_eq_zero hA
       (⟨((w : W) : H), hwdom⟩ : A.domain) hIci hwH
     have hhigh := hCoercive ⟨((w : W) : H), hwdom⟩ hwperp
@@ -596,12 +482,13 @@ theorem finrank_le_finrank_of_le_specRange_Iic
     {α : ℝ} (hKdom : K ≤ A.domain)
     (hRitz : ∀ x : A.domain, (x : H) ∈ K → (⟪A x, (x : H)⟫_ℂ).re ≤ α * ‖(x : H)‖ ^ 2)
     {W : Submodule ℂ H} [FiniteDimensional ℂ W]
-    (hW : specRange hA (Set.Iic α) measurableSet_Iic ≤ W) :
+    (hW : ((A.spectralPVM hA).proj (Set.Iic α) measurableSet_Iic).range ≤ W) :
     Module.finrank ℂ K ≤ Module.finrank ℂ W := by
   classical
-  set Q : H →L[ℂ] H := specProjection hA (Set.Iic α) measurableSet_Iic with hQ
+  set Q : H →L[ℂ] H := (A.spectralPVM hA).proj (Set.Iic α) measurableSet_Iic with hQ
   set f : K →ₗ[ℂ] W :=
-    { toFun := fun u => ⟨Q (u : H), hW (specProjection_mem_specRange hA _ _ _)⟩
+    { toFun := fun u => ⟨Q (u : H), hW ((LinearMap.mem_range_self
+        ((A.spectralPVM hA).proj _ _).toLinearMap _))⟩
       map_add' := fun u v => by apply Subtype.ext; simp
       map_smul' := fun a u => by apply Subtype.ext; simp } with hf
   have hinj : Function.Injective f := by

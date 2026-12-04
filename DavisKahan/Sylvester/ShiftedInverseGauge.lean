@@ -40,7 +40,7 @@ partial map whose quadratic form lies in `[β, α]` has a bounded shift `B - c`
 on its domain (`c = (α+β)/2`, radius `r = (α-β)/2`), which therefore extends
 to a bounded operator on the whole space with the same norm bound. -/
 theorem exists_bounded_shift_extension
-    {B : F →ₗ.[𝕜] F} (hsym : TauCeti.LinearPMap.IsSymmetric B)
+    {B : F →ₗ.[𝕜] F} (hsym : B.IsFormalAdjoint B)
     (hBdense : Dense (B.domain : Set F)) {β α : ℝ} (hβα : β ≤ α)
     (hlow : TauCeti.LinearPMap.SemiboundedBelow B β)
     (hhigh : TauCeti.LinearPMap.SemiboundedAbove B α) :
@@ -115,7 +115,7 @@ theorem mem_and_gauge_le_of_exteriorLeft_intervalRight
     {A : E →ₗ.[𝕜] E} {B : F →ₗ.[𝕜] F}
     (hAclosed : A.IsClosed) (hBdense : Dense (B.domain : Set F))
     {X C : F →L[𝕜] E} {β α δ : ℝ} (hβα : β ≤ α) (hδ : 0 < δ)
-    (hBsym : TauCeti.LinearPMap.IsSymmetric B)
+    (hBsym : B.IsFormalAdjoint B)
     (hBlow : TauCeti.LinearPMap.SemiboundedBelow B β)
     (hBhigh : TauCeti.LinearPMap.SemiboundedAbove B α)
     (hAres : TauCeti.LinearPMap.TwoSidedShiftedInverseBound A ((α + β) / 2)
@@ -141,14 +141,13 @@ theorem mem_and_gauge_le_of_exteriorLeft_intervalRight
   -- shift both blocks by the center
   set c𝕜 : 𝕜 := (((α + β) / 2 : ℝ) : 𝕜) with hc𝕜
   set A' : E →ₗ.[𝕜] E :=
-    TauCeti.LinearPMap.addBounded A
-      (-(c𝕜 • ContinuousLinearMap.id 𝕜 E)) with hA'def
+    ((-(c𝕜 • ContinuousLinearMap.id 𝕜 E)).toLinearMap +ᵥ A) with hA'def
   have hA'apply : ∀ x : A.domain,
       A' x = A x - c𝕜 • (x : E) := by
     intro x
-    change A x + (-(c𝕜 • ContinuousLinearMap.id 𝕜 E)) (x : E) =
+    change (-(c𝕜 • ContinuousLinearMap.id 𝕜 E)) (x : E) + A x =
       A x - c𝕜 • (x : E)
-    simp [sub_eq_add_neg]
+    simp [sub_eq_add_neg, add_comm]
   have hEq' : _root_.LinearPMap.SylvesterEquation
       A' (S.toLinearMap.toPMap ⊤) X C := by
     refine ⟨fun x => hEqT.mapsTo_domain x, fun x => ?_⟩
@@ -172,15 +171,10 @@ theorem mem_and_gauge_le_of_exteriorLeft_intervalRight
     (⟨J, hdom, ?_, ?_⟩ : TauCeti.LinearPMap.HasBoundedEverywhereInverse A') S hr0 hδ
     hJnorm hSnorm hEq' hC
   · intro y
-    change A ⟨J y, hdom y⟩ + -(c𝕜 • J y) = y
-    have h := hright y
-    rw [sub_eq_add_neg] at h
-    exact h
+    exact (hA'apply ⟨J y, hdom y⟩).trans (hright y)
   · intro x
-    change J (A x + -(c𝕜 • (x : E))) = (x : E)
-    have h := hleft x
-    rw [sub_eq_add_neg] at h
-    exact h
+    rw [hA'apply]
+    exact hleft x
 
 end Sylvester
 end DavisKahan

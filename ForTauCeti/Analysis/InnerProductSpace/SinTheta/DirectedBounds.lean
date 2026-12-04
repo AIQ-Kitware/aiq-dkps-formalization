@@ -169,36 +169,6 @@ private theorem sinTheta_residual_le_of_sylvester
   rw [hY] at hS
   exact hS.trans (mul_le_mul_of_nonneg_left hC_le hc)
 
-/-- **Davis--Kahan `sin Θ`, residual form, every UI norm.**
-
-The spectrum of the approximate coordinate operator `M` lies in `[a,b]`, the
-unwanted spectrum of `A` on `Uᗮ` lies outside `(a-δ,b+δ)`, and `R = AX-XM`.
-Then `δ ‖sin Θ‖ ≤ ‖R‖`.
--/
-theorem sinTheta_residual_le
-    (N : UnitarilyInvariantSeminorm 𝕜 F E)
-    {A : E →ₗ[𝕜] E} (hA : A.IsSymmetric) {U : Submodule 𝕜 E}
-    [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
-    (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {a b δ : ℝ} (hδ : 0 < δ)
-    (hMspec : Module.End.PointSpectrumIn M ⊤ (Set.Icc a b))
-    (hAspec : Module.End.PointSpectrumIn A Uᗮ {lam | lam ∉ Set.Ioo (a - δ) (b + δ)}) :
-    δ * N (sinThetaEmbedding U X) ≤ N (residual A X M) := by
-  refine (sinTheta_residual_le_of_sylvester (c := 1) N hA hU X zero_le_one
-    ?_).trans_eq (one_mul _)
-  intro Y C hEq
-  have hgap : IntervalSylvesterGap
-      (A.restrict ((Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp
-          (LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hU))) M a b δ :=
-          by
-    refine ⟨hMspec, ?_⟩
-    exact (pointSpectrumIn_restrict_iff A
-        (LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hU) _).2 hAspec
-  exact (uiNorm_sylvester_le_of_intervalGap (N.codomainIsometryTransport Uᗮ.subtypeₗᵢ)
-    (hA.restrict_invariant (LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hU))
-        hM hδ hgap
-    hEq).trans_eq (one_mul _).symm
-
 /-- Ordered half-line residual form.
 -/
 theorem sinTheta_residual_le_of_orderedGap
@@ -206,7 +176,7 @@ theorem sinTheta_residual_le_of_orderedGap
     {A : E →ₗ[𝕜] E} (hA : A.IsSymmetric) {U : Submodule 𝕜 E}
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
-    {δ : ℝ} (hδ : 0 < δ) (hgap : OrderedGap M ⊤ A Uᗮ δ) :
+    {δ : ℝ} (hδ : 0 < δ) (hgap : Module.End.PointOrderedGap M ⊤ A Uᗮ δ) :
     δ * N (sinThetaEmbedding U X) ≤ N (residual A X M) := by
   refine (sinTheta_residual_le_of_sylvester (c := 1) N hA hU X zero_le_one
     ?_).trans_eq (one_mul _)
@@ -215,8 +185,8 @@ theorem sinTheta_residual_le_of_orderedGap
   have hgap' : OrderedSylvesterGap (A.restrict
       ((Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp hUperp)) M δ := by
     left
-    intro lam μ hlam hμ
-    apply hgap lam μ hlam
+    refine Module.End.pointOrderedGap_iff.mpr fun lam hlam μ hμ => ?_
+    apply hgap.add_le hlam
     -- restates the spectrum membership through the restriction, the form the
     -- following step matches.
     change μ ∈ Module.End.restrictedPointSpectrum (A.restrict
@@ -237,26 +207,25 @@ theorem sinTheta_residual_le_of_spectralDistance
     [U.HasOrthogonalProjection] (hU : (U ∈ Module.End.invtSubmodule A))
     (X : F →ₗᵢ[𝕜] E) {M : F →ₗ[𝕜] F} (hM : M.IsSymmetric)
     {δ : ℝ} (_hδ : 0 < δ)
-    (hgap : PointSpectraSeparated M ⊤ A Uᗮ δ) :
+    (hgap : Module.End.PointSpectraSeparated M ⊤ A Uᗮ δ) :
     δ * N (sinThetaEmbedding U X) ≤ (Real.pi / 2) * N (residual A X M) := by
   refine sinTheta_residual_le_of_sylvester (c := Real.pi / 2) N hA hU X
     (by positivity) ?_
   intro Y C hEq
   have hUperp := LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hA hU
-  have hgap' : PointSpectraSeparated (A.restrict
+  have hgap' : Module.End.PointSpectraSeparated (A.restrict
       ((Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp hUperp)) ⊤ M ⊤ δ := by
-    intro lam μ hlam hμ
+    refine Module.End.pointSpectraSeparated_iff.mpr fun lam hlam μ hμ => ?_
     have hlam' : lam ∈ Module.End.restrictedPointSpectrum A Uᗮ := by
       rw [← restrictedPointSpectrum_restrict A hUperp]
       exact hlam
-    have hsep := hgap μ lam hμ hlam'
-    simpa [abs_sub_comm] using hsep
+    exact hgap.symm.le_abs_sub hlam' hμ
   have h := UnitarilyInvariantSeminorm.mul_map_le_pi_div_two_mul_map_sylvester_apply
       (N.codomainIsometryTransport Uᗮ.subtypeₗᵢ)
       (A := (A.restrict
         ((Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A).mp hUperp)).toContinuousLinearMap)
       (B := M.toContinuousLinearMap) (hA.restrict_invariant hUperp) hM
-      (Module.End.pointSpectraSeparated_iff.mpr fun lam hlam μ hμ => hgap' lam μ hlam hμ)
+      hgap'
       Y.toContinuousLinearMap
   simp only [ContinuousLinearMap.sylvester_apply, ContinuousLinearMap.toLinearMap_sub,
     ContinuousLinearMap.toLinearMap_comp, LinearMap.coe_toContinuousLinearMap] at h
@@ -274,10 +243,8 @@ the high `B`-block `Vᗮ`.  **The finite result is dispatched from the
 arbitrary-dimension theorem**
 `Submodule.norm_starProjection_comp_starProjection_le_norm_sub_div`: finite
 operators are converted to bounded operators, and the *only* finite-dimensional
-ingredient is the eigenbasis spectrum ⟹ coercivity bridge
-(`lowerFormBound_of_pointSpectrumIn` / `upperFormBound_of_pointSpectrumIn`).  The whole sin-Θ
-construction and Sylvester estimate are the dimension-free infinite-dimensional
-core. -/
+step is converting point-spectrum containment to form bounds. The sine bound
+and Sylvester estimate apply in arbitrary dimension. -/
 theorem opNorm_directed_sinTheta_le {A B : E →ₗ[𝕜] E}
     (hA : A.IsSymmetric) (hB : B.IsSymmetric)
     {U V : Submodule 𝕜 E} [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
@@ -294,9 +261,9 @@ theorem opNorm_directed_sinTheta_le {A B : E →ₗ[𝕜] E}
   have hBpp : ∀ x, Bc x = B x := fun _ => rfl
   have hBself : Bc.IsSymmetric := fun x y => hB x y
   have hUc : ∀ x ∈ U, (c + g) * ‖x‖ ^ 2 ≤ RCLike.re ⟪Ac x, x⟫_𝕜 :=
-    fun x hx => lowerFormBound_of_pointSpectrumIn hA hU hUspec x hx
+    fun _ hx => hA.le_re_inner_apply_self_of_pointSpectrumIn (U := U) (fun _ hy => hU hy) hUspec hx
   have hVc : ∀ x ∈ V, RCLike.re ⟪Bc x, x⟫_𝕜 ≤ c * ‖x‖ ^ 2 :=
-    fun x hx => upperFormBound_of_pointSpectrumIn hB hV hVspec x hx
+    fun _ hx => hB.re_inner_apply_self_le_of_pointSpectrumIn (U := V) (fun _ hy => hV hy) hVspec hx
   have hExt := Submodule.norm_starProjection_comp_starProjection_le_norm_sub_div
     (A := Ac) (B := Bc) U V hBself (fun x hx => hU hx) (fun x hx => hV hx)
     hg hUc hVc
@@ -353,8 +320,10 @@ theorem uiNorm_directed_sinTheta_le (N : UnitarilyInvariantSeminorm 𝕜 E E)
   have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   exact UnitarilyInvariantSeminorm.apply_starProjection_comp_starProjection_le N
     hA hB hU hV hg
-    (fun x hx => lowerFormBound_of_pointSpectrumIn hA hU hUspec x hx)
-    (fun x hx => upperFormBound_of_pointSpectrumIn hB hV hVspec x hx)
+    (fun _ hx => hA.le_re_inner_apply_self_of_pointSpectrumIn (U := U)
+      (fun _ hy => hU hy) hUspec hx)
+    (fun _ hx => hB.re_inner_apply_self_le_of_pointSpectrumIn (U := V)
+      (fun _ hy => hV hy) hVspec hx)
 
 /-- **Every-unitarily-invariant-norm directed `sin Θ` theorem for the
 canonical spectral subspaces.**  The canonical spectral subspaces reduce
@@ -424,16 +393,18 @@ theorem opNorm_starProjection_sub_le {A B : E →ₗ[𝕜] E}
       LinearMap.IsSymmetric.orthogonalComplement_mem_invtSubmodule hB hW
   have hUhiForm : ∀ x ∈ U,
       (c + g) * ‖x‖ ^ 2 ≤ RCLike.re ⟪Ac x, x⟫_𝕜 :=
-    fun x hx => by simpa [Ac] using lowerFormBound_of_pointSpectrumIn hA hU hUhi x hx
+    fun _ hx => hA.le_re_inner_apply_self_of_pointSpectrumIn (U := U) (fun _ hy => hU hy) hUhi hx
   have hUloForm : ∀ x ∈ Uᗮ,
       RCLike.re ⟪Ac x, x⟫_𝕜 ≤ c * ‖x‖ ^ 2 :=
-    fun x hx => by simpa [Ac] using upperFormBound_of_pointSpectrumIn hA hUperp hUlo x hx
+    fun _ hx => hA.re_inner_apply_self_le_of_pointSpectrumIn (U := Uᗮ)
+      (fun _ hy => hUperp hy) hUlo hx
   have hWhiForm : ∀ x ∈ W,
       (c + g) * ‖x‖ ^ 2 ≤ RCLike.re ⟪Bc x, x⟫_𝕜 :=
-    fun x hx => by simpa [Bc] using lowerFormBound_of_pointSpectrumIn hB hW hWhi x hx
+    fun _ hx => hB.le_re_inner_apply_self_of_pointSpectrumIn (U := W) (fun _ hy => hW hy) hWhi hx
   have hWloForm : ∀ x ∈ Wᗮ,
       RCLike.re ⟪Bc x, x⟫_𝕜 ≤ c * ‖x‖ ^ 2 :=
-    fun x hx => by simpa [Bc] using upperFormBound_of_pointSpectrumIn hB hWperp hWlo x hx
+    fun _ hx => hB.re_inner_apply_self_le_of_pointSpectrumIn (U := Wᗮ)
+      (fun _ hy => hWperp hy) hWlo hx
   have hcore : ‖(U.starProjection - W.starProjection : E →L[𝕜] E)‖ ≤ ‖Bc - Ac‖ / g := by
     rw [← Submodule.projectionGap_def U W]
     exact Submodule.projectionGap_le_norm_sub_div (A := Ac) (B := Bc)

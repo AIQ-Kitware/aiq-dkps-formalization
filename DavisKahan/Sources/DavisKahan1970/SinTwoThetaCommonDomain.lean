@@ -71,8 +71,8 @@ omit [CompleteSpace E] in
 theorem commonDomain_reflection_mem
     (hdom : T.domain = A.domain)
     (hP : _root_.LinearPMap.IsReducing A P) (x : T.domain) :
-    P.reflectionOperator (x : E) ∈ T.domain := by
-  rw [Submodule.reflectionOperator_apply]
+    (P.reflection : E →L[K] E) (x : E) ∈ T.domain := by
+  rw [Submodule.reflection_apply_smul]
   exact T.domain.sub_mem
     (T.domain.smul_mem _ (commonDomain_projection_mem hdom hP x)) x.property
 
@@ -95,19 +95,19 @@ theorem commonDomain_trialReflection_intertwines
       T (⟨(p : E), hp⟩) =
         A (⟨(p : E), by rw [← hdom]; exact hp⟩) + R p)
     (x : T.domain) :
-    (TauCeti.LinearPMap.addBounded T ((-2 : K) • trialOffDiagonalPart P 0 R))
-      (⟨P.reflectionOperator (x : E), commonDomain_reflection_mem hdom hP x⟩) =
-        P.reflectionOperator (T x) := by
+    (((-2 : K) • trialOffDiagonalPart P 0 R).toLinearMap +ᵥ T)
+      (⟨(P.reflection : E →L[K] E) (x : E), commonDomain_reflection_mem hdom hP x⟩) =
+        (P.reflection : E →L[K] E) (T x) := by
   let C : E →L[K] E := trialOffDiagonalBlock P 0 R
   have hproj (y : T.domain) : P.starProjection (y : E) ∈ T.domain :=
     commonDomain_projection_mem hdom hP y
   have hperp (y : T.domain) : P.orthogonal.starProjection (y : E) ∈ T.domain := by
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     exact T.domain.sub_mem y.property (hproj y)
   have hpp (y : E) : P.starProjection (P.starProjection y) = P.starProjection y :=
     Submodule.starProjection_eq_self_iff.mpr (P.starProjection_apply_mem y)
   have hpzero (y : E) : P.orthogonal.starProjection (P.starProjection y) = 0 := by
-    rw [Submodule.starProjection_orthogonal_apply, hpp, sub_self]
+    rw [Submodule.starProjection_orthogonal_val, hpp, sub_self]
   have hRoff (p : P) (hp : (p : E) ∈ T.domain) :
       P.orthogonal.starProjection (T (⟨(p : E), hp⟩)) =
         P.orthogonal.starProjection (R p) := by
@@ -116,7 +116,7 @@ theorem commonDomain_trialReflection_intertwines
       hP.isInvariant.apply_mem _ p.property
     have hz : P.orthogonal.starProjection
         (A (⟨(p : E), by rw [← hdom]; exact hp⟩)) = 0 := by
-      rw [Submodule.starProjection_orthogonal_apply,
+      rw [Submodule.starProjection_orthogonal_val,
         Submodule.starProjection_eq_self_iff.mpr hin, sub_self]
     rw [hz, zero_add]
   have hC (y : T.domain) :
@@ -132,7 +132,7 @@ theorem commonDomain_trialReflection_intertwines
       exact coe_subtypeL_adjoint_apply (y : E)
     rw [hsub] at heq
     simpa only [C, trialOffDiagonalBlock_eq, ContinuousLinearMap.comp_apply] using heq.symm
-  have hsym := TauCeti.LinearPMap.isSymmetric_of_isSelfAdjoint hT
+  have hsym := hT.isFormalAdjoint
   have hCstar (y : T.domain) :
       C.adjoint (y : E) = P.starProjection
         (T (⟨P.orthogonal.starProjection (y : E), hperp y⟩)) := by
@@ -157,7 +157,7 @@ theorem commonDomain_trialReflection_intertwines
               (T (⟨P.starProjection w, hproj wd⟩)) (y : E)).symm
         _ = ⟪P.starProjection w,
             T (⟨P.orthogonal.starProjection (y : E), hperp y⟩)⟫_K :=
-          (TauCeti.LinearPMap.isSymmetric_iff T).mp hsym (⟨P.starProjection w, hproj wd⟩)
+          hsym (⟨P.starProjection w, hproj wd⟩)
             (⟨P.orthogonal.starProjection (y : E), hperp y⟩)
         _ = ⟪w, P.starProjection
             (T (⟨P.orthogonal.starProjection (y : E), hperp y⟩))⟫_K := by
@@ -172,7 +172,7 @@ theorem commonDomain_trialReflection_intertwines
         (⟨P.orthogonal.starProjection (x : E), hperp x⟩ : T.domain) = x := by
     apply Subtype.ext
     show P.starProjection (x : E) + P.orthogonal.starProjection (x : E) = (x : E)
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     abel
   have hTx : T x = T (⟨P.starProjection (x : E), hproj x⟩) +
       T (⟨P.orthogonal.starProjection (x : E), hperp x⟩) := by
@@ -182,37 +182,38 @@ theorem commonDomain_trialReflection_intertwines
     exact h
   have hcomm : C (x : E) - C.adjoint (x : E) =
       T (⟨P.starProjection (x : E), hproj x⟩) - P.starProjection (T x) := by
-    rw [hC x, hCstar x, Submodule.starProjection_orthogonal_apply, hTx, map_add]
+    rw [hC x, hCstar x, Submodule.starProjection_orthogonal_val, hTx, map_add]
     abel
-  have hPrefl : P.starProjection (P.reflectionOperator (x : E)) =
+  have hPrefl : P.starProjection ((P.reflection : E →L[K] E) (x : E)) =
       P.starProjection (x : E) := by
-    rw [Submodule.reflectionOperator_apply, map_sub, map_smul, hpp]
+    rw [Submodule.reflection_apply_smul, map_sub, map_smul, hpp]
     module
-  have hQrefl : P.orthogonal.starProjection (P.reflectionOperator (x : E)) =
+  have hQrefl : P.orthogonal.starProjection ((P.reflection : E →L[K] E) (x : E)) =
       -P.orthogonal.starProjection (x : E) := by
-    rw [Submodule.reflectionOperator_apply, map_sub, map_smul, hpzero]
+    rw [Submodule.reflection_apply_smul, map_sub, map_smul, hpzero]
     module
-  have hXrefl : C (P.reflectionOperator (x : E)) = C (x : E) := by
+  have hXrefl : C ((P.reflection : E →L[K] E) (x : E)) = C (x : E) := by
     change P.orthogonal.starProjection
-        (trialCompression P 0 R (P.starProjection (P.reflectionOperator (x : E)))) = _
+        (trialCompression P 0 R (P.starProjection ((P.reflection : E →L[K] E) (x : E)))) = _
     rw [hPrefl]
     rfl
-  have hXadjrefl : C.adjoint (P.reflectionOperator (x : E)) = -C.adjoint (x : E) := by
+  have hXadjrefl : C.adjoint ((P.reflection : E →L[K] E) (x : E)) = -C.adjoint (x : E) := by
     simp only [C, trialOffDiagonalBlock_adjoint, ContinuousLinearMap.comp_apply,
       hQrefl, map_neg]
-  have hdefect : trialOffDiagonalPart P 0 R (P.reflectionOperator (x : E)) =
+  have hdefect : trialOffDiagonalPart P 0 R ((P.reflection : E →L[K] E) (x : E)) =
       T (⟨P.starProjection (x : E), hproj x⟩) - P.starProjection (T x) := by
-    change C (P.reflectionOperator (x : E)) + C.adjoint (P.reflectionOperator (x : E)) = _
+    change C ((P.reflection : E →L[K] E) (x : E)) +
+      C.adjoint ((P.reflection : E →L[K] E) (x : E)) = _
     rw [hXrefl, hXadjrefl, ← sub_eq_add_neg, hcomm]
   have hsplit :
-      (⟨P.reflectionOperator (x : E), commonDomain_reflection_mem hdom hP x⟩ : T.domain) =
+      (⟨(P.reflection : E →L[K] E) (x : E), commonDomain_reflection_mem hdom hP x⟩ : T.domain) =
         (2 : K) • (⟨P.starProjection (x : E), hproj x⟩ : T.domain) - x := by
     apply Subtype.ext
-    simp [Submodule.reflectionOperator_apply]
-  change T (⟨P.reflectionOperator (x : E), commonDomain_reflection_mem hdom hP x⟩) +
-      ((-2 : K) • trialOffDiagonalPart P 0 R) (P.reflectionOperator (x : E)) = _
+    simp [Submodule.reflection_apply_smul]
+  change ((-2 : K) • trialOffDiagonalPart P 0 R) ((P.reflection : E →L[K] E) (x : E)) +
+      T ⟨(P.reflection : E →L[K] E) (x : E), commonDomain_reflection_mem hdom hP x⟩ = _
   rw [hsplit, LinearPMap.map_sub, LinearPMap.map_smul, smul_apply, hdefect,
-    Submodule.reflectionOperator_apply]
+    Submodule.reflection_apply_smul]
   module
 
 /-- The common-domain directed estimate, first in the existing block representation. -/
@@ -364,7 +365,7 @@ theorem sinTwoTheta_commonDomain_whereDefinedUIN_rclike
       N.Mem (Angle.directedSinTwoAngleOperator P Q) → N.Mem R ->
         gap * N.gaugeReal (Angle.directedSinTwoAngleOperator P Q) ≤ 2 * N.gaugeReal R) ∧
     (∀ Hop : E →L[K] E, Hop.IsSymmetric ->
-      T = TauCeti.LinearPMap.addBounded A Hop ->
+      T = (Hop.toLinearMap +ᵥ A) ->
       N.Mem (Angle.sinTwoAngleOperator P Q) → N.Mem Hop ->
         gap * N.gaugeReal (Angle.sinTwoAngleOperator P Q) ≤ 2 * N.gaugeReal Hop) := by
   constructor

@@ -87,8 +87,8 @@ numbers, so the structure is stated for an arbitrary `RCLike` scalar field.  The
 the data itself is not, and a real cutoff is transported to the complexification
 coordinatewise.
 
-The intended instance — `A` self-adjoint, `U = specRange hA (Iic a)`, and
-`toProj = specProjection hA (Icc (-τ) a)` — is **not constructed here**; the
+For the intended instance, `A` is self-adjoint, `U` is its spectral range on `Iic a`, and
+`toProj` is its spectral projection on `Icc (-τ) a`. The
 results below consume this data rather than produce it.  Its four substantive
 fields would come from `specProjection_mem_domain`,
 `mem_domain_of_mem_specRange_of_bounded`, `norm_sub_smul_le_of_mem_specRange`
@@ -813,7 +813,7 @@ theorem norm_offDiagonalPart_le_of_tendsto {ι : Type*} {l : Filter ι}
     · nlinarith [hle, hinner, norm_nonneg y, hc0]
   refine ContinuousLinearMap.opNorm_le_bound _ hc0 fun v => ?_
   have hsplit : U.starProjection v + Uᗮ.starProjection v = v := by
-    rw [Submodule.starProjection_orthogonal_apply]
+    rw [Submodule.starProjection_orthogonal_val]
     abel
   have hSv : U.offDiagBlock Z v
       = U.offDiagBlock Z (U.starProjection v)
