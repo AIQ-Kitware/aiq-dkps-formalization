@@ -19,16 +19,16 @@
     "non_committing_work": "requires_reconcile",
     "compaction_usage": "measured_signals_only_when_runtime_omits_usage"
   },
-  "through": "2026-11-28T16:13:40.252635+00:00",
-  "ledger_rows": 3309,
-  "commits_accounted": 3069,
-  "turns": 98456,
+  "through": "2026-12-04T19:52:27.755183+00:00",
+  "ledger_rows": 3311,
+  "commits_accounted": 3071,
+  "turns": 98563,
   "tokens": {
-    "input": 97852502,
+    "input": 98007571,
     "cache_write": 209777211,
-    "cache_read": 31384264487,
-    "output": 82174450,
-    "billable_input": 31691894200
+    "cache_read": 31393357479,
+    "output": 82195697,
+    "billable_input": 31701142261
   },
   "by_model": {
     "claude-fable-5": {
@@ -104,10 +104,10 @@
       "output": 3078946
     },
     "gpt-6.1-sol": {
-      "input": 52192361,
+      "input": 52317071,
       "cache_write": 0,
-      "cache_read": 4276161920,
-      "output": 14087948
+      "cache_read": 4284471936,
+      "output": 14104778
     },
     "litellm-namek/Qwen/Qwen3.5-0.8B": {
       "input": 0,
@@ -122,10 +122,10 @@
       "output": 257654
     },
     "gpt-6.1-terra": {
-      "input": 1541311,
+      "input": 1571670,
       "cache_write": 0,
-      "cache_read": 308651264,
-      "output": 245638
+      "cache_read": 309434240,
+      "output": 250055
     },
     "gpt-6.2-sol": {
       "input": 10093953,
@@ -142,10 +142,10 @@
       "output": 10700449
     },
     "unlabeled": {
-      "input": 97003763,
+      "input": 97158832,
       "cache_write": 156218891,
-      "cache_read": 26469088672,
-      "output": 69185196
+      "cache_read": 26478181664,
+      "output": 69206443
     },
     "implementation": {
       "input": 79782,
@@ -168,10 +168,10 @@
       "output": 59621175
     },
     "codex": {
-      "input": 89950535,
+      "input": 90105604,
       "cache_write": 0,
-      "cache_read": 8184866560,
-      "output": 20608651
+      "cache_read": 8193959552,
+      "output": 20629898
     },
     "pi": {
       "input": 6685595,
@@ -185,7 +185,7 @@
     "web_fetch": 0
   },
   "time": {
-    "wall_clock_s": 8624979.6
+    "wall_clock_s": 8627038.0
   },
   "compaction_signals": {
     "events": 90,
