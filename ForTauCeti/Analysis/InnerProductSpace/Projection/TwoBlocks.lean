@@ -141,56 +141,41 @@ theorem exists_small_invariant_submodule_of_two_projections
     rw [map_add, map_smul, map_smul, hQQ]
     exact K.add_mem (K.smul_mem _ hQxK) (K.smul_mem _ hQxK)
 
-/-- Two orthogonal projections admit a complete orthogonal decomposition
-into nonzero common invariant subspaces of dimension at most two. -/
-theorem exists_orthogonal_blocks_of_two_projections
-    (P Q : E →L[𝕜] E) (hP : IsStarProjection P) (hQ : IsStarProjection Q) :
+omit [CompleteSpace E] in
+private theorem exists_orthogonal_blocks
+    (invariant : Submodule 𝕜 E → Prop) (d : ℕ) (htop : invariant ⊤)
+    (hsmall : ∀ S, S ≠ ⊥ → invariant S →
+      ∃ K ≤ S, K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ d ∧ invariant K)
+    (hrest : ∀ K S, invariant K → invariant S → invariant (Kᗮ ⊓ S)) :
     ∃ F : Finset (Submodule 𝕜 E),
-      (∀ K ∈ F, K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ 2 ∧
-        (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K)) ∧
+      (∀ K ∈ F, K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ d ∧ invariant K) ∧
       (F : Set (Submodule 𝕜 E)).Pairwise Submodule.IsOrtho ∧ F.sup id = ⊤ := by
   classical
   have aux : ∀ n : ℕ, ∀ S : Submodule 𝕜 E, Module.finrank 𝕜 S = n →
-      (∀ x ∈ S, P x ∈ S) → (∀ x ∈ S, Q x ∈ S) →
+      invariant S →
       ∃ F : Finset (Submodule 𝕜 E),
-        (∀ K ∈ F, K ≤ S ∧ K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ 2 ∧
-          (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K)) ∧
+        (∀ K ∈ F, K ≤ S ∧ K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ d ∧ invariant K) ∧
         (F : Set (Submodule 𝕜 E)).Pairwise Submodule.IsOrtho ∧ F.sup id = S := by
     intro n
     induction n using Nat.strong_induction_on with
     | ind n ih =>
-      intro S hdim hPS hQS
+      intro S hdim hinv
       by_cases hS : S = ⊥
       · subst S
         exact ⟨∅, by simp, by simp, by simp⟩
-      obtain ⟨K, hKS, hK0, hKdim, hPK, hQK⟩ :=
-        exists_small_invariant_submodule_of_two_projections P Q hP hQ S hS hPS hQS
+      obtain ⟨K, hKS, hK0, hKdim, hK⟩ := hsmall S hS hinv
       let L := Kᗮ ⊓ S
-      have hPL : ∀ x ∈ L, P x ∈ L := by
-        intro x hx
-        refine ⟨?_, hPS x hx.2⟩
-        apply (K.mem_orthogonal (P x)).mpr
-        intro y hy
-        exact (hP.isSelfAdjoint.isSymmetric y x).symm.trans
-          ((K.mem_orthogonal x).mp hx.1 _ (hPK y hy))
-      have hQL : ∀ x ∈ L, Q x ∈ L := by
-        intro x hx
-        refine ⟨?_, hQS x hx.2⟩
-        apply (K.mem_orthogonal (Q x)).mpr
-        intro y hy
-        exact (hQ.isSelfAdjoint.isSymmetric y x).symm.trans
-          ((K.mem_orthogonal x).mp hx.1 _ (hQK y hy))
       have hdrop : Module.finrank 𝕜 L < n := by
         let : Nontrivial K := (Submodule.nontrivial_iff_ne_bot).mpr hK0
         have hpos : 0 < Module.finrank 𝕜 K := Module.finrank_pos
         have hsum := Submodule.finrank_add_inf_finrank_orthogonal hKS
         change Module.finrank 𝕜 K + Module.finrank 𝕜 L = Module.finrank 𝕜 S at hsum
         omega
-      obtain ⟨F, hF, hpair, hspan⟩ := ih _ hdrop L rfl hPL hQL
+      obtain ⟨F, hF, hpair, hspan⟩ := ih _ hdrop L rfl (hrest K S hK hinv)
       refine ⟨insert K F, ?_, ?_, ?_⟩
       · intro T hT
         rcases Finset.mem_insert.mp hT with rfl | hT
-        · exact ⟨hKS, hK0, hKdim, hPK, hQK⟩
+        · exact ⟨hKS, hK0, hKdim, hK⟩
         · have h := hF T hT
           exact ⟨h.1.trans inf_le_right, h.2⟩
       · intro T hT V hV hTV
@@ -205,7 +190,94 @@ theorem exists_orthogonal_blocks_of_two_projections
           · exact hpair hTF hVF hTV
       · rw [Finset.sup_insert, id_eq, hspan]
         exact Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection hKS
-  obtain ⟨F, hF, hpair, hspan⟩ := aux _ ⊤ rfl (by simp) (by simp)
+  obtain ⟨F, hF, hpair, hspan⟩ := aux _ ⊤ rfl htop
   exact ⟨F, fun K hK => (hF K hK).2, hpair, hspan⟩
+
+omit [FiniteDimensional 𝕜 E] in
+private theorem invariant_orthogonal_inf (A : E →L[𝕜] E)
+    (K S : Submodule 𝕜 E) (hK : ∀ x ∈ K, star A x ∈ K) (hS : ∀ x ∈ S, A x ∈ S) :
+    ∀ x ∈ Kᗮ ⊓ S, A x ∈ Kᗮ ⊓ S := by
+  intro x hx
+  refine ⟨(K.mem_orthogonal (A x)).mpr ?_, hS x hx.2⟩
+  intro y hy
+  rw [← ContinuousLinearMap.adjoint_inner_left]
+  exact (K.mem_orthogonal x).mp hx.1 _ (hK y hy)
+
+/-- Two orthogonal projections admit a complete orthogonal decomposition
+into nonzero common invariant subspaces of dimension at most two. -/
+theorem exists_orthogonal_blocks_of_two_projections
+    (P Q : E →L[𝕜] E) (hP : IsStarProjection P) (hQ : IsStarProjection Q) :
+    ∃ F : Finset (Submodule 𝕜 E),
+      (∀ K ∈ F, K ≠ ⊥ ∧ Module.finrank 𝕜 K ≤ 2 ∧
+        (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K)) ∧
+      (F : Set (Submodule 𝕜 E)).Pairwise Submodule.IsOrtho ∧ F.sup id = ⊤ := by
+  refine exists_orthogonal_blocks
+    (fun K => (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K)) 2
+    ⟨by simp, by simp⟩ (fun S hS h => ?_) (fun K S hK hS => ?_)
+  · exact exists_small_invariant_submodule_of_two_projections P Q hP hQ S hS h.1 h.2
+  · exact ⟨invariant_orthogonal_inf P K S (hP.isSelfAdjoint.star_eq.symm ▸ hK.1) hS.1,
+      invariant_orthogonal_inf Q K S (hQ.isSelfAdjoint.star_eq.symm ▸ hK.2) hS.2⟩
+
+section ComplexStructure
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  [FiniteDimensional ℝ H] [CompleteSpace H]
+
+/-- Two orthogonal projections and an orthogonal complex structure have common
+orthogonal blocks of real dimension at most four if the complex structure
+exchanges the two summands of the first projection and commutes with the second.
+
+In each invariant remainder, take the line or plane obtained from a compression
+eigenvector by the two-projection lemma. Add its image under the complex structure
+to get a block invariant under all three maps. The sum need not be direct. -/
+theorem exists_orthogonal_blocks_of_projections_and_complexStructure
+    (P Q J : H →L[ℝ] H) (hP : IsStarProjection P) (hQ : IsStarProjection Q)
+    (hJstar : star J = -J) (hJsq : J * J = -1)
+    (hPJ : P * J = J * (1 - P)) (hQJ : Commute Q J) :
+    ∃ F : Finset (Submodule ℝ H),
+      (∀ K ∈ F, K ≠ ⊥ ∧ Module.finrank ℝ K ≤ 4 ∧
+        (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K) ∧ (∀ x ∈ K, J x ∈ K)) ∧
+      (F : Set (Submodule ℝ H)).Pairwise Submodule.IsOrtho ∧ F.sup id = ⊤ := by
+  refine exists_orthogonal_blocks
+    (fun K => (∀ x ∈ K, P x ∈ K) ∧ (∀ x ∈ K, Q x ∈ K) ∧ (∀ x ∈ K, J x ∈ K)) 4
+    ⟨by simp, by simp, by simp⟩ (fun S hS h => ?_) (fun K S hK hS => ?_)
+  · obtain ⟨L, hLS, hL0, hLdim, hPL, hQL⟩ :=
+      exists_small_invariant_submodule_of_two_projections P Q hP hQ S hS h.1 h.2.1
+    let JL := L.map J.toLinearMap
+    let K := L ⊔ JL
+    have hLK : L ≤ K := le_sup_left
+    have hJLK : JL ≤ K := le_sup_right
+    refine ⟨K, sup_le hLS (by rintro _ ⟨x, hx, rfl⟩; exact h.2.2 _ (hLS hx)),
+      fun hK0 => hL0 (bot_unique (hK0 ▸ hLK)), ?_, ?_, ?_, ?_⟩
+    · have hdim := Submodule.finrank_sup_add_finrank_inf_eq L JL
+      have hmap : Module.finrank ℝ JL ≤ Module.finrank ℝ L := Submodule.finrank_map_le _ _
+      change Module.finrank ℝ K + _ = _ at hdim
+      omega
+    · intro x hx
+      obtain ⟨y, hy, _, ⟨z, hz, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hx
+      have hpz : P (J z) = J (z - P z) := congrArg (fun A : H →L[ℝ] H => A z) hPJ
+      change P (y + J z) ∈ K
+      rw [map_add, hpz]
+      exact K.add_mem (hLK (hPL y hy)) (hJLK ⟨_, L.sub_mem hz (hPL z hz), rfl⟩)
+    · intro x hx
+      obtain ⟨y, hy, _, ⟨z, hz, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hx
+      have hqz : Q (J z) = J (Q z) := congrArg (fun A : H →L[ℝ] H => A z) hQJ.eq
+      change Q (y + J z) ∈ K
+      rw [map_add, hqz]
+      exact K.add_mem (hLK (hQL y hy)) (hJLK ⟨_, hQL z hz, rfl⟩)
+    · intro x hx
+      obtain ⟨y, hy, _, ⟨z, hz, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hx
+      have hjz : J (J z) = -z := congrArg (fun A : H →L[ℝ] H => A z) hJsq
+      change J (y + J z) ∈ K
+      rw [map_add, hjz]
+      exact K.add_mem (hJLK ⟨_, hy, rfl⟩) (hLK (L.neg_mem hz))
+  · refine ⟨invariant_orthogonal_inf P K S (hP.isSelfAdjoint.star_eq.symm ▸ hK.1) hS.1,
+      invariant_orthogonal_inf Q K S (hQ.isSelfAdjoint.star_eq.symm ▸ hK.2.1) hS.2.1,
+      invariant_orthogonal_inf J K S ?_ hS.2.2⟩
+    intro x hx
+    rw [hJstar, neg_apply]
+    exact K.neg_mem (hK.2.2 x hx)
+
+end ComplexStructure
 
 end TauCeti

@@ -487,16 +487,8 @@
   {GradientLevelSpace}{V_g}{fg}{local}{Positive gradient-level eigenspace.}{linear-subspace}
 \dkDeclareSymbol[Eigenphase varphi of W on V_g viewed as a complex space with multiplication by i = G/g. It lies between zero and pi and satisfies f_p prime(varphi) = g. There are at most two such phases.]
   {GradientEigenphase}{\varphi}{fg}{local}{One of the at most two phases at a positive gradient level.}{angle}
-\dkDeclareSymbol[Orthogonal projection E onto the first phase space of W on V_g. Here W = exp(i varphi_1) E + exp(i varphi_2) (I-E). In coordinates where the source reflection is conjugation, E = X + iY.]
+\dkDeclareSymbol[Orthogonal projection E onto the sum of the rotation planes of the first phase in a positive gradient-level space. It commutes with the complex structure G/g.]
   {GradientPhaseProjection}{\bm{E}}{fg}{local}{Projection onto the first phase space in a gradient-level space.}{orthogonal-projection}
-\dkDeclareSymbol[Real part X of the phase projection E = X + iY. It is a real symmetric matrix with spectrum in the closed interval from zero to one, satisfying X squared - Y squared = X and XY + YX = Y. This X differs from the source-coordinate and Sylvester matrices elsewhere in the paper.]
-  {ProjectionRealPart}{\bm{X}}{fg}{local}{Real symmetric part of the phase projection.}{linear-operator}
-\dkDeclareSymbol[Imaginary part Y of the phase projection E = X + iY. It is a real skew-symmetric matrix. It maps the lambda eigenspace of X to the 1-lambda eigenspace and constructs the small invariant planes.]
-  {ProjectionImaginaryPart}{\bm{Y}}{fg}{local}{Real skew-symmetric imaginary part of the phase projection.}{linear-operator}
-\dkDeclareSymbol[Eigenvalue lambda in the closed interval from zero to one of the real part X of the phase projection. It is local to the block construction and differs from the original operator's spectral parameter.]
-  {ProjectionEigenvalue}{\lambda}{fg}{local}{Eigenvalue of the real part of the phase projection.}{scalar}
-\dkDeclareSymbol[Plane coupling eta = sqrt(lambda (1-lambda)) for 0 < lambda < 1. If u is a unit lambda eigenvector of X, then v = Yu/eta completes its invariant real plane.]
-  {ProjectionCoupling}{\eta}{fg}{local}{Normalization used to construct an invariant real plane.}{scalar}
 \dkDeclareSymbol[Pair mean angle h = (theta_i + theta_j)/2. Together with d = (theta_i - theta_j)/2 after ordering theta_i >= theta_j, it parametrizes the two-angle block cost.]
   {PairMeanAngle}{h}{fg}{local}{Mean of the two ordered principal angles.}{angle}
 \dkDeclareSymbol[Pair half-difference d = (theta_i - theta_j)/2 after ordering theta_i >= theta_j. It satisfies 0 <= d <= h and h+d <= pi/2.]
@@ -674,9 +666,7 @@
 \dkDeclareSymbol{PrincipalSourceVector}{\bm{u}}{trialvector}{local}{Principal vector in the source subspace.}{vector}
 \dkDeclareSymbol{PrincipalTargetVector}{\bm{v}}{wantedvector}{local}{Principal vector in the target subspace.}{vector}
 \dkDeclareSymbol{StandardBasisVector}{\bm{e}}{plain}{local}{Standard coordinate basis vector with the indicated index.}{vector}
-\dkDeclareSymbol{MatchingLevelVector}{\bm{x}}{plain}{local}{Vector in the positive gradient-level space, or real coordinate vector in its complex representation.}{vector}
-\dkDeclareSymbol{MatchingProjectionEigenvector}{\bm{u}}{plain}{local}{Unit real eigenvector of the real part of the phase projection.}{vector}
-\dkDeclareSymbol{MatchingProjectionPartner}{\bm{v}}{plain}{local}{Unit real vector obtained from the eigenvector by the imaginary part of the phase projection.}{vector}
+\dkDeclareSymbol{MatchingProjectionEigenvector}{\bm{u}}{plain}{local}{Unit eigenvector of the phase projection compressed to the range of the source projection.}{vector}
 \dkDeclareSymbol{ZeroOperator}{\bm{0}}{plain}{local}{Zero linear operator or zero matrix of the size specified by the context.}{linear-operator}
 \dkDeclareSymbol{FigureMap}{\bm{T}}{plain}{local}{Orthogonal map acting on the displayed invariant plane.}{unitary-operator}
 

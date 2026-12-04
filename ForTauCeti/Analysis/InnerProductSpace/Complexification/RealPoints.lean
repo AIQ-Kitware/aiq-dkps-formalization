@@ -40,6 +40,14 @@ def conjugationRealIsometry (K : E →ₛₗ[starRingEnd ℂ] E) (hK : Isometry 
         rw [← Complex.coe_smul r, map_smulₛₗ, Complex.conj_ofReal]
         rfl } hK
 
+/-- Viewing an isometric conjugation over the reals preserves its action. -/
+@[simp]
+theorem conjugationRealIsometry_apply
+    (K : E →ₛₗ[starRingEnd ℂ] E) (hK : Isometry K) (x : E) :
+    conjugationRealIsometry K hK x = K x := by
+  unfold conjugationRealIsometry
+  rfl
+
 /-- The real points are real orthogonal to their imaginary multiples. -/
 theorem realPoints_inner_I_smul_eq_zero
     (K : E →ₛₗ[starRingEnd ℂ] E) (hK : Isometry K) (x y : realPoints K) :
