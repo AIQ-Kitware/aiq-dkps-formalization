@@ -12,6 +12,11 @@
   \PassOptionsToClass{sn-mathphys-num}{sn-jnl}
 \fi
 \documentclass[pdflatex]{sn-jnl} % PDF engine option; compiled with LuaLaTeX.
+% sn-jnl's author formatting can leave the abstract in the bold math version.
+% Restore normal math; registry glyphs still select their own bold typography.
+\makeatletter
+\g@addto@macro\abstractfont{\unboldmath}
+\makeatother
 % PDF version used for the manuscript and its symbol annotations.
 \pdfvariable minorversion=7\relax
 
