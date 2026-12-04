@@ -188,22 +188,21 @@
 
 \abstract{We formalize the spectral-subspace perturbation theory of Davis and
 Kahan's 1970 paper in Lean~4. Of \DKResultCount{} selected results, we prove
-\DKProvedCount{} under their stated hypotheses and refute the remaining
-printed statement. The development includes the sine and tangent theorems,
+\DKProvedCount{} and refute their Proposition~4.4 on full-displacement
+optimality. The development includes the sine and tangent theorems,
 direct rotations, principal-angle operators, Sylvester separation, and
 operator-ideal norms on real and complex Hilbert spaces, including unbounded
 self-adjoint operators.
-The refuted statement claims that direct rotation minimizes displacement
-on the entire ambient space. We give real four-dimensional counterexamples
-at every prescribed positive acute angle and identify the failed
-singular-value comparison. A corrected optimality statement holds for Q-norms,
-whose squares are unitarily invariant norms of the squared modulus, including
-the Frobenius norm. The formalization builds on Mathlib and adapts Spectra's
-projection-valued-measure and Borel-calculus constructions. Portions of the
-operator theory developed here were subsequently adapted into Tau Ceti.
-These foundations also support an exact reduction of trace-norm optimal
-transport between equal-dimensional subspaces in a finite-dimensional real
-inner-product space to weighted matching on principal angles.}
+For every positive acute angle, we give a real four-dimensional example in
+which direct rotation fails to minimize trace-norm displacement. We identify
+the invalid singular-value comparison in the published proof of Proposition~4.4.
+For finite-dimensional acute pairs, direct rotation minimizes full displacement
+for Q-norms, including the Frobenius norm. We build on Mathlib and adapt
+Spectra's projection-valued-measure and Borel-calculus constructions.
+Portions of our development were subsequently adapted into Tau Ceti.
+Using these foundations, we reduce minimization of trace-norm displacement
+over orthogonal transporters between equal-dimensional real subspaces in
+finite dimension to maximum-weight matching on principal angles.}
 
 \keywords{Davis--Kahan theory, spectral perturbation, formal verification,
 Lean 4, direct rotation, principal angles}
@@ -229,137 +228,122 @@ Research Projects Agency.
 \section{Introduction}
 \label{sec:introduction}
 
-Davis--Kahan theory bounds the angles
-between a candidate subspace (the trial subspace) and the desired spectral
-subspace of the operator of interest (the exact subspace) in terms of a
-residual or perturbation and a separation between the relevant spectra
-\citep{davis1970rotation}.
-
+Davis--Kahan theory bounds the angles between an approximate subspace (the
+trial subspace) and the desired exact spectral subspace in terms of a residual
+or perturbation and the separation between the relevant spectra \citep{davis1970rotation}.
 Our project began with a variant of this bound needed for
 \ifDKAnonymous a spectral-estimation application\else the data kernel
 perspective space (DKPS) \citep{helm2026query}\fi.
-
-We extended the formalization to the results established in the original 1970
+We extended the formalization to the general setting of the original 1970
 paper, including real and complex Hilbert spaces, unbounded self-adjoint
 operators, and unitarily invariant operator-ideal norms.
 
-Our targets are the four headline theorems \citep[Section~2]{davis1970rotation} and every
-named theorem, proposition, lemma, and corollary established by Davis and
-Kahan in the 1970 paper. These \DKResultCount{} results include the sine and
-tangent inequalities, the geometry and extremal properties of direct
+We consider the four headline theorems \citep[Section~2]{davis1970rotation}
+and every named theorem, proposition, lemma, and corollary established by
+Davis and Kahan in that paper. These \DKResultCount{} results include the sine
+and tangent inequalities, the geometry and extremal properties of direct
 rotations, bounded and unbounded Sylvester estimates, the generalized
-perturbation bounds \citep[Section~6]{davis1970rotation}, and the spectral-selection
-theorems \citep[Section~8]{davis1970rotation}. We prove \DKProvedCount{} results and refute the printed
-full-displacement claim \citep[Proposition~4.4]{davis1970rotation}.
-Appendix~\ref{app:dk-inventory} lists these targets.
+perturbation bounds \citep[Section~6]{davis1970rotation}, and the
+spectral-selection theorems \citep[Section~8]{davis1970rotation}.
+We prove \DKProvedCount{} results and refute Davis and Kahan's full-displacement
+optimality claim \citep[Proposition~4.4]{davis1970rotation}.
+Appendix~\ref{app:dk-inventory} lists all \DKResultCount{} results.
 
-That proposition claims that direct rotation minimizes full displacement
-for real subspaces under a small-angle hypothesis. We give real
-four-dimensional counterexamples for every positive acute angle and identify
-the invalid singular-value comparison in the proof. Davis and Kahan used
-the same phase construction over the complex numbers in their example
-\citep[Example~4.2]{davis1970rotation}. To the best of our knowledge,
-its contradiction of the printed real, small-angle claim has not previously
-been made explicit.
+For every positive acute angle, we give a real four-dimensional example in
+which direct rotation fails to minimize trace-norm displacement. We identify
+the invalid singular-value comparison in the published proof. The construction
+is the realification of Davis and Kahan's complex example \citep[Example~4.2]{davis1970rotation}.
 
-The proofs required us to formalize a significant amount of operator
-theory, namely: principal angles and direct rotations, approximation numbers
-and symmetric operator ideals, Borel spectral calculus, and Sylvester
-estimates for unbounded operators. These developments build on Mathlib and
+The proofs required us to formalize principal angles and direct rotations,
+approximation numbers and symmetric operator ideals, Borel spectral calculus,
+and Sylvester estimates for unbounded operators. We build on Mathlib and
 adapt Spectra's projection-valued-measure and Borel-calculus constructions
-\citep{mathlib2020,bornemann2026spectra}.
-These operator-theory foundations include our
-Courant--Fischer and Weyl proofs, rectangular unitarily invariant seminorms,
-and projection-valued measures, which were subsequently adapted into Tau
-Ceti \citep{tauceti2026}.
+\citep{mathlib2020,bornemann2026spectra}. We formalized the Courant--Fischer
+min--max principle and Weyl's eigenvalue perturbation inequalities
+\citep{bhatia1997matrix,kato1966perturbation}. These proofs, our rectangular
+unitarily invariant seminorms, and our projection-valued-measure development
+were subsequently adapted into Tau Ceti \citep{tauceti2026}.
+We also formalized the complexification results needed to extend the
+functional-calculus arguments to real Hilbert spaces.
 
-The spectral constructions use complex functional calculus. We formalized
-the complexification results needed to extend these arguments to real
-Hilbert spaces. This permits the source theorems to be
-stated over either field, including their domain and ideal-norm hypotheses.
-
-The same principal-angle and operator-ideal results support a further
-optimization theorem. In Section~\ref{sec:example-transport}, we prove that
-for two equal-dimensional subspaces of a finite-dimensional real inner-product
-space, minimizing trace-norm displacement over all orthogonal maps carrying
-one subspace onto the other reduces to weighted matching on principal angles.
+Having developed this infrastructure, we investigated the problem of
+minimizing trace-norm displacement over all orthogonal maps carrying one
+subspace onto another. For equal-dimensional subspaces of a finite-dimensional
+real inner-product space, we reduce this problem to maximum-weight matching on
+principal angles (Section~\ref{sec:example-transport}).
 
 \section{Davis--Kahan formalization and the sine-theta theorem}
 \label{sec:coverage}
 \label{sec:sine-theta}
 \label{sec:gap-geometry}
 
-We use $\sym{A}$ for the reference operator and
-$\sym{Acurrent}=\sym{A}+\sym{H}$ for the perturbed ambient operator.
-
-Let $\sym{AmbientHilbertSpace}$ be the ambient Hilbert space.  Let $\sym{TrialOperator}$ be a self-adjoint operator on a
-trial-coordinate space $\sym{TrialCoordinateSpace}$, and let
+Let $\sym{Acurrent}$ be a self-adjoint operator on the ambient Hilbert space
+$\sym{AmbientHilbertSpace}$ (in the perturbation setting,
+$\sym{Acurrent}=\sym{A}+\sym{H}$ for a reference operator $\sym{A}$
+and perturbation $\sym{H}$). Let $\sym{TrialOperator}$ be a self-adjoint
+operator on the trial-coordinate Hilbert space $\sym{TrialCoordinateSpace}$, and let
 \[
   \sym{E0}:\sym{TrialCoordinateSpace}\to \sym{AmbientHilbertSpace}
 \]
-be an isometric coordinate map for the trial subspace.
+be an isometric embedding of the trial-coordinate space. Assume
+$\sym{E0}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Acurrent})$ and
+that the residual
 \begin{equation}
-  \sym{R} = \sym{Acurrent}\sym{E0}-\sym{E0}\sym{TrialOperator}.
+  \sym{R} = \sym{Acurrent}\sym{E0}-\sym{E0}\sym{TrialOperator}
   \label{eq:residual}
 \end{equation}
-When the operators are unbounded, \cref{eq:residual} is asserted on
-$\DKDom(\sym{TrialOperator})$ and $\sym{R}$ is the bounded residual that agrees there.
-In Lean, \texttt{IsTrialResidual} is a structure that codifies these three
-conditions: the isometry, the domain inclusion, and the residual identity.
+extends from $\DKDom(\sym{TrialOperator})$ to a bounded map
+$\sym{TrialCoordinateSpace}\to\sym{AmbientHilbertSpace}$. The Lean structure \texttt{IsTrialResidual}
+expresses the isometry, domain inclusion, and residual identity. For
+unbounded operators, Davis and Kahan assume that the two terms in
+\cref{eq:residual} have a common dense domain, which implies the required
+inclusion.
 
-For the unbounded trial configuration, the source assumes that
-$\sym{Acurrent}\sym{E0}$ and $\sym{E0}\sym{TrialOperator}$ have a common dense domain.
-Since $\sym{E0}$ is everywhere defined, this gives
-\[
- \DKDom(\sym{Acurrent}\sym{E0})=\DKDom(\sym{TrialOperator}),
- \qquad
- \sym{E0}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Acurrent}).
-\]
-
-Let $\sym{F0}:\sym{ExactCoordinateSpace}\to \sym{AmbientHilbertSpace}$ be isometric coordinates for the desired exact spectral
-subspace and let $\sym{F1}:\sym{ComplementaryCoordinateSpace}\to \sym{AmbientHilbertSpace}$ be isometric coordinates for its orthogonal
-complement.  A self-adjoint operator $\sym{Lambda1}$ on $\sym{ComplementaryCoordinateSpace}$ describes the
-complementary spectral block through
+Let $\sym{ExactCoordinateSpace}$ and $\sym{ComplementaryCoordinateSpace}$
+be Hilbert spaces, and let $\sym{F0}:\sym{ExactCoordinateSpace}\to \sym{AmbientHilbertSpace}$ and
+$\sym{F1}:\sym{ComplementaryCoordinateSpace}\to \sym{AmbientHilbertSpace}$ be
+isometric embeddings onto the exact spectral subspace and its orthogonal
+complement, respectively. The complementary spectral block is a self-adjoint
+operator $\sym{Lambda1}$ on $\sym{ComplementaryCoordinateSpace}$ satisfying
 \[
   \sym{Acurrent}\sym{F1} = \sym{F1}\sym{Lambda1}
 \]
-on its domain. The predicate
-\texttt{IsExactSpectralDecomposition} also requires the domain inclusion
-$\sym{F1}(\DKDom(\sym{Lambda1}))\subseteq\DKDom(\sym{Acurrent})$
-and states orthogonality and completeness through
+on $\DKDom(\sym{Lambda1})$, with
+$\sym{F1}(\DKDom(\sym{Lambda1}))\subseteq\DKDom(\sym{Acurrent})$.
+The Lean structure \texttt{IsExactSpectralDecomposition} expresses these
+conditions together with
 \[
  \like{F0}{\symglyph{F0}^*}\sym{F1}=0,\qquad
  \sym{F0}\like{F0}{\symglyph{F0}^*}+\sym{F1}\like{F1}{\symglyph{F1}^*}=\sym{Identity}.
 \]
 
-Here $\sym{Theta0}$ acts on $\sym{TrialCoordinateSpace}$. If
-$\sym{Pexact}=\sym{F0}\like{F0}{\symglyph{F0}^*}$ is the orthogonal projection onto the desired exact subspace, then
+The angle operator $\sym{Theta0}$ acts on $\sym{TrialCoordinateSpace}$.
+Writing $\sym{Pexact}=\sym{F0}\like{F0}{\symglyph{F0}^*}$ for the exact
+spectral projection, we have
 \[
   \cos\sym{Theta0} = (\like{E0}{\symglyph{E0}^*}\sym{Pexact}\sym{E0})^{1/2},
   \qquad
   \sym{sinTheta0} = (\sym{Identity}-\like{E0}{\symglyph{E0}^*}\sym{Pexact}\sym{E0})^{1/2}.
 \]
-The analytic proof uses the rectangular complementary block
+Define the complementary error operator
 \begin{equation}
   \sym{S}=(\sym{Identity}-\sym{Pexact})\sym{E0}.
   \label{eq:rectangular-sine}
 \end{equation}
-
+Since
 \[
   \sym{S}^*\sym{S}
   = \like{E0}{\symglyph{E0}^*}(\sym{Identity}-\sym{Pexact})\sym{E0}
   = \sym{Identity}-\like{E0}{\symglyph{E0}^*}\sym{Pexact}\sym{E0},
 \]
-so
+its modulus satisfies
 \begin{equation}
   |\sym{S}|=(\sym{S}^*\sym{S})^{1/2}=\sym{sinTheta0}.
   \label{eq:modulus-sine}
 \end{equation}
-Unitarily invariant ideal norms assign the same value to an operator and its
-  modulus, so \[ \sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0}) \] whenever
-  the norm is finite.
 
-Fix $\sym{delta}>0$. There are two geometric forms of separation.
+Fix $\sym{delta}>0$. We consider two forms of spectral separation.
+
 \emph{Interval/exterior separation:} for some real
 $\sym{betaEndpoint}\leq\sym{alphaEndpoint}$, one of the two spectra
 $\sym{SpectrumSymbol}(\sym{TrialOperator})$ and $\sym{SpectrumSymbol}(\sym{Lambda1})$ lies in $[\sym{betaEndpoint},\sym{alphaEndpoint}]$ and the other
@@ -367,54 +351,49 @@ lies in
 \[
  (-\infty,\sym{betaEndpoint}-\sym{delta}]\;\cup\;[\sym{alphaEndpoint}+\sym{delta},\infty).
 \]
+
 \emph{Ordered separation:} for some real $b$, the operator forms satisfy either
 \[
  \sym{TrialOperator}\geq (b+\sym{delta})\sym{Identity},\quad \sym{Lambda1}\leq bI,
  \qquad\text{or}\qquad
  \sym{TrialOperator}\leq bI,\quad \sym{Lambda1}\geq (b+\sym{delta})\sym{Identity}.
 \]
-Each form inequality is asserted on the domain of the corresponding operator;
-for example, $\sym{TrialOperator}\geq aI$ means
+The inequalities are quadratic-form inequalities on the respective operator
+domains. For example, $\sym{TrialOperator}\geq aI$ means
 $\langle \sym{TrialOperator}x,x\rangle\geq a\|x\|^2$ for every
-$x\in\DKDom(\sym{TrialOperator})$. For self-adjoint operators, the source's ordered
-hypotheses on half-infinite spectral intervals, such as $(-\infty,b]$ and
-$[b+\sym{delta},\infty)$, imply these form bounds. These cases are included
-in the source's unbounded sine theorem
+$x\in\DKDom(\sym{TrialOperator})$. The source's half-infinite spectral
+interval hypotheses, such as $(-\infty,b]$ and $[b+\sym{delta},\infty)$,
+imply these form bounds
 \citep[Section~6, discussion of unbounded operators]{davis1970rotation}.
-Write $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ for their union.
-The Lean predicate \texttt{FormBoundedSylvesterGap} has three cases:
-the finite-interval alternative, which includes either spectral order,
-and the two ordered form alternatives.
+Write $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ for the disjunction
+of interval/exterior and ordered separation. The Lean predicate
+\texttt{FormBoundedSylvesterGap} encodes these alternatives.
 
-The norm $\sym{NormN}$ is a normalized symmetric operator-ideal norm.
-Normalization means that the rank-one map $uv^*:x\mapsto u\langle v,x\rangle$
-has norm
-\[
- \sym{NormN}(uv^*)=\|u\|\,\|v\|.
-\]
-Its hypotheses also include Ky Fan dominance whenever both ideal norms
-are finite: domination of all finite singular-value sums implies domination
-of the ideal norms. This comparison does not assert ideal membership.
-The norm is invariant under isometries and positive modulus, and satisfies
-$\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. For an ideal norm, both the
-residual and the positive sine must belong to its domain.
+We use a normalized symmetric operator-ideal norm $\sym{NormN}$ on operators
+between Hilbert spaces, with rank-one normalization
+$\sym{NormN}(uv^*)=\|u\|\,\|v\|$. We assume Ky Fan dominance on its domain:
+domination of all Ky Fan sums of approximation numbers implies domination
+of the ideal norms when both are finite. This comparison does not assert
+ideal membership. The norm is invariant under isometries and taking the
+modulus, and satisfies the ideal law
+$\sym{NormN}(BT)\leq\dkOperatorNorm{B}\sym{NormN}(T)$. In particular,
+$\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ whenever the norm is finite.
 
-In the formalization listings, the symbol
-\laaettr{} marks an omitted proof;
-the complete machine-checked proofs are in the accompanying Lean source.
-The corresponding Comparator specifications
-are in \texttt{Challenge/Journal/Conformance.lean}, with the production
-theorems exposed by \texttt{Challenge/Journal/Leaderboard.lean}.
+The symbol \laaettr{} denotes a proof omitted from the paper. The complete
+machine-checked proofs are in the accompanying Lean source.
+% Specifications: Challenge/Journal/Conformance.lean.
+% Production declarations: Challenge/Journal/Leaderboard.lean.
+% Configuration: comparator/challenge-journal.json.
 
 \begin{theorem}[Sine-theta estimate]
 \label{thm:sine-theta}
 Let the scalar field be $\sym{RealField}$ or $\sym{ComplexField}$, let $\sym{AmbientHilbertSpace}$ be separable,
-and let $\sym{Acurrent}$, $\sym{TrialOperator}$, and $\sym{Lambda1}$ be self-adjoint operators on the
-Hilbert spaces above. Suppose the isometries, domain inclusions, residual
-identity, exact complementary decomposition, and the separation condition
-$\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ of
-Section~\ref{sec:gap-geometry} hold. Let $\sym{NormN}$ be a normalized symmetric
-operator-ideal norm. Whenever $\sym{sinTheta0}$ and $\sym{R}$ belong to its domain,
+and let $\sym{Acurrent}$, $\sym{TrialOperator}$, and $\sym{Lambda1}$ be
+self-adjoint operators satisfying the trial-residual and exact spectral
+decomposition conditions above. Suppose
+$\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ holds and let
+$\sym{NormN}$ be a normalized symmetric operator-ideal norm as above.
+If $\sym{sinTheta0}$ and $\sym{R}$ belong to its domain, then
 \begin{equation}
  \sym{delta}\,\sym{NormN}(\sym{sinTheta0})\leq \sym{NormN}(\sym{R}).
  \label{eq:dk-sine}
@@ -424,14 +403,12 @@ operator-ideal norm. Whenever $\sym{sinTheta0}$ and $\sym{R}$ belong to its doma
 % Keep the Lean signature and its caption together across page breaks.
 \noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=leanpaper,
-  caption={Lean signature for the sine-theta estimate. The surrounding
-  scalar-field and Hilbert-space context is omitted.
-  In particular, the Lean binder
-  displayed here as \texttt{A0} names our $\sym{TrialOperator}$.
-  The positive trial-coordinate sine \texttt{sinTheta0} is defined by
-  \texttt{sourceDirectedSinThetaOperator E0 F0};
-  \texttt{FormBoundedSylvesterGap} encodes the interval/exterior and ordered
-  half-infinite separation hypotheses described above.},
+  caption={The sine-theta estimate. The scalar-field and Hilbert-space
+  context is omitted. The parameters \texttt{A} and \texttt{A0} denote
+  $\sym{Acurrent}$ and $\sym{TrialOperator}$, respectively.
+  \texttt{sourceDirectedSinThetaOperator E0 F0} is the positive sine
+  $\sym{sinTheta0}$. The expressions \texttt{N.Mem} and \texttt{N.gaugeReal}
+  denote ideal membership and the real-valued ideal norm.},
   label={lst:dk-sintheta-headline}]
 theorem sinTheta_unbounded_estimate
     [TopologicalSpace.SeparableSpace E]
@@ -454,25 +431,24 @@ theorem sinTheta_unbounded_estimate
 \end{lstlisting}
 \end{minipage}\par
 
-Set $\sym{X}=\like{F1}{\symglyph{F1}^*}\sym{E0}$. The exact complementary decomposition gives
-$\sym{S}=\sym{F1}\sym{X}$, and multiplication by the isometry $\sym{F1}$ preserves the
-singular-value gauges. Self-adjointness, the domain hypotheses, and the
-residual identity yield the Sylvester relation
+To obtain the estimate, set $\sym{X}=\like{F1}{\symglyph{F1}^*}\sym{E0}$.
+The exact spectral decomposition gives $\sym{S}=\sym{F1}\sym{X}$;
+the isometry $\sym{F1}$ preserves the ideal norm and membership. The domain
+hypotheses, self-adjointness, and exact spectral decomposition give the inclusion
+$\sym{X}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Lambda1})$.
+Using the residual identity, we obtain the Sylvester relation
 \[
  \sym{Lambda1} \sym{X}-\sym{X}\sym{TrialOperator}=\like{F1}{\symglyph{F1}^*}\sym{R}
 \]
-on $\DKDom(\sym{TrialOperator})$, with the left side represented by the bounded
-right side. The separated Sylvester estimate gives
+on $\DKDom(\sym{TrialOperator})$. The separated Sylvester estimate gives
 \[
  \sym{delta} \sym{NormN}(\sym{X})\leq \sym{NormN}(\like{F1}{\symglyph{F1}^*}\sym{R})\leq \sym{NormN}(\sym{R}).
 \]
-Combining this with $\sym{NormN}(\sym{X})=\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ proves the conclusion.
-For unbounded operators, the argument also requires the domain inclusion
-$\sym{X}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Lambda1})$.
-We formalized these domain conditions using linear
-partial maps. Spectral cutoffs give bounded approximations; convergence
-of approximation numbers passes the norm estimates to the unbounded
-operators \citep[Section~5 and Appendix to Section~6]{davis1970rotation}.
+Together with $\sym{NormN}(\sym{X})=\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$,
+this proves the estimate. We represent the unbounded operators and their
+domains using linear partial maps. In the formalized Sylvester estimate,
+spectral cutoffs give bounded approximations, and convergence of
+approximation numbers passes the estimates to the unbounded operators \citep[Section~5 and Appendix to Section~6]{davis1970rotation}.
 
 \input{counterexample.tex}
 
@@ -481,11 +457,13 @@ operators \citep[Section~5 and Appendix to Section~6]{davis1970rotation}.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We formalized 28 of the 29 selected Davis--Kahan results and refuted the
-remaining printed statement \citep[Proposition~4.4]{davis1970rotation}.
-Using these foundations, we proved
-an exact weighted-matching formula for the real trace-norm transport
-minimum between equal-dimensional subspaces in finite ambient dimension.
+\noindent\begin{minipage}{\linewidth}
+We formalized \DKProvedCount{} of the \DKResultCount{} selected Davis--Kahan
+results and refuted Davis and Kahan's full-displacement optimality claim
+\citep[Proposition~4.4]{davis1970rotation}. Using these foundations, we proved a
+maximum-weight matching reduction for the minimization of trace-norm
+displacement between equal-dimensional real subspaces.
+\end{minipage}\par
 
 \backmatter
 \section*{Statements and Declarations}
@@ -503,10 +481,9 @@ The authors declare no competing interests.
 
 \subsection*{Data and code availability}
 \ifDKAnonymous
-Artifact information is omitted for anonymous review.
+Code availability information is omitted for anonymous review.
 \else
-The Lean proofs, result-to-Lean mapping, provenance records, figure-generation
-sources, and manuscript sources are available at
+The Lean formalization and manuscript sources are available at
 \url{https://github.com/AIQ-Kitware/aiq-dkps-formalization}.
 \fi
 

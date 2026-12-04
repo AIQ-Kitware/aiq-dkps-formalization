@@ -1,15 +1,13 @@
 \section{Formalized Davis--Kahan results}
 \label{app:dk-inventory}
 
-Table~\ref{tab:dk-full-inventory} lists the \DKResultCount{} source targets:
-the four headline theorems \citep[Section~2]{davis1970rotation} and every named theorem,
-proposition, lemma, and corollary established in the paper. The table keeps
-compact IDs for reference. The artifact maps each ID to the corresponding
-Lean declarations.
-\ifDKAnonymous\else
-The \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/dev/davis-kahan-1970-formalization-result-inventory.json}{result-to-Lean mapping}
-contains that correspondence.
-\fi
+Table~\ref{tab:dk-full-inventory} lists the \DKResultCount{} results from
+\citet{davis1970rotation} selected for formalization. The accompanying
+\ifDKAnonymous result-to-Lean mapping\else
+\href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/dev/davis-kahan-1970-formalization-result-inventory.json}{result-to-Lean mapping}\fi
+associates each ID with the corresponding Lean declarations. We proved
+\DKProvedCount{} results and refuted Davis and Kahan's full-displacement
+optimality claim \citep[Proposition~4.4]{davis1970rotation}.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
 \caption{The \DKResultCount{} Davis--Kahan results selected for formalization.}

@@ -4,12 +4,13 @@
 Write $\sym{Psource}$ and $\sym{Qtarget}$ for the orthogonal projections
 onto subspaces $\sym{Usource}$ and $\sym{Vtarget}$. For an orthogonal or
 unitary map $\sym{Wcompetitor}$ with
-$\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$, the vector
-$(\sym{Identity}-\sym{Wcompetitor})x$ is the displacement of $x$ up to sign. Full
-displacement measures this operator on the whole ambient space; restricted
-displacement measures $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$, which tests only
-vectors in the source subspace. We use the trace norm
-$\dkTraceNorm{Z}=\sum_j \sym{SingularValue}(Z)$.
+$\sym{Wcompetitor}(\sym{Usource})=\sym{Vtarget}$, the full-displacement
+operator is $\sym{Identity}-\sym{Wcompetitor}$; the restricted-displacement
+operator $(\sym{Identity}-\sym{Wcompetitor})\sym{Psource}$ tests only vectors
+in the source subspace.
+We use the trace norm $\dkTraceNorm{Z}=\sum_j \sym{SingularValue}(Z)$; the
+trace-norm displacement of $\sym{Wcompetitor}$ is
+$\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}$.
 
 Write
 \[
@@ -33,27 +34,30 @@ is the orthogonal or unitary polar factor of
  \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}
  +(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource}).
 \]
-Our formalization of Davis and Kahan's Proposition~3.1
-\citep{davis1970rotation} establishes existence and uniqueness under their
-original acuteness hypothesis, without a projection-gap bound. We also
-The printed claim \citep[Proposition~4.4]{davis1970rotation} asserts that,
-for real subspaces with largest principal angle
-at most $\sym{PiConstant}/3$, it minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$ for every
-unitarily invariant norm $\sym{NormN}$.
+We formalized existence and uniqueness of the direct rotation under the
+original acuteness hypothesis \citep[Proposition~3.1]{davis1970rotation},
+without a projection-gap bound. Davis and Kahan further claim that, for real
+subspaces with largest principal angle at most $\sym{PiConstant}/3$, the
+direct rotation minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$
+over all orthogonal transporters for every unitarily invariant norm
+$\sym{NormN}$ \citep[Proposition~4.4]{davis1970rotation}.
 
 \subsection{The real four-dimensional counterexample}
 
-\begin{theorem}[Direct rotation can fail to minimize the trace norm at any acute angle]
+\begin{theorem}[Direct rotation can fail to minimize trace-norm displacement]
 \label{thm:small-angle}
 For every $0<\sym{theta}<\sym{PiConstant}/2$, there are two-dimensional subspaces
 $\sym{Usource},\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}\subset\sym{RealField}^4$ and an orthogonal map $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ with
 $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}} \sym{Usource}=\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$, such that both principal angles equal $\sym{theta}$ and
-the canonical direct rotation $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ satisfies
+the direct rotation $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ satisfies
 \begin{align}
  \|\sym{Identity}-\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}\|_1&=4\sin\sym{theta},\label{eq:competitor-trace}\\
  \|\sym{Identity}-\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}\|_1&=8\sin(\sym{theta}/2)>4\sin\sym{theta}.
  \label{eq:direct-trace}
 \end{align}
+Moreover, $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ attains
+the minimum trace-norm displacement among all orthogonal transporters of
+$\sym{Usource}$ onto $\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$.
 \end{theorem}
 
 \begin{proof}
@@ -116,32 +120,40 @@ $(2\sym{SinAngle},2\sym{SinAngle},0,0)$. The two trace formulas follow. Finally,
  <8\sin(\sym{theta}/2),
 \]
 because $0<\sym{theta}/2<\sym{PiConstant}/4$.
-\end{proof}
-
-The competitor attains the global trace-norm minimum $4\sin\sym{theta}$.
-Indeed, the projection difference has trace norm
-$\|\sym{Psource}-\sym{Qtarget}\|_1=4\sin\sym{theta}$, and every orthogonal
-transporter $\sym{Wcompetitor}$ satisfies
+To prove that the competitor minimizes trace-norm displacement, let
+$\sym{Wcompetitor}$ be any orthogonal transporter. The identity
+$\sym{Wcompetitor}\sym{Psource}=\sym{Qtarget}\sym{Wcompetitor}$ gives
+\[
+ 2(\sym{Psource}-\sym{Qtarget})\sym{Wcompetitor}
+ =(2\sym{Psource}-\sym{Identity})(\sym{Wcompetitor}-\sym{Identity})
+ -(\sym{Wcompetitor}-\sym{Identity})(2\sym{Psource}-\sym{Identity}).
+\]
+Since $2\sym{Psource}-\sym{Identity}$ is orthogonal, the triangle inequality
+and unitary invariance give
 $\|\sym{Psource}-\sym{Qtarget}\|_1\leq\|\sym{Identity}-\sym{Wcompetitor}\|_1$.
-Equation~\eqref{eq:competitor-trace} attains this lower bound.
+For our pair, the displayed projections satisfy
+$(\sym{Psource}-\sym{Qtarget})^2=\like{SinAngle}{\symglyph{SinAngle}^2}\sym{IdentityFour}$.
+Thus the trace-norm displacement is at least $4\sin\sym{theta}$, attained in
+\cref{eq:competitor-trace}.
+\end{proof}
 % Formal proof: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
 % SmallAngleCounterexample.traceDisplacement_lower_bound and Wequiv_traceMinimizer.
 
 \noindent\begin{minipage}{\linewidth}
-\Cref{lst:prop44-refutation} verifies the transport equation, the principal
-angles, both trace costs, and global optimality of the competitor for every
-positive acute angle.
+\Cref{lst:prop44-refutation} formalizes \cref{thm:small-angle}. In addition,
+we prove in Lean that the counterexample at $\sym{theta}=\sym{PiConstant}/6$
+refutes our formal statement of Davis and Kahan's Proposition~4.4.
+% See CounterexampleImplication.lean and journal_not_proposition4_4.
 
 % Source: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,
 % TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample.directRotation_traceNorm_counterexample.
 \begin{lstlisting}[style=leanpaper,
-  caption={The counterexample to Proposition~4.4, for every positive acute
-  angle. Here \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its
-  group of orthogonal transformations. The witness \texttt{hUV} certifies
-  that the two planes form an acute pair; \texttt{directRotation U V hUV}
-  denotes their canonical direct rotation. Principal angles are indexed
-  from zero. The trace displacement of $W$ is $\|\sym{Identity}-W\|_1$.
-  The last inequality compares the witness with every orthogonal transporter.},
+  caption={The counterexample for every positive acute angle.
+  \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its orthogonal
+  group. The witness \texttt{hUV} certifies acuteness of $U,V$, and
+  \texttt{directRotation U V hUV} is their direct rotation. Principal angles
+  are indexed from zero. The function \texttt{traceDisplacement} gives the
+  trace-norm displacement $\dkTraceNorm{\sym{Identity}-W}$.},
   label={lst:prop44-refutation}]
 theorem directRotation_traceNorm_counterexample
     (theta : Real) (hpos : 0 < theta)
@@ -205,16 +217,13 @@ The displayed matrix also gives
  =\sym{CounterMovingPlane}
  =\sym{SpanOperator}\{e_0+e_2,e_1+e_3\}.
 \]
-Both restrictions map onto the same two-dimensional output plane, even
-though their input planes are orthogonal. Each has singular values $1,1$,
-whereas the full displacement has just two nonzero singular values,
-$\sqrt2,\sqrt2$. The comparison in \cref{eq:dk43-false} would follow if the
-singular-value list of the full displacement were the concatenation of
-the two lists for the restrictions. This argument would be valid for an
-orthogonal direct sum, but it does not apply here because the output
-planes coincide.
+The two restrictions have orthogonal input planes but the same output
+plane. Each has singular values $1,1$, whereas the full displacement has
+only two nonzero singular values, $\sqrt2,\sqrt2$. Concatenating the two singular-value lists would give the claimed
+comparison, as for an orthogonal direct sum. Here the coincident output
+ranges prevent that concatenation.
 
-\subsection{Repair of Davis and Kahan's Proposition~4.4: direct-rotation optimality for Q-norms}
+\subsection{Q-norm correction}
 
 Call a unitarily invariant norm $\sym{NormN}$ a $\sym{NormQ}$-norm when there is a unitarily
 invariant norm $\sym{NormM}$ satisfying
@@ -223,15 +232,15 @@ invariant norm $\sym{NormM}$ satisfying
  \label{eq:qnorm-def}
 \end{equation}
 
-The squared-displacement comparison
-\citep[Proposition~4.3]{davis1970rotation} gives the following Q-norm consequence.
-Earlier Q-norm minimization results appear in
+The squared-displacement comparison of Davis and Kahan
+\citep[Proposition~4.3]{davis1970rotation} gives the following correction.
+See also the Q-norm minimization theorem of
 \citet[Theorem~3.1]{bolotnikov2001minimal}.
 
 \begin{proposition}[$\sym{NormQ}$-norm consequence]
 \label{prop:qnorm-repair}
 Let $\sym{Usource},\sym{Vtarget}$ be an acute pair of subspaces of a finite-dimensional real or
-complex Hilbert space, and let $\sym{Rrotation}$ be their canonical direct rotation.
+complex Hilbert space, and let $\sym{Rrotation}$ be their direct rotation.
 For every $\sym{NormQ}$-norm $\sym{NormN}$ and every orthogonal or unitary map $\sym{Wcompetitor}$ with $\sym{Wcompetitor}\sym{Usource}=\sym{Vtarget}$,
 \begin{equation}
  \sym{NormN}(\sym{Identity}-\sym{Rrotation})\leq \sym{NormN}(\sym{Identity}-\sym{Wcompetitor}).
@@ -252,7 +261,7 @@ Both norm values are nonnegative, so taking square roots proves the claim.
 \subsection{Significance of the counterexample}
 
 Davis and Kahan already exhibited a complex two-dimensional phase
-modification that decreases the trace norm of full displacement
+modification that decreases trace-norm displacement
 \citep[Example~4.2]{davis1970rotation}. Our real family is its
 realification. Indeed, under the identification $\sym{ComplexField}^2\simeq
 \sym{RealField}^2\oplus\sym{RealField}^2$ in which multiplication by $i$ is
@@ -277,11 +286,11 @@ $\sym{PiConstant}/3$ assertion. Their theorem on the Grassmann metric
 \citep[Theorem~6]{qiu2006grassmann} concerns minimization of a norm of
 the matrix logarithm rather than full displacement.
 \citet[Section~4, p.~1615]{zhang2010canonicalangles} explicitly noted
-trace-norm nonminimality in general.
+that direct rotation need not minimize trace-norm displacement.
 
-To the best of our knowledge, the real small-angle assertion of
-Proposition~4.4 has not previously been explicitly refuted. We found no
+To the best of our knowledge, Davis and Kahan's Proposition~4.4 has not
+previously been explicitly refuted. We found no
 subsequent theorem whose proof relies on this assertion. The perturbation
 bounds of Davis and Kahan are unaffected. Our contribution is an explicit
 account of the error in the published proof and a machine-checked
-refutation of Proposition~4.4.
+refutation of Davis and Kahan's Proposition~4.4.
