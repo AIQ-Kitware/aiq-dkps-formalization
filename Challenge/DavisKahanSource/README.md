@@ -1,6 +1,6 @@
 # Davis–Kahan 1970 source results
 
-The seven suites here cover all 29 results in the manuscript's appendix.
+The suites here cover all 29 results in the manuscript's appendix.
 Each suite challenges the declarations selected as `canonical_evidence` in the
 [reviewed result inventory](../../dev/davis-kahan-1970-formalization-result-inventory.json).
 The result IDs in the challenge statements match the manuscript and the
@@ -11,7 +11,8 @@ or its real and complex branches.
 | --- | --- | --- |
 | `S2-sin-theta`, `S2-sin-two-theta` | `headline-sine` | Directed single-angle estimate and both clauses of the double-angle estimate at the source norm and unbounded scope |
 | `S2-tan-theta`, `S2-tan-two-theta`, `DK-6.3-thm` | `headline-tangent` | Directed and ambient tangent estimates over both fields, with the reviewed source interpretation of tangent definedness |
-| `DK-3.1-prop`, `DK-3.2-prop`, `DK-3.3-prop`, `DK-3.4-prop`, `DK-3.1-thm`, `DK-3.1-cor`, `DK-3.5-prop`, `DK-3.2-cor` | `geometry` | Rotation existence and characterization, classification and realization, angle eigenspaces, and reversal |
+| `DK-3.1-prop`, `DK-3.2-prop`, `DK-3.3-prop`, `DK-3.4-prop`, `DK-3.1-cor`, `DK-3.5-prop`, `DK-3.2-cor` | `geometry` | Rotation existence and characterization, compact classification and realization, angle eigenspaces, and reversal |
+| `DK-3.1-thm` | `classification-complex`, `classification-real`, `realization-complex`, `realization-real` | Classification by angle spectral multiplicity and realization over both fields |
 | `DK-4.2-prop` | `geometry` | Basis-angle square-sum extremality in the compact nonacute setting |
 | `DK-4.1-prop`, `DK-4.1-cor`, `DK-4.3-prop` | `norm-estimates` | Pointwise and singular-value extremality, restricted displacement, and squared displacement |
 | `DK-4.4-prop` | `refutation` | The negation of the printed universal assertion, witnessed in the production proof by a real four-dimensional pair |
@@ -47,6 +48,12 @@ bash scripts/run_challenge_comparator.sh "${configs[@]}"
 The configurations are explicit opt-ins alongside the historical exhibition
 and the journal presentation suite. There are no expected missing targets.
 On hosts without landrun, the runner accepts `--fake-landrun` and still runs
-the exported comparison and Lean kernel replay. The geometry suite can take
-substantially longer than the others because it exports the full classification
-and realization proofs.
+the exported comparison and Lean kernel replay. The classification and realization configurations have large proof exports.
+They share the geometry modules and run separately to bound the memory needed
+for an individual comparison.
+
+The verification checkpoint passed signature preflight for all 75 targets and
+actual Comparator for 73. The two spectral-multiplicity classification runs
+were terminated by the environment with exit 143 before a verdict. See the
+[journal evidence ledger](../../papers/dk_formalization_journal/research/claims_to_evidence.md#verification-checkpoint)
+for the recorded checks.

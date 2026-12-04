@@ -739,3 +739,33 @@ mathematical vocabulary. Theorem 8.2 uses explicit transport of domain
 membership along the common-domain equality, so the dependent residual
 telescope exports identically in challenge and production. The source clauses
 and their accepted boundaries stay in the existing inventory.
+
+### Verification checkpoint
+
+The eleven configurations contain exactly the 75 distinct canonical
+declarations for the 29 results. All Conformance and Leaderboard modules
+built, and this command passed all 75 comparisons with exit 0:
+
+```sh
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+    python3 scripts/check_comparator_signatures.py --no-build comparator/davis-kahan-source-*.json
+```
+
+`DavisKahan.All`, the result semantic surface audit, and both the journal
+and historical exhibition module pairs built with exit 0. The journal
+Comparator regression also passed with exit 0.
+
+Actual Comparator runs used the repository runner with `--fake-landrun`
+because landrun was unavailable. The branch-selection, geometry,
+headline-sine, headline-tangent, norm-estimates, realization-complex,
+realization-real, refutation, and strong-cutoffs configurations all returned
+exit 0. Together they check 73 declarations with Lean kernel replay.
+
+The two spectral-multiplicity classification targets for Theorem 3.1 have
+compiled specifications and matching signatures. The VM repeatedly terminated
+their Comparator processes with exit 143 before a final result, including the
+complex run after it entered default kernel replay. An additional real-field
+run with Nanoda enabled in a temporary configuration was also terminated.
+Neither classification target is an expected failure in the committed suite.
+They remain required for a complete Comparator run. The source result inventory
+and its mathematical dispositions are unchanged.
