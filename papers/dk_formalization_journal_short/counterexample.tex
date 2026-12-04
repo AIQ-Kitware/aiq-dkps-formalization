@@ -249,7 +249,7 @@ By \cref{eq:qnorm-def}, these quantities are $\sym{NormN}(\sym{Identity}-\sym{Rr
 Both norm values are nonnegative, so taking square roots proves the claim.
 \end{proof}
 
-\subsection{Historical context}
+\subsection{Significance of the counterexample}
 
 Davis and Kahan already exhibited a complex two-dimensional phase
 modification that decreases the trace norm of full displacement
@@ -272,12 +272,16 @@ authors' preceding example.
 subspace-mapping problems. Their results give a $\sym{NormQ}$-norm
 minimization theorem and a counterexample for Schatten $p$-norms with
 $1\leq p<2$ \citep[Theorem~3.1 and Lemma~3.3]{bolotnikov2001minimal}.
-Those results establish the earlier norm-class
-distinction. \citet[Section~5]{qiu2006grassmann} subsequently repeated
-the $\sym{PiConstant}/3$ assertion, whereas
+\citet[Section~5, item~3]{qiu2006grassmann} subsequently repeated the
+$\sym{PiConstant}/3$ assertion. Their theorem on the Grassmann metric
+\citep[Theorem~6]{qiu2006grassmann} concerns minimization of a norm of
+the matrix logarithm rather than full displacement.
 \citet[Section~4, p.~1615]{zhang2010canonicalangles} explicitly noted
-general trace-norm nonminimality without addressing that particular
-real-space restriction. The present refutation identifies the invalid
-inequality in the printed full-displacement claim
-\citep[Proposition~4.4]{davis1970rotation}. The Q-norm conclusion above follows
-from the earlier squared-displacement extremality statement.
+trace-norm nonminimality in general.
+
+To the best of our knowledge, the real small-angle assertion of
+Proposition~4.4 has not previously been explicitly refuted. We found no
+subsequent theorem whose proof relies on this assertion. The perturbation
+bounds of Davis and Kahan are unaffected. Our contribution is an explicit
+account of the error in the published proof and a machine-checked
+refutation of Proposition~4.4.
