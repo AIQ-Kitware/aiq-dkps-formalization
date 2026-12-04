@@ -195,21 +195,22 @@ Kahan's 1970 paper in Lean~4. Of \DKResultCount{} selected results, we prove
 \DKProvedCount{} and refute their Proposition~4.4 on full-displacement
 optimality. The development includes the sine and tangent theorems,
 direct rotations, principal-angle operators, Sylvester separation, and
-operator-ideal norms on real and complex Hilbert spaces, including unbounded
-self-adjoint operators.
+operator-ideal norms on separable real and complex Hilbert spaces, including
+unbounded self-adjoint operators.
 For every positive acute angle, we give a real four-dimensional example in
-which direct rotation fails to minimize trace-norm displacement. We identify
-the invalid singular-value comparison in their proof.
-For finite-dimensional acute pairs, direct rotation minimizes full displacement
-for Q-norms, including the Frobenius norm. A Q-norm is a unitarily invariant
-norm $\sym{NormN}$ satisfying $\sym{NormN}(\sym{GenericNormOperator})^2=\sym{NormM}(\sym{GenericNormOperator}^*\sym{GenericNormOperator})$ for some unitarily invariant norm $\sym{NormM}$
-and all $\sym{GenericNormOperator}$. We build on Mathlib and adapt
+which an orthogonal transporter attains the minimum trace-norm displacement,
+strictly below that of direct rotation. We identify the invalid singular-value
+comparison in their proof.
+For acute pairs in finite-dimensional real or complex Hilbert spaces, direct
+rotation minimizes full displacement for Q-norms, including the Frobenius
+norm. Q-norms satisfy $\sym{NormN}(\sym{GenericNormOperator})^2=\sym{NormM}(\sym{GenericNormOperator}^*\sym{GenericNormOperator})$
+with $\sym{NormM}$ a unitarily invariant norm. We build on Mathlib and adapt
 Spectra's projection-valued-measure and Borel-calculus constructions.
 Portions of our development were subsequently adapted into Tau Ceti.
-Using these foundations, we reduce minimization of trace-norm displacement
-over orthogonal transporters between equal-dimensional real subspaces in
-finite dimension to maximum-weight matching on principal angles, and extend
-the reduction to Schatten $p$-norms for $1<p<2$.}
+Using these foundations, we reduce minimization of Schatten $p$-norm displacement
+for $1\le p<2$ over orthogonal transporters between equal-dimensional real
+subspaces in finite dimension to maximum-weight matching on their positive
+principal angles.}
 
 \keywords{Davis--Kahan theory, spectral perturbation, formal verification,
 Lean 4, direct rotation, principal angles}
@@ -237,13 +238,16 @@ Research Projects Agency.
 
 Davis--Kahan theory bounds the angles between an approximate subspace (the
 trial subspace) and the desired exact spectral subspace in terms of a residual
-or perturbation and the separation between the relevant spectra \citep{davis1970rotation}.
+or perturbation and spectral separation \citep{davis1970rotation}.
+For the sine-theta estimate, the spectra lie in separated half-lines, or one
+lies in a bounded interval and the other outside that interval at positive
+distance from it.
 Our project began with a variant of this bound needed for
 \ifDKAnonymous a spectral-estimation application\else the data kernel
 perspective space (DKPS) \citep{helm2026query}\fi.
 We extended the formalization to the general setting of the original 1970
-paper, including real and complex Hilbert spaces, unbounded self-adjoint
-operators, and unitarily invariant operator-ideal norms.
+paper, including separable real and complex Hilbert spaces, unbounded
+self-adjoint operators, and unitarily invariant operator-ideal norms.
 
 We consider the four headline theorems \citep[Section~2]{davis1970rotation}
 and every named theorem, proposition, lemma, and corollary established by
@@ -273,16 +277,19 @@ functional-calculus arguments to real Hilbert spaces.
 During the formalization, we discovered an error in Davis and Kahan's
 full-displacement optimality claim \citep[Proposition~4.4]{davis1970rotation},
 which we refute in Section~\ref{sec:prop44}. For every positive acute angle,
-we give a real four-dimensional example in which direct rotation fails to
-minimize trace-norm displacement. We identify the invalid singular-value
-comparison in the published proof. The construction is the realification of
+we give a real four-dimensional example in which an orthogonal transporter
+attains the minimum trace-norm displacement, strictly below that of direct
+rotation. We identify the invalid singular-value comparison in the published
+proof. The construction is the realification of
 Davis and Kahan's complex example \citep[Example~4.2]{davis1970rotation}.
 
 Using the formalized principal-angle geometry and singular-value norms, we
-reduce minimization of trace-norm displacement over orthogonal transporters
-between equal-dimensional subspaces of a finite-dimensional real inner-product
-space to maximum-weight matching on principal angles. The reduction extends
-to Schatten $p$-norms for $1<p<2$ (Section~\ref{sec:example-transport}).
+reduce minimization of Schatten $p$-norm displacement for $1\le p<2$ over
+orthogonal transporters between equal-dimensional subspaces of a
+finite-dimensional real inner-product space to maximum-weight matching on
+their positive principal angles (Section~\ref{sec:example-transport}). We
+show that a minimizing transporter can be chosen to act on blocks containing
+at most two principal planes each.
 
 \section{Davis--Kahan formalization and the sine-theta theorem}
 \label{sec:coverage}
@@ -479,9 +486,9 @@ approximation numbers passes the estimates to the unbounded operators \citep[Sec
 We formalized \DKProvedCount{} of the \DKResultCount{} selected Davis--Kahan
 results and refuted Davis and Kahan's full-displacement optimality claim
 \citep[Proposition~4.4]{davis1970rotation}. Using these foundations, we proved a
-maximum-weight matching reduction for minimization of trace-norm displacement
-between equal-dimensional real subspaces in finite dimension, and extended
-the reduction to Schatten $p$-norms for $1<p<2$.
+maximum-weight matching reduction for minimization of Schatten $p$-norm
+displacement for $1\le p<2$ over orthogonal transporters between
+equal-dimensional real subspaces in finite dimension.
 \end{minipage}\par
 
 \backmatter

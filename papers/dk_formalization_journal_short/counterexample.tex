@@ -22,7 +22,9 @@ The pair is acute when $\sym{CrossedSourceDefect}=\sym{CrossedTargetDefect}=\{\s
 
 For finite-dimensional subspaces $\sym{Usource}$ and $\sym{Vtarget}$ of equal dimension, choose
 isometries $\sym{Xframe}$ and $\sym{Yframe}$ with those ranges.
-The singular values of the overlap matrix are the principal cosines:
+The singular values of the overlap matrix are the principal cosines. Here we
+index singular values in nonincreasing order starting at one, so the
+principal angles are in nondecreasing order:
 \begin{equation}
   \sym{SingularValue}(\like{Xframe}{\symglyph{Xframe}^*}\sym{Yframe})=\cos\like{theta}{\symglyph{theta}_j},
   \qquad 0\leq\like{theta}{\symglyph{theta}_j}\leq\frac{\sym{PiConstant}}{2}.
@@ -157,8 +159,8 @@ refutes our formal statement of Davis and Kahan's Proposition~4.4.
   caption={The counterexample for every positive acute angle.
   \texttt{E4} is $\sym{RealField}^4$ and \texttt{Ortho4} is its orthogonal
   group. The hypothesis \texttt{hUV} states that the pair $\sym{Usource},\sym{Vtarget}$ is acute, and
-  \texttt{directRotation U V hUV} is their direct rotation. Principal angles
-  are indexed from zero. The function \texttt{traceDisplacement} gives the
+  \texttt{directRotation U V hUV} is their direct rotation. Lean indexes the
+  same principal angles in nonincreasing order starting at zero. The function \texttt{traceDisplacement} gives the
   trace-norm displacement $\dkTraceNorm{\sym{Identity}-\sym{Wcompetitor}}$.},
   label={lst:prop44-refutation}]
 theorem directRotation_traceNorm_counterexample
