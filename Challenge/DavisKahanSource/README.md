@@ -13,17 +13,17 @@ and complex branches.
 | <a name="s2-tan-theta"></a>`S2-tan-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L29), [Ambient (real)](HeadlineTangent/Conformance.lean#L58), [Directed (complex)](HeadlineTangent/Conformance.lean#L78), [Directed (real)](HeadlineTangent/Conformance.lean#L97) |
 | <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [Directed and ambient double-angle sine estimates](NormEstimates/DoubleAngleConformance.lean#L26) |
 | <a name="s2-tan-two-theta"></a>`S2-tan-two-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L131), [Ambient (real)](HeadlineTangent/Conformance.lean#L153), [Directed (complex)](HeadlineTangent/Conformance.lean#L175), [Directed (real)](HeadlineTangent/Conformance.lean#L197) |
-| <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [Existence, uniqueness, and positive diagonal blocks](Geometry/Conformance.lean#L54) |
-| <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [Existence criterion](Geometry/Conformance.lean#L85), [Nonuniqueness](Geometry/Conformance.lean#L91) |
-| <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [Forward (complex)](Geometry/Conformance.lean#L158), [Converse (complex)](Geometry/Conformance.lean#L170), [Forward (real)](Geometry/Conformance.lean#L192), [Converse (real)](Geometry/Conformance.lean#L204) |
-| <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [Complex](Geometry/Conformance.lean#L224), [Real](Geometry/Conformance.lean#L256) |
-| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [Classification (complex)](Geometry/Conformance.lean#L562), [Classification (real)](Geometry/Conformance.lean#L588), [Realization (complex)](Geometry/Conformance.lean#L478), [Realization (real)](Geometry/Conformance.lean#L495) |
-| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [Compact classification](Geometry/Conformance.lean#L285), [Realization with angle-zero multiplicities](Geometry/Conformance.lean#L369) |
-| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [Commutations](Geometry/Conformance.lean#L111), [Eigenvector rotation angle](Geometry/Conformance.lean#L120), [Maximal angle eigenspace](Geometry/Conformance.lean#L128) |
-| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [Reversal symmetry](Geometry/Conformance.lean#L140) |
+| <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [Existence, uniqueness, and positive diagonal blocks](Geometry/RotationConformance.lean#L21) |
+| <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [Existence criterion](Geometry/RotationConformance.lean#L35), [Nonuniqueness](Geometry/RotationConformance.lean#L42) |
+| <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [Forward (complex)](Geometry/RotationConformance.lean#L55), [Converse (complex)](Geometry/RotationConformance.lean#L67), [Forward (real)](Geometry/RotationConformance.lean#L89), [Converse (real)](Geometry/RotationConformance.lean#L101) |
+| <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [Complex](Geometry/RotationConformance.lean#L121), [Real](Geometry/RotationConformance.lean#L153) |
+| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [Classification (complex)](Geometry/Conformance.lean#L377), [Classification (real)](Geometry/Conformance.lean#L403), [Realization (complex)](Geometry/Conformance.lean#L293), [Realization (real)](Geometry/Conformance.lean#L310) |
+| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [Compact classification](Geometry/Conformance.lean#L100), [Realization with angle-zero multiplicities](Geometry/Conformance.lean#L184) |
+| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [Commutations](Geometry/Conformance.lean#L55), [Eigenvector rotation angle](Geometry/Conformance.lean#L64), [Maximal angle eigenspace](Geometry/Conformance.lean#L72) |
+| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [Reversal symmetry](Geometry/Conformance.lean#L84) |
 | <a name="dk-4.1-prop"></a>`DK-4.1-prop` | [Complex](NormEstimates/Conformance.lean#L475), [Real](NormEstimates/Conformance.lean#L503) |
 | <a name="dk-4.1-cor"></a>`DK-4.1-cor` | [Complex](NormEstimates/Conformance.lean#L37), [Real](NormEstimates/Conformance.lean#L125) |
-| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [Complex](Geometry/Conformance.lean#L311), [Real](Geometry/Conformance.lean#L327) |
+| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [Complex](Geometry/Conformance.lean#L126), [Real](Geometry/Conformance.lean#L142) |
 | <a name="dk-4.3-prop"></a>`DK-4.3-prop` | [Complex](NormEstimates/Conformance.lean#L58), [Real](NormEstimates/Conformance.lean#L146) |
 | <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [Refutation of the printed claim](Refutation/Conformance.lean#L14) |
 | <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [Banach-space Sylvester estimate](NormEstimates/Conformance.lean#L556) |
@@ -60,6 +60,13 @@ which includes spectral subspaces with the stated form gap.
 [Ideal and gap vocabulary](HeadlineSine/Vocabulary.lean) ·
 [Angle vocabulary](AngleVocabulary.lean) ·
 [Ritz data and tangents](HeadlineTangent/Vocabulary.lean)
+
+Propositions 3.1–3.4 use Mathlib and Tau Ceti vocabulary for direct rotations,
+crossed intersections, principal square roots, and reflections. The solution
+relates positivity of the real square root's Hermitian part to the right
+half-plane condition after complexification.
+[Rotation vocabulary](Geometry/RotationVocabulary.lean) ·
+[Challenges](Geometry/RotationConformance.lean)
 
 Run from the repository root with the usual Comparator installation:
 

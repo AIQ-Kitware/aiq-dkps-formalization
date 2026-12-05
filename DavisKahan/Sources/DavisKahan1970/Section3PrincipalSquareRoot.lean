@@ -170,7 +170,7 @@ variable (U V : Submodule ℝ E) [U.HasOrthogonalProjection] [V.HasOrthogonalPro
 /-- The paper's real principal square root: after canonical complexification,
 the operator is the complex principal unitary square root of the complexified
 ordered reflection product. -/
-def IsRealPrincipalUnitarySquareRoot (T : E →L[ℝ] E) : Prop :=
+@[expose] def IsRealPrincipalUnitarySquareRoot (T : E →L[ℝ] E) : Prop :=
   IsPrincipalUnitarySquareRoot
     (spectraReflectionProduct (complexifySubmodule U) (complexifySubmodule V))
     (complexify T)
