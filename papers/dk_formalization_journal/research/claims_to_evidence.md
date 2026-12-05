@@ -750,6 +750,11 @@ completed in 198 seconds. The journal manuscript built to
 51 pages with exit 0.
 [Journal challenge index](../../../Challenge/Journal/README.md)
 
+After the stationary-pair matching proof landed, `lake build
+Challenge.Journal.Conformance Challenge.Journal.Leaderboard` and the
+five-target signature preflight both passed again. Comparator passed all five
+targets in 277 seconds with exit 0, including Lean kernel replay.
+
 The Proposition 4.4 and Lemma 5.1 source challenges also compiled in that
 isolated environment. Their configurations passed signature preflight and
 Comparator with exit 0 in 81 and 40 seconds, respectively. The Comparator

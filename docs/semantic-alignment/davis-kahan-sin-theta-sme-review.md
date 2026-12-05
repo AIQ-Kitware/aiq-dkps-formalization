@@ -136,17 +136,26 @@ The mathematical hypotheses and conclusion are unchanged from the preceding
 explicit-separation version; verify the new module build before committing.
 
 
-## Journal presentation vocabulary (4 December 2026)
+## Journal presentation and standalone Comparator
 
-`SineTheta/PresentationVocabulary.lean` now owns the unchanged trial-residual,
-exact-decomposition and directed-angle definitions; `Presentation.lean` imports
-that vocabulary and proves `sinTheta_unbounded_estimate` by the general
-`sinTheta_unbounded_formGap_whereDefinedUIN_rclike`. The journal challenge imports
-the vocabulary without importing either endpoint. The presentation retains both
-ideal-membership conditions and the three alternatives of `FormBoundedSylvesterGap`.
-The locally named sine is the positive trial-coordinate endomorphism obtained
-by continuous functional calculus, not the rectangular Sylvester block. The
-modulus identity and canonical angle correspondence above remain the semantic
-justification for the manuscript's equations. Comparator checks the exported
-types and axiom dependencies; this definition-level correspondence is a separate
-mathematical review obligation.
+The manuscript exhibits `sinTheta_unbounded_estimate`. Its production
+vocabulary names the trial residual, exact spectral decomposition, and
+positive sine on trial coordinates. The presentation retains both ideal
+membership conditions and all three separation alternatives.
+[Production presentation](../../DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean)
+
+The journal suite and the historical `S2-sin-theta` entry use the same
+standalone declaration, `DavisKahanStandalone.sinTheta`. Its challenge
+vocabulary gives the sine explicitly as the modulus of `(I − F₀F₀*)E₀`.
+The solution relates this modulus to the manuscript's functional-calculus
+definition and translates the residual, decomposition, ideal, and
+separation data. The spectral and quadratic-form correspondence in this
+review applies to both presentations.
+[Standalone challenge](../../Challenge/DavisKahanSource/HeadlineSine/Conformance.lean#L25) ·
+[Standalone vocabulary](../../Challenge/DavisKahanSource/HeadlineSine/Vocabulary.lean) ·
+[Solution](../../Challenge/DavisKahanSource/HeadlineSine/Leaderboard.lean)
+
+The standalone statement compiles with only the pinned Mathlib and Tau Ceti
+libraries and its challenge vocabulary available. The journal suite and the
+historical sine suite both passed Comparator's Lean kernel replay.
+[Verification evidence](../../papers/dk_formalization_journal/research/claims_to_evidence.md)
