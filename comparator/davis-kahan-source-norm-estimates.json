@@ -23,7 +23,7 @@
     "TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_real",
     "TauCeti.DavisKahan1970.lemma6_3_leakage_separable_complex",
     "TauCeti.DavisKahan1970.lemma6_3_leakage_separable_real",
-    "TauCeti.DavisKahan1970.sinTwoTheta_commonDomain_whereDefinedUIN_rclike"
+    "DavisKahanStandalone.sinTwoTheta"
   ],
   "permitted_axioms": [
     "propext",

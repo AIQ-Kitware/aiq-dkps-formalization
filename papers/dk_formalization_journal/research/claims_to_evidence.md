@@ -745,8 +745,8 @@ It reuses `sinTheta` from the historical source suite, and checks the
 counterexample, its implication for Proposition 4.4, and both matching
 statements. The assembled challenge compiled in a temporary directory with
 only the pinned Mathlib and Tau Ceti packages available. The five signature
-comparisons and the complete Comparator run exited with status 0. Lean kernel
-replay took 198 seconds including export. The journal manuscript built to
+comparisons and the complete Comparator run exited with status 0. Comparator
+completed in 198 seconds. The journal manuscript built to
 51 pages with exit 0.
 [Journal challenge index](../../../Challenge/Journal/README.md)
 
@@ -773,13 +773,27 @@ membership along the common-domain equality, so the dependent residual
 telescope exports identically in challenge and production. The source clauses
 and their accepted boundaries stay in the existing inventory.
 
-For `S2-sin-theta`, the headline sine suite checks `DavisKahanStandalone.sinTheta`
-using statement vocabulary built from Mathlib and Tau Ceti. The solution
-identifies the complementary-projection block's modulus with the positive
-functional-calculus sine and applies the inventory's canonical theorem.
-The norm-estimates suite checks the existing `S2-sin-two-theta` declaration.
-[Single-angle sine challenge](../../../Challenge/DavisKahanSource/HeadlineSine/Conformance.lean#L25) ·
-[Double-angle sine challenge](../../../Challenge/DavisKahanSource/NormEstimates/Conformance.lean#L610)
+### Standalone headline statements
+
+The four Section 2 headline results have ten Mathlib and Tau Ceti challenge
+declarations. All ten compiled in an isolated Lean search path with only the
+pinned upstream packages available. The ambient double-angle tangent uses
+an ordered reducing splitting, which includes the spectral cuts of the
+production presentation. The directed double-angle sine uses twice the
+product of the positive directed sine and cosine. For the ambient double-angle
+sine, the solution identifies the modulus of the reflected projection
+difference with the functional-calculus sine.
+[Headline challenge links](../../../Challenge/DavisKahanSource/README.md)
+
+| Existing configuration | Comparator exit | Elapsed seconds |
+| --- | ---: | ---: |
+| `davis-kahan-source-headline-sine.json` | 0 | 172 |
+| `davis-kahan-source-norm-estimates.json` | 0 | 218 |
+| `davis-kahan-source-headline-tangent.json` | 0 | 227 |
+
+All three runs performed Lean kernel replay and used `--fake-landrun` for the
+exporter. Signature preflight passed all 75 source targets. `DavisKahan.All`
+built with exit 0.
 
 ### Verification checkpoint
 

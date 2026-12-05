@@ -2,14 +2,14 @@
   "challenge_module": "Challenge.DavisKahanSource.HeadlineTangent.Conformance",
   "solution_module": "Challenge.DavisKahanSource.HeadlineTangent.Leaderboard",
   "theorem_names": [
-    "TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_complex",
-    "TauCeti.DavisKahan1970.tanTheta_ambient_unboundedRitz_definedTangent_whereDefinedUIN_real",
-    "TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_complex",
-    "TauCeti.DavisKahan1970.tanTheta_directed_unboundedRitz_presentation_whereDefinedUIN_real",
-    "TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_complex",
-    "TauCeti.DavisKahan1970.tanTwoTheta_ambient_unbounded_whereDefinedUIN_real",
-    "TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_complex",
-    "TauCeti.DavisKahan1970.tanTwoTheta_directed_unboundedResidual_presentation_whereDefinedUIN_real"
+    "DavisKahanStandalone.tanTheta_ambient_complex",
+    "DavisKahanStandalone.tanTheta_ambient_real",
+    "DavisKahanStandalone.tanTheta_directed_complex",
+    "DavisKahanStandalone.tanTheta_directed_real",
+    "DavisKahanStandalone.tanTwoTheta_ambient_complex",
+    "DavisKahanStandalone.tanTwoTheta_ambient_real",
+    "DavisKahanStandalone.tanTwoTheta_directed_complex",
+    "DavisKahanStandalone.tanTwoTheta_directed_real"
   ],
   "permitted_axioms": [
     "propext",

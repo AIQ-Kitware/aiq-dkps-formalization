@@ -81,14 +81,14 @@ canonical interval `[0, pi/2]`.
 The extension is zero on the orthogonal complement of the source subspace;
 this does not alter the directed singular-value sequence and makes the object
 an endomorphism of the ambient Hilbert space. -/
-noncomputable def sourceDirectedSubspaceThetaOperator
+@[expose] noncomputable def sourceDirectedSubspaceThetaOperator
     (U V : Submodule K E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
     E →L[K] E :=
   cfc Real.arcsin (directedSinAngleOperator U V)
 
 /-- The literal directed `tan Theta_0`: tangent applied by continuous
 functional calculus to the source-directed angle. -/
-noncomputable def sourceDirectedTanThetaOperator
+@[expose] noncomputable def sourceDirectedTanThetaOperator
     (U V : Submodule K E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
     E →L[K] E :=
   cfc Real.tan (sourceDirectedSubspaceThetaOperator U V)
@@ -102,7 +102,7 @@ noncomputable def sourceDirectedSinTwoThetaOperator
 
 /-- The literal directed `tan 2 Theta_0`: the scalar function
 `t |-> tan (2*t)` applied to the source-directed angle. -/
-noncomputable def sourceDirectedTanTwoThetaOperator
+@[expose] noncomputable def sourceDirectedTanTwoThetaOperator
     (U V : Submodule K E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
     E →L[K] E :=
   cfc (fun t : Real => Real.tan (2 * t)) (sourceDirectedSubspaceThetaOperator U V)

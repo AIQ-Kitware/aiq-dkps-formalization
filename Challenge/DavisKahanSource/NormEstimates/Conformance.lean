@@ -1,5 +1,6 @@
 module
 
+public import Challenge.DavisKahanSource.NormEstimates.DoubleAngleConformance
 public import DavisKahan.Geometry.Polar.SourceDirectRotation
 public import DavisKahan.Sources.DavisKahan1970.Ideals.WhereDefinedNormTransfer
 public import DavisKahan.Sources.DavisKahan1970.Section3Proposition32
@@ -569,68 +570,6 @@ theorem theorem5_1_banach_sylvester_banachScope
 end BanachScope
 
 end BanachSylvester
-
-end DavisKahan1970
-
-end TauCeti
-
-end
-
-section
-
-namespace TauCeti
-
-namespace DavisKahan1970
-
-open TauCeti.DavisKahanExt
-
-open TauCeti.DavisKahan
-
-open TauCeti.DavisKahan.ExactSinTheta
-
-open TauCeti.DavisKahan.Sylvester
-
-open scoped InnerProductSpace
-
-attribute [local instance] Submodule.completeSpace_coe_of_hasOrthogonalProjection
-
-noncomputable section
-
-universe u v
-
-variable {K : Type u} [RCLike K]
-
-variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace K E] [CompleteSpace E]
-
-variable {A T : E →ₗ.[K] E}
-
-variable {P : Submodule K E} [P.HasOrthogonalProjection]
-
-/-- S2-sin-two-theta. -/
-theorem sinTwoTheta_commonDomain_whereDefinedUIN_rclike
-    [TopologicalSpace.SeparableSpace E]
-    (N : NormalizedSymmetricOperatorIdealFamily.{u, v} K)
-    {A T : E →ₗ.[K] E} (hA : IsSelfAdjoint A) (hT : IsSelfAdjoint T)
-    (hdom : T.domain = A.domain)
-    {P Q : Submodule K E} [P.HasOrthogonalProjection] [Q.HasOrthogonalProjection]
-    (hP : _root_.LinearPMap.IsReducing A P)
-    (hQ : _root_.LinearPMap.IsReducing T Q)
-    {gap : Real} (hgapPos : 0 < gap)
-    (hgap : FormBoundedSylvesterGap
-      (TauCeti.LinearPMap.reducingRestriction T Q hQ)
-      (TauCeti.LinearPMap.reducingRestriction T Q.orthogonal hQ.orthogonal) gap) :
-    (∀ R : P →L[K] E,
-      (∀ p : P, ∀ hp : (p : E) ∈ T.domain,
-        T (⟨(p : E), hp⟩) = A (⟨(p : E), by rw [← hdom]; exact hp⟩) + R p) ->
-      N.Mem (Angle.directedSinTwoAngleOperator P Q) → N.Mem R ->
-        gap * N.gaugeReal (Angle.directedSinTwoAngleOperator P Q) ≤ 2 * N.gaugeReal R) ∧
-    (∀ Hop : E →L[K] E, Hop.IsSymmetric ->
-      T = (Hop.toLinearMap +ᵥ A) ->
-      N.Mem (Angle.sinTwoAngleOperator P Q) → N.Mem Hop ->
-        gap * N.gaugeReal (Angle.sinTwoAngleOperator P Q) ≤ 2 * N.gaugeReal Hop) := by
-  sorry
-
-end
 
 end DavisKahan1970
 
