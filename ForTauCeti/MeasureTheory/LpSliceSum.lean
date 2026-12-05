@@ -8,6 +8,8 @@ module
 public import ForTauCeti.MeasureTheory.LpRestrict
 public import ForTauCeti.MeasureTheory.MeasureClass
 
+import Mathlib.Tactic.IrreducibleDef
+
 /-!
 # A countable family of measures, assembled into one
 
@@ -146,8 +148,10 @@ theorem iUnion_slice : (⋃ n, slice (X := X) n) = Set.univ := by
   exact Set.mem_iUnion.mpr ⟨p.2, rfl⟩
 
 /-- **The slice sum** of a sequence of measures: a single measure on `X × ℕ` carrying the whole
-family, the `n`-th member sitting on the `n`-th slice. -/
-noncomputable def sliceSum (μ : ℕ → Measure X) : Measure (X × ℕ) :=
+family, the `n`-th member sitting on the `n`-th slice. Use `sliceSum_def` to unfold the sum
+explicitly. This keeps conversion between dependent `Lp` types from reducing the underlying
+outer measures when comparing the sum with one of its restrictions. -/
+noncomputable irreducible_def sliceSum (μ : ℕ → Measure X) : Measure (X × ℕ) :=
   Measure.sum fun n => (μ n).map (sliceMap n)
 
 omit [MeasurableSpace X] in
@@ -158,7 +162,7 @@ theorem mem_slice {n : ℕ} {p : X × ℕ} : p ∈ slice (X := X) n ↔ p.2 = n 
 /-- **The slice sum restricted to a slice is the pushforward of that member.** -/
 theorem restrict_sliceSum (μ : ℕ → Measure X) (n : ℕ) :
     (sliceSum μ).restrict (slice n) = (μ n).map (sliceMap n) := by
-  rw [sliceSum, Measure.restrict_sum _ (measurableSet_slice n)]
+  rw [sliceSum_def, Measure.restrict_sum _ (measurableSet_slice n)]
   refine Measure.ext fun t ht => ?_
   rw [Measure.sum_apply _ ht, tsum_eq_single n ?_]
   · rw [Measure.restrict_apply ht,
@@ -177,7 +181,7 @@ theorem restrict_sliceSum (μ : ℕ → Measure X) (n : ℕ) :
 /-- The slice sum, evaluated: a countable sum of the members' measures of the fibres. -/
 theorem sliceSum_apply (μ : ℕ → Measure X) {t : Set (X × ℕ)} (ht : MeasurableSet t) :
     sliceSum μ t = ∑' n, μ n {x | (x, n) ∈ t} := by
-  rw [sliceSum, Measure.sum_apply _ ht]
+  rw [sliceSum_def, Measure.sum_apply _ ht]
   exact tsum_congr fun n => Measure.map_apply (measurable_sliceMap n) ht
 
 /-- The slice sum gives each slice the total mass of the corresponding member. -/
@@ -226,14 +230,14 @@ theorem measureEquiv_sliceSum {μ ν : ℕ → Measure X} (h : ∀ n, MeasureEqu
 /-- **The Lebesgue integral against a slice sum** is the sum of the sliced integrals. -/
 theorem lintegral_sliceSum (μ : ℕ → Measure X) {f : X × ℕ → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ p, f p ∂(sliceSum μ) = ∑' n, ∫⁻ x, f (x, n) ∂(μ n) := by
-  rw [sliceSum, lintegral_sum_measure]
+  rw [sliceSum_def, lintegral_sum_measure]
   exact tsum_congr fun n => lintegral_map hf (measurable_sliceMap n)
 
 /-- **The Bochner integral against a slice sum** is the sum of the sliced integrals. -/
 theorem integral_sliceSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : ℕ → Measure X) {f : X × ℕ → E} (hf : Integrable f (sliceSum μ)) :
     ∫ p, f p ∂(sliceSum μ) = ∑' n, ∫ x, f (x, n) ∂(μ n) := by
-  rw [sliceSum] at hf ⊢
+  rw [sliceSum_def] at hf ⊢
   rw [integral_sum_measure hf]
   exact tsum_congr fun n => integral_map (measurable_sliceMap n).aemeasurable
     (hf.mono_measure (Measure.le_sum _ n)).aestronglyMeasurable

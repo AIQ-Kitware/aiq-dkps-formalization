@@ -62,8 +62,8 @@ remains subject to the separate literature review.
 | All 29 targets are verified in the current build. | Same inventory: `verification = proved_in_build` for every row. | This is kernel/build verification of the associated formal statements. |
 | All 29 targets have accepted semantic/source-correspondence review. | Same inventory: `semantic_certification = accepted` for every row; supporting audits under `DavisKahan/Sources/DavisKahan1970/Audits/`. | Semantic review is a separate claim from kernel acceptance. |
 | 28 Davis--Kahan targets are proved at reviewed source scope and Proposition 4.4 is refuted as printed. | Same inventory: 28 `disposition = proved_exact`; `DK-4.4-prop` has `disposition = refuted_as_transcribed`. | Do not summarize this as “29 theorems proved.” |
-| The selected sine-theta theorem covers the real/complex, unbounded, unitarily invariant norm formulation with finite and ordered half-infinite form-gap alternatives. | `DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean`, theorem `sinTheta_unbounded_formGap_whereDefinedUIN_rclike`; related definitions in the same source layer. | Describe only the hypotheses actually encoded. In particular, do not claim extra domain generality from the forward-inclusion formulation alone. |
-| The selected Lean sine-theta theorem is stated on a positive trial-coordinate `sin Theta0` operator, and its rectangular Sylvester representative has exactly that operator as its modulus. | `DavisKahan/Sources/DavisKahan1970/SineTheta/PresentationVocabulary.lean`: `sourceDirectedSinThetaOperator`, `sourceDirectedSinThetaOperator_eq_modulus`; `Presentation.lean`: `sinTheta_unbounded_formGap_whereDefinedUIN_rclike`; supporting review in `papers/dk_formalization_workshop/notes/SINE_THETA_NORM_SOURCE_REVIEW.md`. | Keep the operator types distinct: the rectangular block maps trial coordinates into the ambient space, while the positive sine is an endomorphism of trial coordinates. |
+| The selected sine-theta theorem covers the real/complex, unbounded, unitarily invariant norm formulation with finite and ordered half-infinite form-gap alternatives. | `DavisKahan/Sources/DavisKahan1970/SineTheta/Presentation.lean`, theorem `sinTheta_unbounded_estimate`; related definitions in the same source layer. | Describe only the hypotheses actually encoded. In particular, do not claim extra domain generality from the forward-inclusion formulation alone. |
+| The selected Lean sine-theta theorem is stated on a positive trial-coordinate `sin Theta0` operator, and its rectangular Sylvester representative has exactly that operator as its modulus. | `DavisKahan/Sources/DavisKahan1970/SineTheta/PresentationVocabulary.lean`: `sourceDirectedSinThetaOperator`, `sourceDirectedSinThetaOperator_eq_modulus`; `Presentation.lean`: `sinTheta_unbounded_estimate`; supporting review in `papers/dk_formalization_workshop/notes/SINE_THETA_NORM_SOURCE_REVIEW.md`. | Keep the operator types distinct: the rectangular block maps trial coordinates into the ambient space, while the positive sine is an endomorphism of trial coordinates. |
 | Davis--Kahan Proposition 4.4 is false for every positive acute principal angle; every proposed positive angle cutoff is contradicted by an explicit real 4D pair. | `ShortRotationCounterexample.lean`; `SmallAngleCounterexample.lean`; `Section4SmallAngle.lean`, `arbitrarilySmall_fullDisplacement_refuted`. | The fixed `pi/4` example is a special case; the parameterized family is user-confirmed compiled. Phase adjustment itself occurs in Davis--Kahan Example 4.2. |
 | The printed proof of Proposition 4.4 uses an invalid full-displacement norm step. | `ShortRotationCounterexample.lean` and the source-review material surrounding Section 4. | State the failed inequality concretely rather than merely saying the proof has a gap. |
 | Four is the least real ambient dimension for a trace-norm counterexample under the printed short-angle hypotheses. | `DirectRotation/DimensionMinimality.lean`: `nuclear_directRotation_le_of_finrank_le_three`, `four_le_finrank_of_shortAngle_nuclear_counterexample`, `exists_four_dimensional_shortAngle_nuclear_counterexample`, and `isLeast_real_shortAngle_nuclear_counterexample_dimension`, all in `TauCeti.DavisKahan.FiniteDimensional`. | Acute pairs, largest principal angle at most `pi/3`, and all ambient real orthogonal transporters. The lower-dimensional comparison is specifically for the trace norm; the four-dimensional witnesses have arbitrarily small positive largest angle. This is a supplementary repair consequence, outside the 29-result denominator. |
@@ -869,59 +869,62 @@ Comparator artifact links.
 
 ### Verification checkpoint
 
-The initial checkpoint used eleven configurations with 75 distinct targets for
-the 29 results. All Conformance and Leaderboard modules
-built, and this command passed all 75 comparisons with exit 0:
+The eleven standalone Comparator configurations cover all 29 Davis–Kahan
+results with 75 distinct theorem declarations. The five journal presentation
+and implication targets are checked in the journal configuration. All 80
+signature comparisons passed with exit 0:
 
 ```sh
 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
-    python3 scripts/check_comparator_signatures.py --no-build comparator/davis-kahan-source-*.json
+    python3 scripts/check_comparator_signatures.py --no-build \
+    comparator/davis-kahan-source-*.json comparator/challenge-journal.json
 ```
 
-`DavisKahan.All`, the result semantic surface audit, and both the journal
-and historical exhibition module pairs built with exit 0. The journal
-Comparator regression also passed with exit 0.
+Comparator ran every target through Lean's default kernel and reported `PASS`
+with exit 0 for all eleven source configurations and the five-target journal
+configuration. The runs used the repository runner with `--only-comparator`
+and `--fake-landrun` because landrun was unavailable on the VM. Each run
+selected the committed configuration with `--config`.
 
-Actual Comparator runs used the repository runner with `--fake-landrun`
-because landrun was unavailable. The branch-selection, geometry,
-headline-sine, headline-tangent, norm-estimates, realization-complex,
-realization-real, refutation, and strong-cutoffs configurations all returned
-exit 0. Together they check 73 declarations with Lean kernel replay.
+| Configuration under `comparator/` | Targets | Exit | Seconds |
+|---|---:|---:|---:|
+| `davis-kahan-source-branch-selection.json` | 20 | 0 | 252 |
+| `davis-kahan-source-classification-complex.json` | 1 | 0 | 173 |
+| `davis-kahan-source-classification-real.json` | 1 | 0 | 175 |
+| `davis-kahan-source-geometry.json` | 17 | 0 | 157 |
+| `davis-kahan-source-headline-sine.json` | 1 | 0 | 193 |
+| `davis-kahan-source-headline-tangent.json` | 8 | 0 | 227 |
+| `davis-kahan-source-norm-estimates.json` | 22 | 0 | 252 |
+| `davis-kahan-source-realization-complex.json` | 1 | 0 | 125 |
+| `davis-kahan-source-realization-real.json` | 1 | 0 | 155 |
+| `davis-kahan-source-refutation.json` | 1 | 0 | 81 |
+| `davis-kahan-source-strong-cutoffs.json` | 2 | 0 | 63 |
+| `challenge-journal.json` | 5 | 0 | 231 |
 
-The two spectral-multiplicity classification targets for Theorem 3.1 have
-compiled specifications and matching signatures. The VM repeatedly terminated
-their Comparator processes with exit 143 before a final result, including the
-complex run after it entered default kernel replay. An additional real-field
-run with Nanoda enabled in a temporary configuration was also terminated.
-Neither classification target is an expected failure in the committed suite.
-They remain required for a complete Comparator run. The source result inventory
-and its mathematical dispositions are unchanged.
+The 32 challenge specification modules also built in a temporary directory
+with only the pinned upstream libraries on the search path. An import probe
+confirmed that `ForTauCeti` was unavailable in that environment. The headline
+sine solution identifies the challenge's modulus with the positive
+trial-coordinate sine and applies the declaration displayed in Formalization 1,
+`sinTheta_unbounded_estimate`.
 
-After consolidating the single-angle sine challenge, all 75 signature
-comparisons passed again. The headline sine and norm-estimates configurations
-passed Lean kernel replay with exit 0 in 217 and 298 seconds, respectively.
-Both runs used `--fake-landrun` for the exporter.
-
-
-In the standalone source checkpoint, both spectral-multiplicity classification
-targets again passed signature preflight. The real-field Comparator replay
-was stopped with exit 143 after 1,593 seconds as its process grew to about
-31 GiB of resident memory and the VM approached memory exhaustion. The replay
-had reached Lean's default kernel. The complex run also reached default
-kernel replay and was stopped with exit 143 after 1,035 seconds. A traced
-copy of the same replay localized the real stall to `TauCeti.star_sliceLp`
-and the complex stall to `TauCeti.sliceLp_mulLp`. Targeted replays reproduced
-the problem in the slice isometry's coercions. The two required
-classification verdicts remain open. The other 73 standalone source targets,
-representing 28 complete results and Theorem 3.1's realization clauses,
-have successful replay evidence.
-
-Comparator reported `nanoda kernel accepts the solution` for both
+Theorem 3.1's spectral-multiplicity classification targets are
 `DavisKahanStandalone.theorem3_1_spectralMultiplicity_classification_sourceAngle_real`
-and `DavisKahanStandalone.theorem3_1_spectralMultiplicity_classification_sourceAngle_complex`.
-These runs used the real and complex classification configurations with
-`enable_nanoda` set to `true` in temporary copies. Both proceeded to the
-default Lean kernel replay, which had yet to return a verdict. Lean's bundled
-`leanchecker` also reproduced the slow replay when checking
-`ForTauCeti.MeasureTheory.LpSliceSum` directly from the compiled module and
-when checking the two slice lemmas from a standalone `leanexport` export.
+and
+`DavisKahanStandalone.theorem3_1_spectralMultiplicity_classification_sourceAngle_complex`.
+Earlier attempts were stopped during default kernel replay. A trace localized
+the real stall to `TauCeti.star_sliceLp` and the complex stall to
+`TauCeti.sliceLp_mulLp`. Lean's bundled `leanchecker` reproduced the slowdown,
+and an instrumented replay traced it to repeated reduction of `sliceSum`
+against its restrictions. In the implementation, Mathlib's `irreducible_def`
+keeps the measure named during conversion, and `sliceSum_def` gives its
+formula as the sum of the pushforwards. Lean's bundled checker replayed the
+two exported slice lemmas with exit 0 in 21 seconds after the change.
+Nanoda had independently accepted both classification proofs during diagnosis.
+
+`DavisKahan.All`, the result semantic surface audit, and the journal and
+geometry module pairs built with exit 0. The `paper`, `author-paper`, and
+`blind-paper` Makefile targets built all three PDFs with exit 0. The nonblind
+PDFs link the same 29 IDs in both appendix tables to Lean challenge declarations.
+The blind PDF displays the IDs as plain text. Formalizations 1–3 display the
+omitted proofs as inline `:= by` followed by the plain QED square.

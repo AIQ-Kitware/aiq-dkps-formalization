@@ -13,7 +13,8 @@ production proofs.
 
 The sine estimate uses the modulus of the complementary-projection block.
 Its solution identifies that modulus with the functional-calculus sine on
-trial coordinates. [Sine vocabulary](../DavisKahanSource/HeadlineSine/Vocabulary.lean)
+trial coordinates and applies the exhibited `sinTheta_unbounded_estimate`.
+[Sine vocabulary](../DavisKahanSource/HeadlineSine/Vocabulary.lean)
 
 The counterexample specifies both principal angles, both trace costs, strict
 improvement, and global optimality. Its implication specializes the example

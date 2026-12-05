@@ -65,7 +65,7 @@ theorem sinTheta
       directedSine E₀ F₀ :=
     TauCeti.DavisKahan1970.sourceDirectedSinThetaOperator_eq_modulus E₀ F₀
       htrial'.isometry hexact'.desiredIsometry
-  have h := TauCeti.DavisKahan1970.sinTheta_unbounded_formGap_whereDefinedUIN_rclike
+  have h := TauCeti.DavisKahan1970.sinTheta_unbounded_estimate
     N.toSource A A₀ Λ₁ E₀ F₀ F₁ R hA hA₀ hΛ₁ htrial' hexact' hδ hgap.toSource
   rw [hsine] at h
   exact h
