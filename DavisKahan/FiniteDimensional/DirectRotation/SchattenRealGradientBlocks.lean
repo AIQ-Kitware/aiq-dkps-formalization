@@ -42,7 +42,7 @@ level has a complete small invariant decomposition for the actual unitary
 restriction and the source-induced conjugation. Doubling these blocks gives
 a complete orthogonal real invariant decomposition of the level together
 with its reflected negative level. -/
-theorem gradient_eigenspace_small_blocks_of_isLocalMinOn_real_transports
+theorem gradient_eigenspace_small_blocks_with_halves_of_isLocalMinOn_real_transports
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
     (K : Submodule ℂ 𝓔) [K.HasOrthogonalProjection]
@@ -75,7 +75,11 @@ theorem gradient_eigenspace_small_blocks_of_isLocalMinOn_real_transports
             (Module.finrank ℝ N = 4 ∧
               Module.finrank ℝ ↥(N ⊓ RealTransport.realSubmodule K) = 2))) ∧
         (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧
-        complexifySubmodule (H.sup id) = L ⊔ L.map K.reflection.toLinearMap) := by
+        complexifySubmodule (H.sup id) = L ⊔ L.map K.reflection.toLinearMap ∧
+        ∀ N ∈ H, ∃ S : Submodule ℂ 𝓔, S ≤ L ∧ S.IsOrtho (S.map K.reflection.toLinearMap) ∧
+          (∀ z ∈ S, K.reflection (conjugation z) ∈ S) ∧
+          (∀ z ∈ S, (U : 𝓔 →L[ℂ] 𝓔) z ∈ S) ∧
+          complexifySubmodule N = S ⊔ S.map K.reflection.toLinearMap) := by
   let G := schattenUnitaryGradient p.toReal (U : 𝓔 →L[ℂ] 𝓔)
   let L := Module.End.eigenspace G.toLinearMap (g : ℂ)
   have hP : IsStarProjection K.starProjection :=
@@ -195,7 +199,52 @@ theorem gradient_eigenspace_small_blocks_of_isLocalMinOn_real_transports
         simp only [Complex.ofReal_re, Complex.neg_re] at hre
         linarith
       exact ((isSelfAdjoint_schattenUnitaryGradient p.toReal (U : 𝓔 →L[ℂ] 𝓔)).isSymmetric.orthogonalFamily_eigenspaces) hne ⟨x, hx⟩ ⟨K.reflection y, hyneg⟩
-    exact RealTransport.exists_orthogonal_real_source_balanced_blocks K
-      hRC (U : 𝓔 →L[ℂ] 𝓔) hUC L hL F' hF' hpair' hspan'
+    obtain ⟨H, hH, horth, hcover, hhalf⟩ :=
+      RealTransport.exists_orthogonal_real_source_balanced_blocks_with_halves K
+        hRC (U : 𝓔 →L[ℂ] 𝓔) hUC L hL F' hF' hpair' hspan'
+    refine ⟨H, hH, horth, hcover, ?_⟩
+    intro N hN
+    obtain ⟨S, hS, hSL, hSS, hNS⟩ := hhalf N hN
+    exact ⟨S, hSL, hSS, (hF' S hS).2.2.1, (hF' S hS).2.2.2, hNS⟩
+
+/-- Small invariant real blocks on a positive gradient level and its opposite. -/
+theorem gradient_eigenspace_small_blocks_of_isLocalMinOn_real_transports
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K : Submodule ℂ 𝓔) [K.HasOrthogonalProjection]
+    (hK : conjugateOperator K.starProjection = K.starProjection)
+    (Q : 𝓔 →L[ℂ] 𝓔) (U : unitary (𝓔 →L[ℂ] 𝓔))
+    (hU : conjugateOperator (U : 𝓔 →L[ℂ] 𝓔) = U)
+    (htrans : (U : 𝓔 →L[ℂ] 𝓔) * K.starProjection * star (U : 𝓔 →L[ℂ] 𝓔) = Q)
+    (hmin : IsLocalMinOn
+      (fun W : 𝓔 →L[ℂ] 𝓔 => UnitarilyInvariantSeminorm.schatten ℂ 𝓔 𝓔 p
+        (LinearMap.id - W.toLinearMap) ^ p.toReal)
+      {W | W ∈ unitary (𝓔 →L[ℂ] 𝓔) ∧ W * K.starProjection * star W = Q ∧
+        conjugateOperator W = W} (U : 𝓔 →L[ℂ] 𝓔))
+    (g : ℝ) (hg : 0 < g)
+    (hgm : g ≤ p.toReal * phaseAmplitude p.toReal (criticalAngle p.toReal)) :
+    let L := Module.End.eigenspace
+      (schattenUnitaryGradient p.toReal (U : 𝓔 →L[ℂ] 𝓔)).toLinearMap (g : ℂ)
+    ∃ (V : L ≃ₗᵢ[ℂ] L) (J : L ≃ₗᵢ⋆[ℂ] L) (F : Finset (Submodule ℂ L)),
+      (∀ x : L, (V x : 𝓔) = (U : 𝓔 →L[ℂ] 𝓔) x) ∧
+      Function.Involutive J ∧
+      (∀ x : L, (J x : 𝓔) = K.reflection (conjugation x)) ∧
+      (∀ S ∈ F, S ≠ ⊥ ∧ Module.finrank ℂ S ≤ 2 ∧
+        (∀ x ∈ S, V x ∈ S) ∧ (∀ x ∈ S, J x ∈ S)) ∧
+      (F : Set (Submodule ℂ L)).Pairwise Submodule.IsOrtho ∧ F.sup id = ⊤ ∧
+      (∃ H : Finset (Submodule ℝ E),
+        (∀ N ∈ H, N ≠ ⊥ ∧ Module.finrank ℝ N ≤ 4 ∧
+          (∀ x ∈ N, realify (U : 𝓔 →L[ℂ] 𝓔) x ∈ N) ∧
+          (∀ x ∈ N, realify (K.reflection : 𝓔 →L[ℂ] 𝓔) x ∈ N) ∧
+          ((Module.finrank ℝ N = 2 ∧
+              Module.finrank ℝ ↥(N ⊓ RealTransport.realSubmodule K) = 1) ∨
+            (Module.finrank ℝ N = 4 ∧
+              Module.finrank ℝ ↥(N ⊓ RealTransport.realSubmodule K) = 2))) ∧
+        (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧
+        complexifySubmodule (H.sup id) = L ⊔ L.map K.reflection.toLinearMap) := by
+  obtain ⟨V, J, F, hV, hJ, hJx, hF, horth, hspan, H, hH, hpair, hcover, _⟩ :=
+    gradient_eigenspace_small_blocks_with_halves_of_isLocalMinOn_real_transports
+      p hp hp1 hp2 K hK Q U hU htrans hmin g hg hgm
+  exact ⟨V, J, F, hV, hJ, hJx, hF, horth, hspan, H, hH, hpair, hcover⟩
 
 end TauCeti.DavisKahan.FiniteDimensional.SchattenPhaseTransition

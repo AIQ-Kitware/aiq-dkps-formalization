@@ -242,6 +242,23 @@ theorem positive_gradient_spectrum_le_max
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (phaseAmplitude_le_criticalAngle p z.arg hp1 hp2 ⟨harg.1.le, harg.2.le⟩) (by linarith)
 
+/-- A unitary eigenvector on a positive gradient level has strictly positive
+principal phase. This includes the maximum gradient level. -/
+theorem principal_phase_pos_of_positive_gradient
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] [CompleteSpace E]
+    (p g : ℝ) (hp : 0 < p) (hg : 0 < g) (U : E →L[ℂ] E) [IsStarNormal U]
+    (x : E) (hx : x ≠ 0) (t : ℝ) (ht : |t| ≤ Real.pi)
+    (hU : U x = Complex.exp ((t : ℂ) * Complex.I) • x)
+    (hG : schattenUnitaryGradient p U x = (g : ℂ) • x) :
+    t ∈ Ioo 0 Real.pi := by
+  have hcalc := schattenUnitaryGradient_apply_of_apply_eq_smul p U x _ hU
+  rw [hG] at hcalc
+  have hscalar := smul_left_injective ℂ hx hcalc
+  have hreal : schattenPhaseDerivative p (Complex.exp ((t : ℂ) * Complex.I)) = g := by
+    exact_mod_cast hscalar.symm
+  exact principal_phase_pos_of_schattenPhaseDerivative_pos p t hp ht (hreal ▸ hg)
+
 /-- On a positive submaximal gradient eigenspace, all principal eigenphases
 of the unitary lie in the same pair of scalar roots. The unitary is arbitrary;
 the stationarity identity will subsequently pair its opposite gradient levels. -/
