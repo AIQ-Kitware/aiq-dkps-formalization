@@ -907,6 +907,11 @@ In the standalone source checkpoint, both spectral-multiplicity classification
 targets again passed signature preflight. The real-field Comparator replay
 was stopped with exit 143 after 1,593 seconds as its process grew to about
 31 GiB of resident memory and the VM approached memory exhaustion. The replay
-had reached Lean's default kernel. The other 73 standalone source targets have
-successful replay evidence, including the final geometry, realization,
-norm-estimates, and branch-selection configurations.
+had reached Lean's default kernel. The complex run also reached default
+kernel replay and was stopped with exit 143 after 1,035 seconds. A traced
+copy of the same replay localized the real stall to `TauCeti.star_sliceLp`
+and the complex stall to `TauCeti.sliceLp_mulLp`. Targeted replays reproduced
+the problem in the slice isometry's coercions. The two required
+classification verdicts remain open. The other 73 standalone source targets,
+representing 28 complete results and Theorem 3.1's realization clauses,
+have successful replay evidence.
