@@ -461,7 +461,7 @@
   {MatchingPhaseCost}{f_p}{norm}{local}{Displacement power cost for one scalar phase.}{scalar-cost}
 \dkDeclareSymbol[Singleton power cost a_i(p) = min(2 f_p(theta_i),2^p); rotation and reflection choices for one plane. At p=1, it agrees with the trace cost c_i.]
   {SingletonPowerCost}{a}{norm}{local}{Minimum displacement power cost for one angle.}{scalar-cost}
-\dkDeclareSymbol[Pair power cost b_ij(p) given by the positive-determinant pair minimum. The full block optimization also compares two singletons; at p=1 this pair cost equals c_ij.]
+\dkDeclareSymbol[Pair power cost b_ij(p), the minimum over the paired phase interval. It bounds the cost of a stationary two-angle block below and is attained by the complex two-by-two construction. At p=1 it equals c_ij.]
   {PairPowerCost}{b}{norm}{local}{Positive-determinant displacement power cost for a pair of angles.}{scalar-cost}
 \dkDeclareSymbol[Matching M on the general graph of positive principal-angle labels. Every label belongs to at most one edge; unmatched labels use singleton transporters. The optimization is maximum-weight matching with weights w_ij = c_i + c_j - c_ij. The empty matching is allowed.]
   {Matching}{M}{normaux}{glossary}{Matching of positive principal-angle labels: each label is used in at most one pair.}{matching}
@@ -486,7 +486,7 @@
   {MatchingBlock}{V_a}{fg}{local}{Simultaneous invariant block in the matching proof.}{linear-subspace}
 \dkDeclareSymbol{MatchingInvariantSpan}{L_0}{fg}{local}{Real span of the compression eigenvector and its image under the phase projection.}{linear-subspace}
 \dkDeclareSymbol{MatchingCompressionEigenvalue}{\mu}{fg}{local}{Eigenvalue of the phase projection compressed to the range of the source projection in the current remainder.}{scalar}
-\dkDeclareSymbol[Gradient-level space V_g: the eigenspace of -G squared for a positive eigenvalue g squared. It is preserved by G, W, and the source reflection J_src. Multiplication by i on it is G/g.]
+\dkDeclareSymbol[Gradient-level space V_g: the eigenspace of -G squared for a positive eigenvalue g squared. It is preserved by G, W, and the source projection P_K. Multiplication by i on it is G/g.]
   {GradientLevelSpace}{V_g}{fg}{local}{Positive gradient-level eigenspace.}{linear-subspace}
 \dkDeclareSymbol[Eigenphase varphi of W on V_g viewed as a complex space with multiplication by i = G/g. It lies between zero and pi and satisfies f_p prime(varphi) = g. There are at most two such phases.]
   {GradientEigenphase}{\varphi}{fg}{local}{One of the at most two phases at a positive gradient level.}{angle}
@@ -500,9 +500,20 @@
   {PairPhaseParameter}{\tau}{fg}{local}{Scalar parameter in the two-angle power-cost minimum.}{scalar}
 \dkDeclareSymbol[Attaining rotation angle gamma = arccos(cos(tau)/cos(d)). The complex two-by-two construction realizes phases h plus and minus tau.]
   {PairAttainingAngle}{\gamma}{fg}{local}{Rotation angle realizing a chosen scalar pair parameter.}{angle}
-\dkDeclareSymbol{PairLargerRotationPhase}{\alpha}{fg}{local}{Larger absolute eigenphase of a positive-determinant transporter on a two-angle block.}{angle}
-\dkDeclareSymbol{PairSmallerRotationPhase}{\beta}{fg}{local}{Smaller absolute eigenphase of that transporter.}{angle}
+\dkDeclareSymbol{PairLargerRotationPhase}{\alpha}{fg}{local}{Larger positive eigenphase of the complex unitary on a stationary two-angle block.}{angle}
+\dkDeclareSymbol{PairSmallerRotationPhase}{\beta}{fg}{local}{Smaller positive eigenphase of the complex unitary on a stationary two-angle block.}{angle}
 \dkDeclareSymbol{PairComplexTransport}{\bm{U}_{\gamma}}{fg}{local}{Complex two-by-two matrix whose realification attains the prescribed pair of phases.}{unitary-operator}
+\dkDeclareSymbol{GradientPhaseRotation}{\symglyph{PlanarRotationBase}_t}{fg}{local}{Rotation through phase t using the complex structure on a positive gradient level.}{unitary-operator}
+\dkDeclareSymbol{MatchingInvariantSubspace}{B}{fg}{local}{Nonzero subspace invariant under the source and phase projections, of dimension at most two.}{linear-subspace}
+\dkDeclareSymbol{MatchingBlockSource}{F}{fg}{local}{Intersection of a positive-gradient block with the source subspace.}{linear-subspace}
+\dkDeclareSymbol{SourceRealCoordinate}{\bm{x}}{fg}{local}{Real component in the complexification of the source intersection.}{vector}
+\dkDeclareSymbol{SourceImagCoordinate}{\bm{y}}{fg}{local}{Imaginary component in the complexification of the source intersection.}{vector}
+\dkDeclareSymbol{AngularUnitary}{\bm{U}}{fg}{local}{Complex unitary representing a stationary two-angle transporter in source-adapted coordinates.}{unitary-operator}
+\dkDeclareSymbol{AngularCenteredUnitary}{\bm{V}}{fg}{local}{Unitary obtained by subtracting the mean phase from the two complex eigenphases.}{unitary-operator}
+\dkDeclareSymbol{AngularRealPart}{\bm{C}}{fg}{local}{Entrywise real part of the complex unitary, giving the real overlap of the two subspaces.}{matrix}
+\dkDeclareSymbol{AngularPhaseMean}{\mu}{fg}{local}{Mean of the two complex rotation phases before centering.}{angle}
+\dkDeclareSymbol{AngularPhaseRadius}{a}{fg}{local}{Half the difference of the two complex rotation phases.}{angle}
+\dkDeclareSymbol{AngularProductPhase}{\delta}{fg}{local}{Nonnegative eigenphase of the centered unitary times its transpose.}{angle}
 \dkDeclareSymbol{NegativeTransportSourceVector}{\bm{x}}{trialvector}{local}{Unit vector in the source plane perpendicular to a transporter eigenvector with eigenvalue minus one.}{vector}
 \dkDeclareSymbol[Real planar rotation R_t = ((cos(t),-sin(t)),(sin(t),cos(t))). Its two displacement singular values are both 2 times abs(sin(t/2)). In the matching proof a rotation through t in the closed interval from zero to pi contributes 2 f_p(t).]
   {MatchingPlanarRotation}{\symglyph{PlanarRotationBase}_t}{fg}{local}{Planar rotation through the indicated angle.}{unitary-operator}
