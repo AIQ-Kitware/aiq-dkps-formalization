@@ -2,7 +2,7 @@
   "challenge_module": "Challenge.DavisKahanSource.Refutation.Conformance",
   "solution_module": "Challenge.DavisKahanSource.Refutation.Leaderboard",
   "theorem_names": [
-    "TauCeti.DavisKahan1970.proposition4_4_refuted"
+    "DavisKahanStandalone.proposition4_4_refuted"
   ],
   "permitted_axioms": [
     "propext",

@@ -1,6 +1,9 @@
 module
 
-public import DavisKahan.Sources.DavisKahan1970.Sylvester.OperatorNormEstimate
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Topology.Algebra.Module.Spaces.PointwiseConvergenceCLM
+public import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Basic
 
 /-! Independent statements for the Davis–Kahan 1970 source results. -/
 
@@ -19,10 +22,6 @@ namespace DavisKahan1970
 section Lemma51
 
 open Filter Topology
-
-open TauCeti.ApproximationNumber
-
-open TauCeti.DavisKahan.ExactSinTheta
 
 universe v w
 

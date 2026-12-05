@@ -651,7 +651,7 @@ the initial working tree. The first overlay's vocabulary extraction and four
 presentation endpoints were present. This checkpoint repairs their module
 headers and completes the fifth comparison without changing the source claim.
 
-All five targets are listed in `comparator/challenge-journal.json`:
+The initial `comparator/challenge-journal.json` used these five production declarations.
 
 | Declaration (namespace abbreviated) | Mathematical role |
 | --- | --- |
@@ -737,6 +737,23 @@ between the variational, optimal-phase, and trace-norm matching minima.
 Both journal modules built, signature preflight passed all five comparisons,
 and `scripts/run_challenge_comparator.sh --only-comparator --fake-landrun --config comparator/challenge-journal.json`
 passed Lean kernel replay in 260 seconds. All three commands exited with status 0.
+
+### Standalone journal suite
+
+The current journal configuration uses five `DavisKahanStandalone` targets.
+It reuses `sinTheta` from the historical source suite, and checks the
+counterexample, its implication for Proposition 4.4, and both matching
+statements. The assembled challenge compiled in a temporary directory with
+only the pinned Mathlib and Tau Ceti packages available. The five signature
+comparisons and the complete Comparator run exited with status 0. Lean kernel
+replay took 198 seconds including export. The journal manuscript built to
+51 pages with exit 0.
+[Journal challenge index](../../../Challenge/Journal/README.md)
+
+The Proposition 4.4 and Lemma 5.1 source challenges also compiled in that
+isolated environment. Their configurations passed signature preflight and
+Comparator with exit 0 in 81 and 40 seconds, respectively. The Comparator
+runs used `--fake-landrun` for the exporter.
 
 ## Comparator coverage of the historical result table
 

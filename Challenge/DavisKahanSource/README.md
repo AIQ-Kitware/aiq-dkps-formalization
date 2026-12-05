@@ -28,7 +28,7 @@ and complex branches.
 | <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [Refutation of the printed claim](Refutation/Conformance.lean#L14) |
 | <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [Banach-space Sylvester estimate](NormEstimates/Conformance.lean#L555) |
 | <a name="dk-5.2-thm"></a>`DK-5.2-thm` | [Complex](NormEstimates/Conformance.lean#L74), [Real](NormEstimates/Conformance.lean#L162) |
-| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [Complex](StrongCutoffs/Conformance.lean#L30), [Real](StrongCutoffs/Conformance.lean#L45) |
+| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [Complex](StrongCutoffs/Conformance.lean#L29), [Real](StrongCutoffs/Conformance.lean#L44) |
 | <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [Forward (complex)](NormEstimates/Conformance.lean#L251), [Forward (real)](NormEstimates/Conformance.lean#L291), [Converse (complex)](NormEstimates/Conformance.lean#L272), [Converse (real)](NormEstimates/Conformance.lean#L312) |
 | <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [Reflection pinch](NormEstimates/Conformance.lean#L211) |
 | <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [Symmetric sine estimate](NormEstimates/Conformance.lean#L226) |
@@ -41,9 +41,10 @@ and complex branches.
 
 There are 75 distinct challenged declarations. The two directed tangent
 declarations serve both the Section 2 single-angle tangent result and
-Theorem 6.3. For Proposition 4.4 the challenge imports the printed proposition
-as vocabulary and asks for its refutation. The journal suite separately checks
-that its parameterized counterexample implies this refutation.
+Theorem 6.3. The Proposition 4.4 target refutes the printed proposition in
+Mathlib and Tau Ceti vocabulary. The journal suite uses the same vocabulary
+to check the parameterized counterexample and its implication for the
+proposition.
 
 Conformance modules contain the mathematical signatures and deliberate proof
 holes. Each elaborates with the definitions and infrastructure its signatures
