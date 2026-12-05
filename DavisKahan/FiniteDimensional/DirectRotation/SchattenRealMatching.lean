@@ -250,7 +250,7 @@ theorem exists_matching_cost_le_of_isMinOn_real_transport
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
   obtain ⟨H, hH, horth, hspan, _, hcost⟩ :=
-    exists_real_schatten_angle_cost_lower_decomposition p hp hp1 hp2 K T hmin
+    exists_real_schatten_angle_cost_lower_decomposition_of_skew_gradient p hp hp1 hp2 K T hmin
   obtain ⟨s, hs, hc⟩ := exists_matching_cost_eq_sum_angle_blocks p.toReal K (K.map T.toLinearMap)
     H (fun N hN => ⟨(hH N hN).2.2.2.1, (hH N hN).2.2.2.2.1, (hH N hN).2.2.2.2.2.1⟩)
     horth hspan
