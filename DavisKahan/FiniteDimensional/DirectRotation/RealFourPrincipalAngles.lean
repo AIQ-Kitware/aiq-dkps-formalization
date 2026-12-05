@@ -103,6 +103,45 @@ private theorem four_transport_coordinates_iff
       LinearMap.toMatrixOrthonormal b L.starProjection.toLinearMap) ↔ _
   simp only [map_mul, map_one, toMatrix_adjoint, hK, hL, mul_assoc]
 
+/-- On a pair of principal planes, every point of the phase edge has an
+orthogonal attaining transporter. This uses the explicit common rotation
+in the source and complement. -/
+theorem exists_real_four_transport_attaining_edge
+    (K L : Submodule ℝ E) (hE : Module.finrank ℝ E = 4)
+    (hK : Module.finrank ℝ K = 2) (hL : Module.finrank ℝ L = 2)
+    (delta : ℝ)
+    (hdelta : delta ∈ Set.Icc ((K.principalAngles L 0 - K.principalAngles L 1) / 2)
+      ((K.principalAngles L 0 + K.principalAngles L 1) / 2))
+    (rho : ℝ → ℝ) :
+    ∃ A : E →ₗ[ℝ] E,
+      A.adjoint ∘ₗ A = LinearMap.id ∧
+      A ∘ₗ K.starProjection.toLinearMap ∘ₗ A.adjoint = L.starProjection.toLinearMap ∧
+      realSpectralDisplacementCost rho A =
+        fourEdgeCost rho ((K.principalAngles L 0 + K.principalAngles L 1) / 2) delta := by
+  let h := (K.principalAngles L 0 + K.principalAngles L 1) / 2
+  let d := (K.principalAngles L 0 - K.principalAngles L 1) / 2
+  have ht : h + d = K.principalAngles L 0 := by dsimp [h, d]; ring
+  have hu : h - d = K.principalAngles L 1 := by dsimp [h, d]; ring
+  have hd : 0 ≤ d := by
+    dsimp [d]
+    linarith [K.principalAngles_antitone L (show 0 ≤ (1 : ℕ) by omega)]
+  have hdh : d ≤ h := by linarith [K.principalAngles_nonneg L 1]
+  have hhd : h + d ≤ Real.pi / 2 := ht ▸ K.principalAngles_le_pi_div_two L 0
+  have htheta : (fun i : Fin 2 => K.principalAngles L i) = ![h + d, h - d] := by
+    funext i
+    fin_cases i <;> simp [ht, hu]
+  obtain ⟨b, hbK, hbL⟩ := exists_four_principalAngle_coordinates K L hE hK hL
+  rw [htheta] at hbL
+  obtain ⟨W, hW, _, htrans, hcost⟩ :=
+    exists_four_positive_transport_attaining_edge h d delta hd hdh hhd hdelta rho
+  let A := (LinearMap.toMatrixOrthonormal b).symm W
+  have hA : LinearMap.toMatrixOrthonormal b A = W :=
+    (LinearMap.toMatrixOrthonormal b).apply_symm_apply W
+  have hfeas := (four_transport_coordinates_iff K L b _ hbK hbL A).mpr
+    (by simpa only [hA] using And.intro hW htrans)
+  refine ⟨A, hfeas.1, hfeas.2, ?_⟩
+  rw [realSpectralDisplacementCost_coordinates b hE, hA, hcost]
+
 /-- Exact real four-dimensional transport minimum for arbitrary rank-two
 subspaces. The angle parameters are their actual accepted principal angles.
 Every ambient orthogonal transporter is compared, in both determinant classes.
