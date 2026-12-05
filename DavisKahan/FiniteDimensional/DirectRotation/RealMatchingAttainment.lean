@@ -308,7 +308,7 @@ theorem exists_real_transport_attaining_matching
     have h0 : K₀.principalAngles L₀ 0 = K.principalAngles L i.val.val := by
       simpa only [matchingGroupVertex, Fin.val_cast, Fin.val_zero, ite_true] using
         hlabel (Fin.cast hni.symm (0 : Fin 1))
-    rw [realSchattenAngleBlockCost, hdim, hni,
+    rw [realSchattenAngleBlockCost, realSchattenAngleBlockCostWith, hdim, hni,
       ite_eq_right (by decide : ¬(2*1 : ℕ) = 4), hrank, hni, Fin.sum_univ_one]
     change realSingleSchattenCost p.toReal (K₀.principalAngles L₀ 0) = _
     rw [h0, ite_eq_left hfix]
@@ -319,7 +319,7 @@ theorem exists_real_transport_attaining_matching
     have h1 : K₀.principalAngles L₀ 1 = K.principalAngles L (s i.val).val := by
       simpa only [matchingGroupVertex, Fin.val_cast, Fin.val_one, one_ne_zero,
         ite_false] using hlabel (Fin.cast hni.symm (1 : Fin 2))
-    rw [realSchattenAngleBlockCost, hdim, hni,
+    rw [realSchattenAngleBlockCost, realSchattenAngleBlockCostWith, hdim, hni,
       ite_eq_left (by decide : (2*2 : ℕ) = 4), h0, h1, ite_eq_right hfix]
 
 /-- A positive-edge matching is realized by one-angle transporters and the
@@ -475,15 +475,7 @@ theorem exists_minimizing_real_schatten_transport_matching
       realPositiveSchattenMatchingMinimum p.toReal theta := hU.trans hcost
   refine ⟨U, hmap, hvalue, ?_⟩
   intro T hT
-  subst hT
-  obtain ⟨r, hr, hbound⟩ := exists_matching_cost_le_real_transport_of_stationary_blocks p hp hp1 hp2 K T
-  let angles (j : Fin (Module.finrank ℝ K)) := K.principalAngles (K.map T.toLinearMap) j
-  obtain ⟨r', hr', hstrip⟩ := exists_positive_matching_cost_eq p.toReal hp1.le angles
-    (fun j => K.principalAngles_nonneg (K.map T.toLinearMap) j) r hr
-  obtain ⟨q, hq, hqcost⟩ := exists_positive_weight_matching_cost_eq p.toReal hp1 hp2 theta
-    (fun j => ⟨K.principalAngles_nonneg _ j.val, K.principalAngles_le_pi_div_two _ j.val⟩) r' hr'
   rw [hvalue]
-  exact (realPositiveSchattenMatchingMinimum_le _ _ q hq).trans
-    (hqcost.trans_le (hstrip.trans_le hbound))
+  exact realPositiveSchattenMatchingMinimum_le_of_map_eq p hp hp1 hp2 K L T hT
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

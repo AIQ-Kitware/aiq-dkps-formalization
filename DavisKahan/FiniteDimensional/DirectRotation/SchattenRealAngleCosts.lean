@@ -42,6 +42,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def realSingleSchattenCost (p theta : ℝ) : ℝ :=
   min (2 * phaseChord theta^p) ((2 : ℝ)^p)
 
+/-- Positive-determinant two-angle cost, on decreasing principal angles. -/
+@[expose]
+def realPositivePairSchattenCost (p theta psi : ℝ) : ℝ :=
+  let h := (theta + psi)/2
+  let d := (theta - psi)/2
+  2 * phasePower p h (max d (optimalPhase p h))
+
 /-- The unrestricted ordered two-angle real Schatten power minimum.
 Its use below is on the accepted decreasing principal angles. -/
 @[expose]
@@ -56,25 +63,37 @@ def realPairSchattenCost (p theta psi : ℝ) : ℝ :=
     realSingleSchattenCost p 0 = 0 := by
   simp [realSingleSchattenCost, phaseChord, Real.zero_rpow hp.ne', Real.rpow_nonneg]
 
-/-- Pairing a nonnegative angle with a zero angle gives exactly its
-one-angle cost. Thus common fixed directions cannot improve the matching
-value by serving as extra partners. The scalar phase is clipped to the
-single-point interval at half the nonzero angle. -/
-theorem realPairSchattenCost_zero (p theta : ℝ) (hp : 1 ≤ p) (htheta : 0 ≤ theta) :
-    realPairSchattenCost p theta 0 = realSingleSchattenCost p theta := by
+/-- When one angle vanishes, the paired phase interval is the single point
+at half the other angle. -/
+theorem phasePower_pair_zero (p theta : ℝ) (hp : 1 ≤ p) (htheta : 0 ≤ theta) :
+    phasePower p (theta / 2) (max (theta / 2) (optimalPhase p (theta / 2))) =
+      phaseChord theta ^ p := by
   have hphase := (optimalPhase_spec p (theta/2) hp (by linarith)).1.2
   have hsum : theta/2 + theta/2 = theta := by ring
-  simp only [realPairSchattenCost, add_zero, sub_zero, max_eq_left hphase, phasePower,
-    hsum, sub_self]
-  simp [realSingleSchattenCost, phaseChord, Real.zero_rpow (show p ≠ 0 by linarith)]
+  simp [max_eq_left hphase, phasePower, hsum, phaseChord,
+    Real.zero_rpow (show p ≠ 0 by linarith)]
+
+/-- Pairing a nonnegative angle with a zero angle gives its one-angle cost
+when both determinant classes are allowed. -/
+theorem realPairSchattenCost_zero (p theta : ℝ) (hp : 1 ≤ p) (htheta : 0 ≤ theta) :
+    realPairSchattenCost p theta 0 = realSingleSchattenCost p theta := by
+  simp [realPairSchattenCost, realSingleSchattenCost, phasePower_pair_zero p theta hp htheta,
+    phaseChord, Real.zero_rpow (show p ≠ 0 by linarith)]
+
+/-- The contribution of a reducing block, with a given cost for its ordered pair
+of angles in dimension four. Smaller blocks contribute singleton costs. -/
+@[expose]
+def realSchattenAngleBlockCostWith (p : ℝ) (pair : ℝ → ℝ → ℝ)
+    (K L : Submodule ℝ E) : ℝ :=
+  if Module.finrank ℝ E = 4 then
+    pair (K.principalAngles L 0) (K.principalAngles L 1)
+  else ∑ j : Fin (Module.finrank ℝ K), realSingleSchattenCost p (K.principalAngles L j)
 
 /-- Exact cost assigned to an actual small block. Fixed blocks of dimension
 at most two contribute the sum of their zero-angle one-angle costs. -/
 @[expose]
 def realSchattenAngleBlockCost (p : ℝ) (K L : Submodule ℝ E) : ℝ :=
-  if Module.finrank ℝ E = 4 then
-    realPairSchattenCost p (K.principalAngles L 0) (K.principalAngles L 1)
-  else ∑ j : Fin (Module.finrank ℝ K), realSingleSchattenCost p (K.principalAngles L j)
+  realSchattenAngleBlockCostWith p (realPairSchattenCost p) K L
 
 /-- Every real global minimum has a complete actual reducing family with
 at most two source-angle entries per member. Its explicit angle costs sum
@@ -142,7 +161,7 @@ theorem exists_real_schatten_angle_cost_decomposition [CompleteSpace E]
       rw [← hV]
       exact N.val.orthogonalProjectionOnto_mem_subspace_eq_self (V x)
     rw [hcompression]
-    unfold realSchattenAngleBlockCost
+    unfold realSchattenAngleBlockCost realSchattenAngleBlockCostWith
     by_cases hNfour : Module.finrank ℝ N.val = 4
     · rw [ite_eq_left hNfour, ← htarget]
       exact hfour hNfour
@@ -161,7 +180,7 @@ theorem exists_real_schatten_angle_cost_decomposition [CompleteSpace E]
 
 private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
-    (hp1 : 1 < p.toReal)
+    (hp1 : 1 < p.toReal) (pair : ℝ → ℝ → ℝ)
     (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
     (H : Finset (Submodule ℝ E))
     (hH : ∀ N ∈ H, N ≠ ⊥ ∧ Module.finrank ℝ N ≤ 4)
@@ -171,7 +190,7 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
     (hlarge : ∀ (N : Submodule ℝ E), N ∈ H → 2 < Module.finrank ℝ N →
       ∀ (V : N ≃ₗᵢ[ℝ] N), (∀ x : N, (V x : E) = T x) →
       Module.finrank ℝ N = 4 ∧ Module.finrank ℝ (K.comap N.subtype) = 2 ∧
-        realPairSchattenCost p.toReal
+        pair
           ((K.comap N.subtype).principalAngles ((K.comap N.subtype).map V.toLinearMap) 0)
           ((K.comap N.subtype).principalAngles ((K.comap N.subtype).map V.toLinearMap) 1) ≤
             UnitarilyInvariantSeminorm.schatten ℝ N N p
@@ -183,12 +202,8 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
         (∀ x ∈ N, (K.map T.toLinearMap).starProjection x ∈ N) ∧
         (∀ x ∈ N, T x ∈ N)) ∧
       (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧ H.sup id = ⊤ ∧
-      K.principalAngleMultiset (K.map T.toLinearMap) =
-        ∑ N : {N : Submodule ℝ E // N ∈ H},
-          (K.comap N.val.subtype).principalAngleMultiset
-            ((K.map T.toLinearMap).comap N.val.subtype) ∧
       (∑ N : {N : Submodule ℝ E // N ∈ H},
-          realSchattenAngleBlockCost p.toReal (K.comap N.val.subtype)
+          realSchattenAngleBlockCostWith p.toReal pair (K.comap N.val.subtype)
             ((K.map T.toLinearMap).comap N.val.subtype)) ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
@@ -217,7 +232,7 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
     exact Finset.sup_le (fun N hN => le_iSup W ⟨N, hN⟩)
   have hclass (i : I) : Module.finrank ℝ (W i) ≤ 2 ∨
       (Module.finrank ℝ (W i) = 4 ∧ Module.finrank ℝ (A i) = 2 ∧
-        realPairSchattenCost p.toReal
+        pair
           ((A i).principalAngles ((A i).map (V i).toLinearMap) 0)
           ((A i).principalAngles ((A i).map (V i).toLinearMap) 1) ≤
           UnitarilyInvariantSeminorm.schatten ℝ (W i) (W i) p
@@ -225,8 +240,7 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
     by_cases h : Module.finrank ℝ (W i) ≤ 2
     · exact Or.inl h
     · exact Or.inr (hlarge (W i) i.property (lt_of_not_ge h) (V i) (hV i))
-  refine ⟨?_, horth, hspan,
-    K.principalAngleMultiset_of_orthogonal_blocks (K.map T.toLinearMap) W horthI hspanI hKI hLI, ?_⟩
+  refine ⟨?_, horth, hspan, ?_⟩
   · intro N hN
     let i : I := ⟨N, hN⟩
     have hd := (A i).finrank_le
@@ -235,7 +249,7 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
     have hbalanced (h4 : Module.finrank ℝ (W i) = 4) : Module.finrank ℝ (A i) = 2 := by
       rcases hclass i with h2 | ⟨h4, hF, _⟩ <;> omega
     exact ⟨(hH N hN).1, (hH N hN).2, hsmall, hbalanced, hKI i, hLI i, hTI i⟩
-  · change (∑ i : I, realSchattenAngleBlockCost p.toReal (A i) (B i)) ≤
+  · change (∑ i : I, realSchattenAngleBlockCostWith p.toReal pair (A i) (B i)) ≤
       UnitarilyInvariantSeminorm.schatten ℝ E E p
         (LinearMap.id - (T : E →L[ℝ] E).toLinearMap) ^ p.toReal
     rw [schatten_displacement_rpow_of_orthogonal_blocks W horthI hspanI (T : E →L[ℝ] E) hTI p hp]
@@ -249,7 +263,7 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
       change (W i).orthogonalProjectionOnto (T x) = V i x
       rw [← hV i]
       exact (W i).orthogonalProjectionOnto_mem_subspace_eq_self (V i x)
-    rw [hcompression, realSchattenAngleBlockCost]
+    rw [hcompression, realSchattenAngleBlockCostWith]
     by_cases hfour : Module.finrank ℝ (W i) = 4
     · rw [ite_eq_left hfour, htarget i]
       rcases hclass i with htwo | ⟨_, _, hbound⟩
@@ -260,28 +274,8 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
         rcases hclass i with h2 | ⟨h4, hF, _⟩ <;> omega
       by_cases h1 : Module.finrank ℝ (A i) = 1
       · by_cases h2 : Module.finrank ℝ (W i) = 2
-        · rw [h1, Fin.sum_univ_one]
-          have hBdim : Module.finrank ℝ (B i) = 1 := by
-            rw [htarget, (V i).toLinearEquiv.finrank_map_eq, h1]
-          obtain ⟨X, _, hcost, hminX⟩ := exists_minimizing_real_two_schatten_unitary_principalAngles
-            p hp (A i) (B i) h2 h1 hBdim
-          let Vi := Unitary.linearIsometryEquiv.symm (V i)
-          have hVi : (Vi : W i →L[ℝ] W i) = (V i : W i →L[ℝ] W i) :=
-            Unitary.coe_symm_linearIsometryEquiv_apply (V i)
-          have htrans : (Vi : W i →L[ℝ] W i) * (A i).starProjection * star (Vi : W i →L[ℝ] W i) =
-              (B i).starProjection := by
-            rw [hVi, show star (V i : W i →L[ℝ] W i) =
-              ((V i).symm : W i →L[ℝ] W i) from (V i).adjoint_eq_symm]
-            apply ContinuousLinearMap.ext
-            intro x
-            change V i ((A i).starProjection ((V i).symm x)) = (B i).starProjection x
-            have he := congrArg (fun P : Submodule ℝ (W i) => P.starProjection x) (htarget i)
-            exact ((A i).starProjection_map_apply (V i) x).symm.trans he.symm
-          have hb := hminX ⟨Vi.property, htrans⟩
-          change UnitarilyInvariantSeminorm.schatten ℝ (W i) (W i) p
-              (LinearMap.id - (X : W i →L[ℝ] W i).toLinearMap) ^ p.toReal ≤ _ at hb
-          rw [hcost] at hb
-          exact hb
+        · rw [h1, Fin.sum_univ_one, htarget i]
+          exact real_two_schatten_cost_lower_bound p hp (A i) (V i) h2 h1
         · have htop : A i = ⊤ := Submodule.eq_top_of_finrank_eq (by have := (A i).finrank_le; omega)
           have hself : B i = A i := by
             rw [htarget, htop, Submodule.map_top, LinearMap.range_eq_top.mpr (V i).surjective]
@@ -296,6 +290,19 @@ private theorem angle_cost_lower_decomposition_of_blocks [CompleteSpace E]
             rw [htarget, htop, Submodule.map_top, LinearMap.range_eq_top.mpr (V i).surjective]
           simp [hself, Submodule.principalAngles_self,
             realSingleSchattenCost_zero _ (show 0 < p.toReal by linarith), Real.rpow_nonneg]
+
+private theorem principalAngleMultiset_of_finset_blocks (K L : Submodule ℝ E)
+    (H : Finset (Submodule ℝ E))
+    (horth : (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho) (hspan : H.sup id = ⊤)
+    (hKI : ∀ i : {N : Submodule ℝ E // N ∈ H}, ∀ x ∈ i.val, K.starProjection x ∈ i.val)
+    (hLI : ∀ i : {N : Submodule ℝ E // N ∈ H}, ∀ x ∈ i.val, L.starProjection x ∈ i.val) :
+    K.principalAngleMultiset L = ∑ N : {N : Submodule ℝ E // N ∈ H},
+      (K.comap N.val.subtype).principalAngleMultiset (L.comap N.val.subtype) := by
+  exact K.principalAngleMultiset_of_orthogonal_blocks L Subtype.val
+    (fun i j hij x y =>
+      (horth i.property j.property (fun h => hij (Subtype.ext h))).inner_eq x.property y.property)
+    (top_unique (by rw [← hspan]; exact Finset.sup_le fun N hN => le_iSup Subtype.val ⟨N, hN⟩))
+    hKI hLI
 
 /-- For a global minimizer the block costs can be bounded directly, using
 the stationary complex structure in dimension four and the one-angle
@@ -409,8 +416,62 @@ theorem exists_real_schatten_angle_cost_lower_decomposition [CompleteSpace E]
       (W i) V (by rw [hTreal]; intro x; change _ = T x; exact hV x) h4.1 g hg S hSg hSS hSJ hSU hNS
     simp only [hsource] at hbound
     exact (min_le_left _ _).trans hbound.2
-  exact ⟨H, angle_cost_lower_decomposition_of_blocks p hp hp1 K T H
-    (fun N hN => ⟨(hH N hN).1, (hH N hN).2.1⟩) hKI hTI horth hspan hlarge⟩
+  obtain ⟨hblocks, _, _, hcost⟩ :=
+    angle_cost_lower_decomposition_of_blocks p hp hp1 (realPairSchattenCost p.toReal) K T H
+      (fun N hN => ⟨(hH N hN).1, (hH N hN).2.1⟩) hKI hTI horth hspan hlarge
+  exact ⟨H, hblocks, horth, hspan, principalAngleMultiset_of_finset_blocks K _ H horth hspan
+    hKI (fun i => (hblocks i.val i.property).2.2.2.2.2.1), hcost⟩
+
+/-- A real global minimizer supplies its matching cost bound through the
+real squared-gradient blocks. -/
+theorem exists_real_schatten_angle_cost_lower_decomposition_with_of_skew_gradient [CompleteSpace E]
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (pair : ℝ → ℝ → ℝ)
+    (hpair : ∀ theta psi, pair theta psi ≤ realPositivePairSchattenCost p.toReal theta psi)
+    (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
+    (hmin : IsMinOn
+      (fun W : E →L[ℝ] E => UnitarilyInvariantSeminorm.schatten ℝ E E p
+        (LinearMap.id - W.toLinearMap) ^ p.toReal)
+      {W | W ∈ unitary (E →L[ℝ] E) ∧ W * K.starProjection * star W =
+        (T : E →L[ℝ] E) * K.starProjection * star (T : E →L[ℝ] E)} (T : E →L[ℝ] E)) :
+    ∃ H : Finset (Submodule ℝ E),
+      (∀ N ∈ H, N ≠ ⊥ ∧ Module.finrank ℝ N ≤ 4 ∧
+        Module.finrank ℝ (K.comap N.subtype) ≤ 2 ∧
+        (Module.finrank ℝ N = 4 → Module.finrank ℝ (K.comap N.subtype) = 2) ∧
+        (∀ x ∈ N, K.starProjection x ∈ N) ∧
+        (∀ x ∈ N, (K.map T.toLinearMap).starProjection x ∈ N) ∧
+        (∀ x ∈ N, T x ∈ N)) ∧
+      (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧ H.sup id = ⊤ ∧
+      (∑ N : {N : Submodule ℝ E // N ∈ H},
+          realSchattenAngleBlockCostWith p.toReal pair (K.comap N.val.subtype)
+            ((K.map T.toLinearMap).comap N.val.subtype)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - T.toLinearMap) ^ p.toReal := by
+  let U := Unitary.linearIsometryEquiv.symm T
+  have hU : (U : E →L[ℝ] E) = (T : E →L[ℝ] E) := Unitary.coe_symm_linearIsometryEquiv_apply T
+  have hP : IsStarProjection K.starProjection :=
+    ⟨K.isIdempotentElem_starProjection, isSelfAdjoint_starProjection K⟩
+  obtain ⟨A, hA, hstar, hcomm, hexchange⟩ := exists_real_skew_schatten_gradient_of_isMinOn
+    p hp hp1 K.starProjection hP U (by simpa only [hU] using hmin)
+  obtain ⟨H, hH, horth, hspan⟩ := exists_real_blocks_of_skew_gradient p.toReal hp1 hp2
+    K.starProjection hP U A hA hstar hcomm hexchange
+  refine ⟨H, angle_cost_lower_decomposition_of_blocks p hp hp1 pair K T H
+    (fun N hN => ⟨(hH N hN).1, (hH N hN).2.1⟩)
+    (fun i => (hH i.val i.property).2.2.1)
+    (fun i x hx => by
+      change (T : E →L[ℝ] E) x ∈ i.val
+      rw [← hU]
+      exact (hH i.val i.property).2.2.2.1 x hx)
+    horth hspan ?_⟩
+  intro N hN hlarge V hV
+  obtain ⟨_, hdim, hPN, _, hmodel⟩ := hH N hN
+  rcases hmodel with hsmall | hmodel
+  · omega
+  · rw [hU] at hmodel
+    have ⟨hrank, hbound⟩ := hmodel.finrank_and_edge_bound p hp hp1 hp2 K T N V hV hPN
+    have hfour : Module.finrank ℝ N = 4 := by omega
+    exact ⟨hfour, by omega, (hpair _ _).trans (hbound hfour)⟩
 
 /-- A real global minimizer supplies its matching cost bound through the
 real squared-gradient blocks. -/
@@ -440,29 +501,11 @@ theorem exists_real_schatten_angle_cost_lower_decomposition_of_skew_gradient [Co
             ((K.map T.toLinearMap).comap N.val.subtype)) ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
-  let U := Unitary.linearIsometryEquiv.symm T
-  have hU : (U : E →L[ℝ] E) = (T : E →L[ℝ] E) := Unitary.coe_symm_linearIsometryEquiv_apply T
-  have hP : IsStarProjection K.starProjection :=
-    ⟨K.isIdempotentElem_starProjection, isSelfAdjoint_starProjection K⟩
-  obtain ⟨A, hA, hstar, hcomm, hexchange⟩ := exists_real_skew_schatten_gradient_of_isMinOn
-    p hp hp1 K.starProjection hP U (by simpa only [hU] using hmin)
-  obtain ⟨H, hH, horth, hspan⟩ := exists_real_blocks_of_skew_gradient p.toReal hp1 hp2
-    K.starProjection hP U A hA hstar hcomm hexchange
-  refine ⟨H, angle_cost_lower_decomposition_of_blocks p hp hp1 K T H
-    (fun N hN => ⟨(hH N hN).1, (hH N hN).2.1⟩)
-    (fun i => (hH i.val i.property).2.2.1)
-    (fun i x hx => by
-      change (T : E →L[ℝ] E) x ∈ i.val
-      rw [← hU]
-      exact (hH i.val i.property).2.2.2.1 x hx)
-    horth hspan ?_⟩
-  intro N hN hlarge V hV
-  obtain ⟨_, hdim, hPN, _, hmodel⟩ := hH N hN
-  rcases hmodel with hsmall | hmodel
-  · omega
-  · rw [hU] at hmodel
-    have ⟨hrank, hbound⟩ := hmodel.finrank_and_edge_bound p hp hp1 hp2 K T N V hV hPN
-    have hfour : Module.finrank ℝ N = 4 := by omega
-    exact ⟨hfour, by omega, (min_le_left _ _).trans (hbound hfour)⟩
+  obtain ⟨H, hblocks, horth, hspan, hcost⟩ :=
+    exists_real_schatten_angle_cost_lower_decomposition_with_of_skew_gradient p hp hp1 hp2
+      (realPairSchattenCost p.toReal) (fun _ _ => min_le_left _ _) K T hmin
+  exact ⟨H, hblocks, horth, hspan, principalAngleMultiset_of_finset_blocks K _ H horth hspan
+    (fun i => (hblocks i.val i.property).2.2.2.2.1)
+    (fun i => (hblocks i.val i.property).2.2.2.2.2.1), hcost⟩
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

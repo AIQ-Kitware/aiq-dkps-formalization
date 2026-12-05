@@ -64,7 +64,7 @@ and at every exponent at least one. -/
 theorem realSchattenAngleBlockCost_self (p : ℝ) (hp : 1 ≤ p) (K : Submodule ℝ E) :
     realSchattenAngleBlockCost p K K = 0 := by
   classical
-  simp [realSchattenAngleBlockCost, realPairSchattenCost, realSingleSchattenCost,
+  simp [realSchattenAngleBlockCost, realSchattenAngleBlockCostWith, realPairSchattenCost, realSingleSchattenCost,
     Submodule.principalAngles_self, optimalPhase_zero p hp, phasePower, phaseChord,
     Real.zero_rpow (show p ≠ 0 by linarith), Real.rpow_nonneg]
 

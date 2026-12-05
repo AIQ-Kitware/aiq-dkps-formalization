@@ -90,6 +90,16 @@ theorem realSchattenMatchingCost_refl {ι : Type*} [Fintype ι]
       ∑ i, realSingleSchattenCost p (theta i) := by
   simp [realSchattenMatchingCost]
 
+private theorem weighted_matching_cost_rev_two (p : ℝ) (pair : ℝ → ℝ → ℝ)
+    (theta : ℕ → ℝ) (n : ℕ) (hn : n = 2) (horder : theta 1 ≤ theta 0) :
+    WeightedInvolution.cost (fun j : Fin n => realSingleSchattenCost p (theta j))
+      (fun i j => pair (max (theta i) (theta j)) (min (theta i) (theta j))) Fin.revPerm =
+        pair (theta 0) (theta 1) := by
+  subst n
+  classical
+  simp [WeightedInvolution.cost_eq_sum, Fin.sum_univ_two, Fin.revPerm, Fin.rev,
+    max_eq_left horder, min_eq_right horder, max_eq_right horder, min_eq_left horder]
+
 /-- A two-cycle on decreasing angles has exactly the proved ordered
 two-angle weight, without assuming either angle is positive or distinct. -/
 theorem realSchattenMatchingCost_rev_two (p : ℝ) (theta : Fin 2 → ℝ)
@@ -143,14 +153,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 omit [CompleteSpace E] in
 /-- Glue the singletons and pairs of a reducing block family into a
 matching on the ambient principal-angle labels. -/
-theorem exists_matching_cost_eq_sum_angle_blocks
-    (p : ℝ) (K L : Submodule ℝ E) (H : Finset (Submodule ℝ E))
+theorem exists_weighted_matching_cost_eq_sum_angle_blocks
+    (p : ℝ) (pair : ℝ → ℝ → ℝ) (K L : Submodule ℝ E) (H : Finset (Submodule ℝ E))
     (hH : ∀ N ∈ H, (Module.finrank ℝ N = 4 → Module.finrank ℝ (K.comap N.subtype) = 2) ∧
       (∀ x ∈ N, K.starProjection x ∈ N) ∧ (∀ x ∈ N, L.starProjection x ∈ N))
     (horth : (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho) (hspan : H.sup id = ⊤) :
     ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
-      realSchattenMatchingCost p (fun j : Fin (Module.finrank ℝ K) => K.principalAngles L j) s =
-        ∑ N : {N : Submodule ℝ E // N ∈ H}, realSchattenAngleBlockCost p
+      WeightedInvolution.cost
+        (fun j : Fin (Module.finrank ℝ K) => realSingleSchattenCost p (K.principalAngles L j))
+        (fun i j => pair (max (K.principalAngles L i) (K.principalAngles L j))
+          (min (K.principalAngles L i) (K.principalAngles L j))) s =
+        ∑ N : {N : Submodule ℝ E // N ∈ H}, realSchattenAngleBlockCostWith p pair
           (K.comap N.val.subtype) (L.comap N.val.subtype) := by
   classical
   let I := {N : Submodule ℝ E // N ∈ H}
@@ -188,23 +201,57 @@ theorem exists_matching_cost_eq_sum_angle_blocks
   · intro j
     simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
     exact (congrArg e.symm (hS (e j))).trans (e.symm_apply_apply j)
-  · have htheta : (fun j : Fin (Module.finrank ℝ K) =>
-        K.principalAngles L j) = (fun x => theta x.1 x.2) ∘ e := by
-      funext j
-      exact (he j).symm
-    rw [htheta, realSchattenMatchingCost_reindex, realSchattenMatchingCost_sigma]
+  · let c (x : Σ i, Fin (Module.finrank ℝ (A i))) := realSingleSchattenCost p (theta x.1 x.2)
+    let w (x y : Σ i, Fin (Module.finrank ℝ (A i))) :=
+      pair (max (theta x.1 x.2) (theta y.1 y.2)) (min (theta x.1 x.2) (theta y.1 y.2))
+    have he' (j : Fin (Module.finrank ℝ K)) : theta (e j).1 (e j).2 = K.principalAngles L j :=
+      he j
+    have hcost : WeightedInvolution.cost
+        (fun j : Fin (Module.finrank ℝ K) => realSingleSchattenCost p (K.principalAngles L j))
+        (fun i j => pair (max (K.principalAngles L i) (K.principalAngles L j))
+          (min (K.principalAngles L i) (K.principalAngles L j))) (e.symm.conj S) =
+        WeightedInvolution.cost c w S := by
+      have hc : (fun i : Fin (Module.finrank ℝ K) => realSingleSchattenCost p (K.principalAngles L i)) =
+          fun i => c (e i) := funext fun i => congrArg (realSingleSchattenCost p) (he' i).symm
+      have hw : (fun i j : Fin (Module.finrank ℝ K) =>
+          pair (max (K.principalAngles L i) (K.principalAngles L j))
+            (min (K.principalAngles L i) (K.principalAngles L j))) = fun i j => w (e i) (e j) := by
+        funext i j
+        change _ = pair (max (theta (e i).1 (e i).2) (theta (e j).1 (e j).2))
+          (min (theta (e i).1 (e i).2) (theta (e j).1 (e j).2))
+        rw [he' i, he' j]
+      rw [hc, hw]
+      simpa only [Equiv.symm_symm] using WeightedInvolution.cost_reindex c w S e.symm
+    change WeightedInvolution.cost _ _ (e.symm.conj S) = _
+    rw [hcost, WeightedInvolution.cost_sigma (fun i j => c ⟨i, j⟩)
+      (fun i j k => w ⟨i, j⟩ ⟨i, k⟩) s w (fun _ _ _ => rfl)]
     apply Finset.sum_congr rfl
     intro i _
-    unfold realSchattenAngleBlockCost
-    dsimp [s]
+    unfold realSchattenAngleBlockCostWith
+    dsimp [s, c, w, theta]
     by_cases hfour : Module.finrank ℝ (W i) = 4
     · rw [ite_eq_left hfour, ite_eq_left hfour]
       have hrank : Module.finrank ℝ (A i) = 2 := (hH i.val i.property).1 hfour
-      change realSchattenMatchingCost p
-        (fun j : Fin (Module.finrank ℝ (A i)) => (A i).principalAngles (B i) j) Fin.revPerm = _
-      rw [hrank]
-      exact realSchattenMatchingCost_rev_two _ _ ((A i).principalAngles_antitone (B i) zero_le_one)
-    · rw [ite_eq_right hfour, ite_eq_right hfour, realSchattenMatchingCost_refl]
+      exact weighted_matching_cost_rev_two p pair ((A i).principalAngles (B i)) _ hrank
+        ((A i).principalAngles_antitone (B i) zero_le_one)
+    · rw [ite_eq_right hfour, ite_eq_right hfour]
+      exact WeightedInvolution.cost_id _ _
+
+omit [CompleteSpace E] in
+/-- Glue the singletons and pairs of a reducing block family into a
+matching on the ambient principal-angle labels. -/
+theorem exists_matching_cost_eq_sum_angle_blocks
+    (p : ℝ) (K L : Submodule ℝ E) (H : Finset (Submodule ℝ E))
+    (hH : ∀ N ∈ H, (Module.finrank ℝ N = 4 → Module.finrank ℝ (K.comap N.subtype) = 2) ∧
+      (∀ x ∈ N, K.starProjection x ∈ N) ∧ (∀ x ∈ N, L.starProjection x ∈ N))
+    (horth : (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho) (hspan : H.sup id = ⊤) :
+    ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
+      realSchattenMatchingCost p (fun j : Fin (Module.finrank ℝ K) => K.principalAngles L j) s =
+        ∑ N : {N : Submodule ℝ E // N ∈ H}, realSchattenAngleBlockCost p
+          (K.comap N.val.subtype) (L.comap N.val.subtype) := by
+  simpa only [realSchattenMatchingCost_eq_cost, realSchattenPairWeight, realSchattenAngleBlockCost,
+    realSchattenAngleBlockCostWith] using
+    exists_weighted_matching_cost_eq_sum_angle_blocks p (realPairSchattenCost p) K L H hH horth hspan
 
 /-- Every ambient real global Schatten minimum has exactly the cost of a
 matching on the original accepted principal-angle indices. The edge cost
@@ -235,6 +282,34 @@ theorem exists_matching_cost_eq_of_isMinOn_real_transport
 
 /-- A real global minimizer dominates the cost of the matching built from
 its stationary blocks. -/
+private theorem exists_weighted_matching_cost_le_of_isMinOn_real_transport
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (pair : ℝ → ℝ → ℝ)
+    (hpair : ∀ theta psi, pair theta psi ≤ realPositivePairSchattenCost p.toReal theta psi)
+    (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
+    (hmin : IsMinOn
+      (fun W : E →L[ℝ] E => UnitarilyInvariantSeminorm.schatten ℝ E E p
+        (LinearMap.id - W.toLinearMap) ^ p.toReal)
+      {W | W ∈ unitary (E →L[ℝ] E) ∧ W * K.starProjection * star W =
+        (T : E →L[ℝ] E) * K.starProjection * star (T : E →L[ℝ] E)} (T : E →L[ℝ] E)) :
+    ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
+      let theta : Fin (Module.finrank ℝ K) → ℝ := fun j => K.principalAngles (K.map T.toLinearMap) j
+      WeightedInvolution.cost (fun i => realSingleSchattenCost p.toReal (theta i))
+        (fun i j => pair (max (theta i) (theta j)) (min (theta i) (theta j))) s ≤
+        UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - T.toLinearMap) ^ p.toReal := by
+  obtain ⟨H, hH, horth, hspan, hcost⟩ :=
+    exists_real_schatten_angle_cost_lower_decomposition_with_of_skew_gradient p hp hp1 hp2
+      pair hpair K T hmin
+  obtain ⟨s, hs, hc⟩ := exists_weighted_matching_cost_eq_sum_angle_blocks p.toReal pair K (K.map T.toLinearMap)
+    H (fun N hN => ⟨(hH N hN).2.2.2.1, (hH N hN).2.2.2.2.1, (hH N hN).2.2.2.2.2.1⟩)
+    horth hspan
+  exact ⟨s, hs, hc.trans_le hcost⟩
+
+
+/-- A real global minimizer dominates the cost of the matching built from
+its stationary blocks. -/
 theorem exists_matching_cost_le_of_isMinOn_real_transport
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
@@ -249,13 +324,9 @@ theorem exists_matching_cost_le_of_isMinOn_real_transport
         (fun j : Fin (Module.finrank ℝ K) => K.principalAngles (K.map T.toLinearMap) j) s ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
-  obtain ⟨H, hH, horth, hspan, _, hcost⟩ :=
-    exists_real_schatten_angle_cost_lower_decomposition_of_skew_gradient p hp hp1 hp2 K T hmin
-  obtain ⟨s, hs, hc⟩ := exists_matching_cost_eq_sum_angle_blocks p.toReal K (K.map T.toLinearMap)
-    H (fun N hN => ⟨(hH N hN).2.2.2.1, (hH N hN).2.2.2.2.1, (hH N hN).2.2.2.2.2.1⟩)
-    horth hspan
-  exact ⟨s, hs, hc.trans_le hcost⟩
-
+  simpa only [realSchattenMatchingCost_eq_cost, realSchattenPairWeight] using
+    exists_weighted_matching_cost_le_of_isMinOn_real_transport p hp hp1 hp2
+      (realPairSchattenCost p.toReal) (fun _ _ => min_le_left _ _) K T hmin
 
 private theorem starProjection_map_real (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E) :
     (K.map T.toLinearMap).starProjection =
@@ -268,7 +339,7 @@ private theorem starProjection_map_real (K : Submodule ℝ E) (T : E ≃ₗᵢ[�
 
 private theorem exists_matching_cost_le_real_transport_of_bound
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
-    (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
+    (pair : ℝ → ℝ → ℝ) (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
     (bound : ∀ R : E ≃ₗᵢ[ℝ] E,
       IsMinOn
         (fun W : E →L[ℝ] E => UnitarilyInvariantSeminorm.schatten ℝ E E p
@@ -276,12 +347,14 @@ private theorem exists_matching_cost_le_real_transport_of_bound
         {W | W ∈ unitary (E →L[ℝ] E) ∧ W * K.starProjection * star W =
           (R : E →L[ℝ] E) * K.starProjection * star (R : E →L[ℝ] E)} (R : E →L[ℝ] E) →
       ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
-        realSchattenMatchingCost p.toReal
-          (fun j : Fin (Module.finrank ℝ K) => K.principalAngles (K.map R.toLinearMap) j) s ≤
+        let theta : Fin (Module.finrank ℝ K) → ℝ := fun j => K.principalAngles (K.map R.toLinearMap) j
+        WeightedInvolution.cost (fun i => realSingleSchattenCost p.toReal (theta i))
+          (fun i j => pair (max (theta i) (theta j)) (min (theta i) (theta j))) s ≤
           UnitarilyInvariantSeminorm.schatten ℝ E E p (LinearMap.id - R.toLinearMap) ^ p.toReal) :
     ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
-      realSchattenMatchingCost p.toReal
-        (fun j : Fin (Module.finrank ℝ K) => K.principalAngles (K.map T.toLinearMap) j) s ≤
+      let theta : Fin (Module.finrank ℝ K) → ℝ := fun j => K.principalAngles (K.map T.toLinearMap) j
+      WeightedInvolution.cost (fun i => realSingleSchattenCost p.toReal (theta i))
+        (fun i j => pair (max (theta i) (theta j)) (min (theta i) (theta j))) s ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
   let U₀ := Unitary.linearIsometryEquiv.symm T
@@ -333,10 +406,12 @@ theorem exists_matching_cost_le_real_transport
         (fun j : Fin (Module.finrank ℝ K) => K.principalAngles (K.map T.toLinearMap) j) s ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
-  apply exists_matching_cost_le_real_transport_of_bound p hp K T
+  simp only [realSchattenMatchingCost_eq_cost, realSchattenPairWeight]
+  apply exists_matching_cost_le_real_transport_of_bound p hp (realPairSchattenCost p.toReal) K T
   intro R hmin
   obtain ⟨s, hs, hcost⟩ := exists_matching_cost_eq_of_isMinOn_real_transport p hp hp1 hp2 K R hmin
-  exact ⟨s, hs, hcost.le⟩
+  exact ⟨s, hs, by
+    simpa only [realSchattenMatchingCost_eq_cost, realSchattenPairWeight] using hcost.le⟩
 
 /-- Compare any transporter with the matching supplied by an ambient
 minimizer's stationary blocks. -/
@@ -349,8 +424,26 @@ theorem exists_matching_cost_le_real_transport_of_stationary_blocks
         (fun j : Fin (Module.finrank ℝ K) => K.principalAngles (K.map T.toLinearMap) j) s ≤
         UnitarilyInvariantSeminorm.schatten ℝ E E p
           (LinearMap.id - T.toLinearMap) ^ p.toReal := by
-  exact exists_matching_cost_le_real_transport_of_bound p hp K T
-    (exists_matching_cost_le_of_isMinOn_real_transport p hp hp1 hp2 K)
+  simp only [realSchattenMatchingCost_eq_cost, realSchattenPairWeight]
+  exact exists_matching_cost_le_real_transport_of_bound p hp (realPairSchattenCost p.toReal) K T
+    (exists_weighted_matching_cost_le_of_isMinOn_real_transport p hp hp1 hp2
+      (realPairSchattenCost p.toReal) (fun _ _ => min_le_left _ _) K)
+
+/-- The matching from stationary blocks uses the specified paired weight directly. -/
+theorem exists_weighted_matching_cost_le_real_transport_of_stationary_blocks
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (pair : ℝ → ℝ → ℝ)
+    (hpair : ∀ theta psi, pair theta psi ≤ realPositivePairSchattenCost p.toReal theta psi)
+    (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E) :
+    let theta : Fin (Module.finrank ℝ K) → ℝ := fun j => K.principalAngles (K.map T.toLinearMap) j
+    ∃ s : Equiv.Perm (Fin (Module.finrank ℝ K)), Function.Involutive s ∧
+      WeightedInvolution.cost (fun i => realSingleSchattenCost p.toReal (theta i))
+        (fun i j => pair (max (theta i) (theta j)) (min (theta i) (theta j))) s ≤
+        UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - T.toLinearMap) ^ p.toReal :=
+  exists_matching_cost_le_real_transport_of_bound p hp pair K T
+    (exists_weighted_matching_cost_le_of_isMinOn_real_transport p hp hp1 hp2 pair hpair K)
 
 /-- The finite matching minimum is a global lower bound over every
 ambient real orthogonal competitor, in arbitrary finite dimension and

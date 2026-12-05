@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Data.Fintype.BigOperators
 public import ForTauCeti.Logic.Equiv.Involutive
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
@@ -72,6 +73,17 @@ theorem cost_reindex {β : Type*} [Fintype β]
   apply Finset.sum_congr rfl
   intro x _
   simp only [Equiv.conj_apply, Equiv.symm_apply_apply, ← Equiv.eq_symm_apply]
+
+/-- Disjoint matching components contribute the sum of their costs. -/
+theorem cost_sigma {β : α → Type*} [∀ i, Fintype (β i)]
+    (c : (i : α) → β i → R) (w : (i : α) → β i → β i → R)
+    (s : (i : α) → Equiv.Perm (β i)) (edge : Sigma β → Sigma β → R)
+    (hedge : ∀ i x y, edge ⟨i, x⟩ ⟨i, y⟩ = w i x y) :
+    cost (fun x : Sigma β => c x.1 x.2) edge (Equiv.sigmaCongrRight s) =
+      ∑ i, cost (c i) (w i) (s i) := by
+  classical
+  simp only [cost_eq_sum, Fintype.sum_sigma, Equiv.sigmaCongrRight_apply,
+    Sigma.mk.inj_iff, heq_eq_eq, true_and, hedge]
 
 end DivisionSemiring
 

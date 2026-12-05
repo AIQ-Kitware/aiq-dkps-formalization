@@ -26,13 +26,6 @@ namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport
 open SchattenPhaseTransition
 open scoped ENNReal
 
-/-- Positive-determinant two-angle cost, on decreasing principal angles. -/
-@[expose]
-def realPositivePairSchattenCost (p theta psi : ℝ) : ℝ :=
-  let h := (theta + psi)/2
-  let d := (theta - psi)/2
-  2 * phasePower p h (max d (optimalPhase p h))
-
 private theorem positive_pair_cost_bounds
     (p theta psi : ℝ) (hp1 : 1 < p) (hp2 : p < 2)
     (hpsi : 0 ≤ psi) (horder : psi ≤ theta) (htheta : theta ≤ Real.pi/2) :
@@ -119,6 +112,18 @@ theorem realPositiveSchattenPairWeight_comm (p theta psi : ℝ) :
     realPositiveSchattenPairWeight p theta psi = realPositiveSchattenPairWeight p psi theta := by
   simp only [realPositiveSchattenPairWeight, max_comm, min_comm]
 
+/-- A positive-class edge incident to a zero angle costs at least the
+singleton contribution of its other vertex. -/
+theorem realSingleSchattenCost_le_positivePairWeight_zero
+    (p theta : ℝ) (hp : 1 ≤ p) (htheta : 0 ≤ theta) :
+    realSingleSchattenCost p theta ≤ realPositiveSchattenPairWeight p theta 0 := by
+  unfold realPositiveSchattenPairWeight realPositivePairSchattenCost
+  rw [max_eq_left htheta, min_eq_right htheta, add_zero, sub_zero]
+  change realSingleSchattenCost p theta ≤
+    2 * phasePower p (theta / 2) (max (theta / 2) (optimalPhase p (theta / 2)))
+  rw [phasePower_pair_zero p theta hp htheta]
+  exact min_le_left _ _
+
 /-- Symmetric form of the exact pair-versus-two-singletons identity. -/
 theorem realSchattenPairWeight_eq_min_positive_singletons
     (p theta psi : ℝ) (hp1 : 1 < p) (hp2 : p < 2)
@@ -142,6 +147,14 @@ def realPositiveSchattenMatchingCost {ι : Type*} [Fintype ι]
   classical
   exact ∑ i, if s i = i then realSingleSchattenCost p (theta i)
     else realPositiveSchattenPairWeight p (theta i) (theta (s i)) / 2
+
+theorem realPositiveSchattenMatchingCost_eq_cost {ι : Type*} [Fintype ι]
+    (p : ℝ) (theta : ι → ℝ) (s : Equiv.Perm ι) :
+    realPositiveSchattenMatchingCost p theta s =
+      WeightedInvolution.cost (fun i => realSingleSchattenCost p (theta i))
+        (fun i j => realPositiveSchattenPairWeight p (theta i) (theta j)) s := by
+  classical
+  rw [realPositiveSchattenMatchingCost, WeightedInvolution.cost_eq_sum]
 
 /-- Every full-weight matching has an equal-cost positive-weight matching.
 Keep an edge when its positive pair cost is no larger than two singletons;
@@ -298,14 +311,28 @@ theorem realPositiveSchattenMatchingMinimum_le_transport
   let theta : Fin (Module.finrank ℝ K) → ℝ :=
     fun j => K.principalAngles (K.map T.toLinearMap) j
   let J := {j // 0 < theta j}
-  have htheta (j : J) : theta j.val ∈ Set.Icc 0 (Real.pi/2) :=
-    ⟨K.principalAngles_nonneg (K.map T.toLinearMap) j.val,
-      K.principalAngles_le_pi_div_two (K.map T.toLinearMap) j.val⟩
-  calc
-    realPositiveSchattenMatchingMinimum p.toReal (fun j : J => theta j.val) =
-        realSchattenMatchingMinimum p.toReal (fun j : J => theta j.val) :=
-      (realSchattenMatchingMinimum_eq_positive p.toReal hp1 hp2 _ htheta).symm
-    _ ≤ _ := realSchattenPositiveMatchingMinimum_le_transport p hp hp1 hp2 K T
+  have htheta (j : Fin (Module.finrank ℝ K)) : 0 ≤ theta j :=
+    K.principalAngles_nonneg (K.map T.toLinearMap) j
+  obtain ⟨s, hs, hbound⟩ := exists_weighted_matching_cost_le_real_transport_of_stationary_blocks
+    p hp hp1 hp2 (realPositivePairSchattenCost p.toReal) (fun _ _ => le_rfl) K T
+  let c := realSingleSchattenCost p.toReal ∘ theta
+  let w i j := realPositiveSchattenPairWeight p.toReal (theta i) (theta j)
+  have hc (i) (hi : theta i = 0) : c i = 0 := by
+    simp [c, hi, realSingleSchattenCost_zero p.toReal (by linarith)]
+  have hw (i j) (hz : theta i = 0 ∨ theta j = 0) : c i + c j ≤ w i j := by
+    rcases hz with hi | hj
+    · rw [hc i hi, zero_add]
+      change c j ≤ realPositiveSchattenPairWeight p.toReal (theta i) (theta j)
+      rw [hi, realPositiveSchattenPairWeight_comm]
+      exact realSingleSchattenCost_le_positivePairWeight_zero p.toReal _ hp1.le (htheta j)
+    · rw [hc j hj, add_zero]
+      change c i ≤ realPositiveSchattenPairWeight p.toReal (theta i) (theta j)
+      rw [hj]
+      exact realSingleSchattenCost_le_positivePairWeight_zero p.toReal _ hp1.le (htheta i)
+  obtain ⟨t, ht, hstrip⟩ := exists_weighted_matching_cost_le_on_positive theta htheta c w hc hw s hs
+  have hle := realPositiveSchattenMatchingMinimum_le p.toReal (fun j : J => theta j.val) t ht
+  rw [realPositiveSchattenMatchingCost_eq_cost] at hle
+  exact hle.trans (hstrip.trans hbound)
 
 /-- Source-target form of the unrestricted real matching lower bound. -/
 theorem realPositiveSchattenMatchingMinimum_le_of_map_eq
