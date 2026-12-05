@@ -4,6 +4,7 @@ public import DavisKahan.Sources.DavisKahan1970.Section456WhereDefinedNorms
 public import DavisKahan.Sources.DavisKahan1970.Section4DirectRotationSource
 public import DavisKahan.Sources.DavisKahan1970.Section5BanachSylvester
 public import DavisKahan.Sources.DavisKahan1970.Section6SourceScope
+public import DavisKahan.Sources.DavisKahan1970.SinTwoThetaCommonDomain
 
 /-! Production proofs of the Davis–Kahan 1970 source statements. -/
 
@@ -30,3 +31,4 @@ public section
 #print axioms TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_real
 #print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_complex
 #print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_real
+#print axioms TauCeti.DavisKahan1970.sinTwoTheta_commonDomain_whereDefinedUIN_rclike

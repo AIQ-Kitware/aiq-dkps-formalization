@@ -1,7 +1,6 @@
 # Davis–Kahan 1970 source results
 
-The suites here cover all 29 results in the manuscript's appendix.
-Each suite challenges the declarations selected as `canonical_evidence` in the
+The source suites cover all 29 results in the manuscript's appendix and the
 [reviewed result inventory](../../dev/davis-kahan-1970-formalization-result-inventory.json).
 The result IDs in the challenge statements match the manuscript and the
 inventory. Each link opens a theorem declaration in `Conformance.lean`.
@@ -10,9 +9,9 @@ and complex branches.
 
 | Manuscript result ID | Challenge statements |
 | --- | --- |
-| <a name="s2-sin-theta"></a>`S2-sin-theta` | [Sine estimate](HeadlineSine/Conformance.lean#L42) |
+| <a name="s2-sin-theta"></a>`S2-sin-theta` | [Sine estimate](HeadlineSine/Conformance.lean#L25) |
 | <a name="s2-tan-theta"></a>`S2-tan-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L36), [Ambient (real)](HeadlineTangent/Conformance.lean#L65), [Directed (complex)](HeadlineTangent/Conformance.lean#L85), [Directed (real)](HeadlineTangent/Conformance.lean#L103) |
-| <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [Directed and ambient double-angle sine estimates](HeadlineSine/Conformance.lean#L97) |
+| <a name="s2-sin-two-theta"></a>`S2-sin-two-theta` | [Directed and ambient double-angle sine estimates](NormEstimates/Conformance.lean#L610) |
 | <a name="s2-tan-two-theta"></a>`S2-tan-two-theta` | [Ambient (complex)](HeadlineTangent/Conformance.lean#L150), [Ambient (real)](HeadlineTangent/Conformance.lean#L186), [Directed (complex)](HeadlineTangent/Conformance.lean#L217), [Directed (real)](HeadlineTangent/Conformance.lean#L240) |
 | <a name="dk-3.1-prop"></a>`DK-3.1-prop` | [Existence, uniqueness, and positive diagonal blocks](Geometry/Conformance.lean#L54) |
 | <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [Existence criterion](Geometry/Conformance.lean#L85), [Nonuniqueness](Geometry/Conformance.lean#L91) |
@@ -52,6 +51,12 @@ need, independently of the declarations it challenges. Leaderboard modules
 import the production proofs. The inventory's reviewed source boundaries
 determine which clauses must appear here. Comparator checks agreement with the
 challenge types and the permitted proof dependencies.
+
+The single-angle sine statement uses [vocabulary](HeadlineSine/Vocabulary.lean)
+that depends only on Mathlib and Tau Ceti. Its
+[solution](HeadlineSine/Leaderboard.lean#L24) uses the identity between the
+modulus of the complementary-projection block and the functional-calculus
+sine on trial coordinates to apply the production theorem.
 
 Run from the repository root with the usual Comparator installation:
 

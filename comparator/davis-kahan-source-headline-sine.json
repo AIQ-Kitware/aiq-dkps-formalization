@@ -2,8 +2,7 @@
   "challenge_module": "Challenge.DavisKahanSource.HeadlineSine.Conformance",
   "solution_module": "Challenge.DavisKahanSource.HeadlineSine.Leaderboard",
   "theorem_names": [
-    "TauCeti.DavisKahan1970.sinTheta_unbounded_formGap_whereDefinedUIN_rclike",
-    "TauCeti.DavisKahan1970.sinTwoTheta_commonDomain_whereDefinedUIN_rclike"
+    "DavisKahanStandalone.sinTheta"
   ],
   "permitted_axioms": [
     "propext",

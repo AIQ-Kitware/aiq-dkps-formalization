@@ -725,9 +725,10 @@ vocabulary or authenticate historical priority.
 
 ## Comparator coverage of the historical result table
 
-The [source suites](../../../Challenge/DavisKahanSource/README.md) map each of
-the 29 result IDs in the appendix to the canonical declarations selected by the
-[reviewed result inventory](../../../dev/davis-kahan-1970-formalization-result-inventory.json).
+The source suites map each of the 29 result IDs in the appendix to the Lean
+challenge statements for that result.
+[Source suites](../../../Challenge/DavisKahanSource/README.md) ·
+[Reviewed result inventory](../../../dev/davis-kahan-1970-formalization-result-inventory.json)
 Their 75 distinct targets include all the selected scalar branches and split
 conclusions. Theorem 6.3 and the directed clause of the Section 2 tangent
 theorem share the two selected real and complex declarations. Proposition 4.4
@@ -740,10 +741,18 @@ membership along the common-domain equality, so the dependent residual
 telescope exports identically in challenge and production. The source clauses
 and their accepted boundaries stay in the existing inventory.
 
+For `S2-sin-theta`, the headline sine suite checks `DavisKahanStandalone.sinTheta`
+using statement vocabulary built from Mathlib and Tau Ceti. The solution
+identifies the complementary-projection block's modulus with the positive
+functional-calculus sine and applies the inventory's canonical theorem.
+The norm-estimates suite checks the existing `S2-sin-two-theta` declaration.
+[Single-angle sine challenge](../../../Challenge/DavisKahanSource/HeadlineSine/Conformance.lean#L25) ·
+[Double-angle sine challenge](../../../Challenge/DavisKahanSource/NormEstimates/Conformance.lean#L610)
+
 ### Verification checkpoint
 
-The eleven configurations contain exactly the 75 distinct canonical
-declarations for the 29 results. All Conformance and Leaderboard modules
+The initial checkpoint used eleven configurations with 75 distinct targets for
+the 29 results. All Conformance and Leaderboard modules
 built, and this command passed all 75 comparisons with exit 0:
 
 ```sh
@@ -769,3 +778,8 @@ run with Nanoda enabled in a temporary configuration was also terminated.
 Neither classification target is an expected failure in the committed suite.
 They remain required for a complete Comparator run. The source result inventory
 and its mathematical dispositions are unchanged.
+
+After consolidating the single-angle sine challenge, all 75 signature
+comparisons passed again. The headline sine and norm-estimates configurations
+passed Lean kernel replay with exit 0 in 217 and 298 seconds, respectively.
+Both runs used `--fake-landrun` for the exporter.
