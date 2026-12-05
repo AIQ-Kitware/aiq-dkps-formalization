@@ -136,10 +136,91 @@ is allowed, and negative-weight edges can be omitted. For $1\le p<2$,
 the Schatten edge weight is the sum of the two singleton costs minus the
 paired cost.
 
+\begin{lemma}[Principal angles from two unitary phases]
+\label{lem:two-phase-angular-bounds}
+Let $\sym{AngularUnitary}$ be a unitary operator on $\sym{ComplexField}^2$
+with eigenvalues $e^{\mathrm{i}\sym{PairLargerRotationPhase}}$ and
+$e^{\mathrm{i}\sym{PairSmallerRotationPhase}}$, where
+$0\leq\sym{PairSmallerRotationPhase}\leq\sym{PairLargerRotationPhase}\leq\sym{PiConstant}$.
+Let $\like{theta}{\symglyph{theta}_1}\geq\like{theta}{\symglyph{theta}_2}$ be
+the principal angles between $\sym{RealField}^2$ and
+$\sym{AngularUnitary}\sym{RealField}^2$ in the underlying real
+inner-product space. Then
+\[
+ \like{theta}{\symglyph{theta}_1}\leq\sym{PairLargerRotationPhase},\qquad
+ \like{theta}{\symglyph{theta}_1}+\like{theta}{\symglyph{theta}_2}
+ \leq\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}.
+\]
+\end{lemma}
+
 \begin{proof}
-For $1<p<2$, stationarity gives a complex structure on each positive
-spectral level of the displacement gradient. The two-projection theorem
-then yields invariant blocks with at most two principal angles. We bound
+Put
+\[
+ \sym{AngularPhaseMean}=(\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase})/2,
+ \qquad
+ \sym{AngularPhaseRadius}=(\sym{PairLargerRotationPhase}-\sym{PairSmallerRotationPhase})/2,
+ \qquad
+ \sym{AngularCenteredUnitary}=e^{-\mathrm{i}\sym{AngularPhaseMean}}\sym{AngularUnitary}.
+\]
+The shifted matrix
+$\sym{AngularCenteredUnitary}-\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}$
+is normal, with eigenvalues $\pm\mathrm{i}\sin\sym{AngularPhaseRadius}$.
+Its operator norm is therefore $\sin\sym{AngularPhaseRadius}$.
+
+Multiplication by a unitary, transposition, and taking the adjoint
+preserve the operator norm.
+Since the real scalar matrix $\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}$
+is fixed by transpose and adjoint, we obtain
+\[
+ \begin{aligned}
+ \dkOperatorNorm{\sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T-\sym{IdentityTwo}}
+ &=\dkOperatorNorm{\sym{AngularCenteredUnitary}^T-\sym{AngularCenteredUnitary}^*}\\
+ &\leq 2\dkOperatorNorm{\sym{AngularCenteredUnitary}
+     -\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}}
+ =2\sin\sym{AngularPhaseRadius}.
+ \end{aligned}
+\]
+The matrix $\sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$
+is unitary with determinant one, so its eigenvalues are
+$e^{\pm\mathrm{i}\sym{AngularProductPhase}}$ with
+$0\leq\sym{AngularProductPhase}\leq\sym{PiConstant}$. The bound gives
+$2\sin(\sym{AngularProductPhase}/2)\leq 2\sin\sym{AngularPhaseRadius}$,
+hence $\sym{AngularProductPhase}\leq 2\sym{AngularPhaseRadius}$.
+
+The principal cosines are the singular values of
+$\sym{AngularRealPart}=\operatorname{Re}\sym{AngularUnitary}$.
+Indeed, it is the matrix of real inner products between the coordinate
+basis and its image under $\sym{AngularUnitary}$. By unitarity,
+\[
+ \sym{AngularRealPart}
+ =\tfrac12(\sym{IdentityTwo}+\sym{AngularUnitary}\sym{AngularUnitary}^T)
+   \overline{\sym{AngularUnitary}}.
+\]
+The last factor is unitary. Since
+$\sym{AngularUnitary}\sym{AngularUnitary}^T
+=e^{2\mathrm{i}\sym{AngularPhaseMean}}
+ \sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$,
+the principal cosines are
+$|\cos(\sym{AngularPhaseMean}\pm\sym{AngularProductPhase}/2)|$.
+Both arguments $\sym{AngularPhaseMean}\pm\sym{AngularProductPhase}/2$
+lie in $[\sym{PairSmallerRotationPhase},\sym{PairLargerRotationPhase}]$
+and sum to $\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}$.
+For $0\leq t\leq\sym{PiConstant}$,
+\[
+ \arccos|\cos t|=\min\{t,\sym{PiConstant}-t\}\leq t.
+\]
+The principal angles are the two minima obtained from this identity,
+counted with multiplicity. Each is bounded by its argument, so the larger
+angle is at most $\sym{PairLargerRotationPhase}$ and their sum is at most
+$\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:real-matching-example,thm:real-schatten-matching-example}]
+For $1<p<2$, stationarity gives a complex structure on each eigenspace
+of $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$ with positive
+eigenvalue, where $\sym{SpectralGradient}$ is the skew-symmetric displacement
+gradient. The two-projection theorem then yields invariant blocks with at most
+two principal angles. We bound
 the block costs by relating rotation phases to principal angles, extract
 a matching from a minimizer, and construct a transporter attaining the
 cost of a minimum-cost matching.
@@ -297,10 +378,15 @@ acts as multiplication by $\mathrm{i}$. The oriented rotation on each
 phase subspace is thus multiplication by $e^{\mathrm{i}\sym{GradientEigenphase}}$
 with $0<\sym{GradientEigenphase}<\sym{PiConstant}$.
 
-On $\DKKernel\sym{SpectralGradient}$, the transporter has only the
-eigenvalues $+1$ and $-1$. Applying the two-projection theorem to
-$\sym{MatchingSourceProjection}$ and
-$(\sym{Identity}-\sym{Wcompetitor})/2$ gives invariant blocks of dimension
+Since $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}
+=\sym{SpectralGradient}^T\sym{SpectralGradient}$, its zero eigenspace is
+$\DKKernel\sym{SpectralGradient}$. Each rotation plane has nonzero gradient,
+so this kernel is the orthogonal sum of the $+1$ and $-1$ eigenspaces of
+$\sym{Wcompetitor}$. The restriction of $\sym{Wcompetitor}$ to the kernel
+is therefore a symmetric involution, and
+$(\sym{Identity}-\sym{Wcompetitor})/2$ restricts to the orthogonal projection
+onto the $-1$ eigenspace. The two-projection theorem applied there to this
+projection and the source projection gives invariant blocks of dimension
 at most two. If the source rank is zero or the source fills the block,
 the source and target agree. The remaining blocks have source rank one.
 
@@ -316,73 +402,15 @@ The compression of $\sym{MatchingTargetProjection}$ to the source is
 block diagonal. Its eigenvalues are the squared principal cosines, so
 the block angle lists combine with multiplicity.
 
-\emph{Step 4 (Angular bounds and block costs).}
-On a four-dimensional block, the coordinates of Step~3 give a complex
-unitary $\sym{AngularUnitary}$ on $\sym{ComplexField}^2$ with phases
-$0<\sym{PairSmallerRotationPhase}\leq\sym{PairLargerRotationPhase}<\sym{PiConstant}$.
-We bound the principal angles between $\sym{RealField}^2$ and
-$\sym{AngularUnitary}\sym{RealField}^2$. Put
-\[
- \sym{AngularPhaseMean}=(\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase})/2,
- \qquad
- \sym{AngularPhaseRadius}=(\sym{PairLargerRotationPhase}-\sym{PairSmallerRotationPhase})/2,
- \qquad
- \sym{AngularCenteredUnitary}=e^{-\mathrm{i}\sym{AngularPhaseMean}}\sym{AngularUnitary}.
-\]
-The centered phases are $\pm\sym{AngularPhaseRadius}$, so the eigenvalues
-of $\sym{AngularCenteredUnitary}-\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}$
-both have modulus $\sin\sym{AngularPhaseRadius}$. Multiplication by a
-unitary, transposition, and taking the adjoint preserve the operator norm.
-Since the real scalar matrix $\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}$
-is fixed by transpose and adjoint, we obtain
-\[
- \begin{aligned}
- \dkOperatorNorm{\sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T-\sym{IdentityTwo}}
- &=\dkOperatorNorm{\sym{AngularCenteredUnitary}^T-\sym{AngularCenteredUnitary}^*}\\
- &\leq 2\dkOperatorNorm{\sym{AngularCenteredUnitary}
-     -\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}}
- =2\sin\sym{AngularPhaseRadius}.
- \end{aligned}
-\]
-The matrix $\sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$
-is unitary with determinant one, so its eigenvalues are
-$e^{\pm\mathrm{i}\sym{AngularProductPhase}}$ with
-$0\leq\sym{AngularProductPhase}\leq\sym{PiConstant}$. The bound gives
-$2\sin(\sym{AngularProductPhase}/2)\leq 2\sin\sym{AngularPhaseRadius}$,
-hence $\sym{AngularProductPhase}\leq 2\sym{AngularPhaseRadius}$.
-
-The principal cosines are the singular values of
-$\sym{AngularRealPart}=\operatorname{Re}\sym{AngularUnitary}$.
-Indeed, it is the matrix of real inner products between the coordinate
-basis and its image under $\sym{AngularUnitary}$. By unitarity,
-\[
- \sym{AngularRealPart}
- =\tfrac12(\sym{IdentityTwo}+\sym{AngularUnitary}\sym{AngularUnitary}^T)
-   \overline{\sym{AngularUnitary}}.
-\]
-The last factor is unitary. Since
-$\sym{AngularUnitary}\sym{AngularUnitary}^T
-=e^{2\mathrm{i}\sym{AngularPhaseMean}}
- \sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$,
-the principal cosines are
-$|\cos(\sym{AngularPhaseMean}\pm\sym{AngularProductPhase}/2)|$.
-The two unfolded angles lie in
-$[\sym{PairSmallerRotationPhase},\sym{PairLargerRotationPhase}]$
-and sum to $\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}$.
-Folding into $[0,\sym{PiConstant}/2]$ can only decrease each angle.
-Thus the two principal angles, ordered as
-$\like{theta}{\symglyph{theta}_i}\geq\like{theta}{\symglyph{theta}_j}$,
-satisfy
-\[
- \like{theta}{\symglyph{theta}_i}\leq\sym{PairLargerRotationPhase},\qquad
- \like{theta}{\symglyph{theta}_i}+\like{theta}{\symglyph{theta}_j}
- \leq\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}.
-\]
-
+\emph{Step 4 (Block costs).}
+For a four-dimensional block, apply \cref{lem:two-phase-angular-bounds}
+to the complex unitary from Step~3, with phases
+$\sym{PairSmallerRotationPhase}\leq\sym{PairLargerRotationPhase}$.
 Realifying a complex unitary diagonalization gives an orthogonal
 decomposition into real rotations. Each phase $t$ contributes the
-displacement singular value $|1-e^{\mathrm{i}t}|$ twice. Use $\sym{PairMeanAngle}$ and $\sym{PairHalfDifference}$ for the two
-angle entries of the block, allowing zeros. In
+displacement singular value $|1-e^{\mathrm{i}t}|$ twice. Use
+$\sym{PairMeanAngle}$ and $\sym{PairHalfDifference}$ for the two angle
+entries of the block, allowing zeros. In
 \cref{eq:matching-pair-power-cost}, take
 $\sym{PairPhaseParameter}
 =\max\{\sym{PairHalfDifference},\sym{PairMeanAngle}-\sym{PairSmallerRotationPhase}\}$.
