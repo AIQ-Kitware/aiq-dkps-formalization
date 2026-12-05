@@ -101,7 +101,7 @@ theorem realSchattenMatchingCost_rev_two (p : ℝ) (theta : Fin 2 → ℝ)
 
 /-- All labelled matchings on a finite vertex set, represented by their
 involutive permutations. The identity is the empty-edge matching. -/
-def realSchattenMatchings (ι : Type*) [Fintype ι] : Finset (Equiv.Perm ι) := by
+@[expose] def realSchattenMatchings (ι : Type*) [Fintype ι] : Finset (Equiv.Perm ι) := by
   classical
   exact Finset.univ.filter (fun s => Function.Involutive s)
 

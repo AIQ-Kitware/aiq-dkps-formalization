@@ -11,7 +11,7 @@ module
 public import DavisKahan.Sources.DavisKahan1970.SineTheta.PresentationVocabulary
 public import DavisKahan.FiniteDimensional.DirectRotation.Proposition44Vocabulary
 public import DavisKahan.FiniteDimensional.DirectRotation.CounterexampleVocabulary
-public import DavisKahan.FiniteDimensional.DirectRotation.RealMatchingVocabulary
+public import Challenge.Journal.MatchingConformance
 
 public section
 set_option warn.sorry false
@@ -76,28 +76,3 @@ theorem directRotation_traceNorm_counterexample_implies_not_proposition4_4
   sorry
 
 end TauCeti.DavisKahan.FiniteDimensional.SmallAngleCounterexample
-
-namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport
-
-open SchattenPhaseTransition Set Filter
-open scoped ENNReal Topology
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E]
-
-/-- Formalization 3a: the attained trace-norm matching minimum. -/
-theorem real_nuclear_transport_matching
-    (K L : Submodule ℝ E) (hKL : Module.finrank ℝ K = Module.finrank ℝ L) :
-    IsLeast (realTransportCosts 1 K L)
-      (realNuclearMatchingMinimum (positivePrincipalAngles K L)) := by
-  sorry
-
-/-- Formalization 3b: the attained Schatten-power matching minimum. -/
-theorem real_schatten_transport_matching
-    (p : ℝ) (hp1 : 1 ≤ p) (hp2 : p < 2)
-    (K L : Submodule ℝ E) (hKL : Module.finrank ℝ K = Module.finrank ℝ L) :
-    IsLeast (realTransportCosts p K L)
-      (realPositiveSchattenMatchingMinimum p (positivePrincipalAngles K L)) := by
-  sorry
-
-end TauCeti.DavisKahan.FiniteDimensional.RealTransport

@@ -1,14 +1,19 @@
 # Journal presentation challenges
 
-The three formalization listings in `papers/dk_formalization_journal` exhibit four theorems; a fifth target checks the logical implication from the counterexample to the refutation. Neither challenge nor production modules import one another. The challenge imports shared statement vocabulary, not the five production endpoints. Intentional `sorry` placeholders occur only in Conformance.
+The three formalization listings in `papers/dk_formalization_journal` exhibit four theorems. A fifth target checks the implication from the counterexample to the refutation. `Conformance.lean` assembles the five challenge statements. The solution imports the production proofs and the statement vocabulary.
 
 | Listing | Mathematical content | Shared definitions |
 |---|---|---|
 | 1 | Real/complex, separable, possibly unbounded sine-theta estimate, including all three separation alternatives and both norm-membership conditions | `SineTheta/PresentationVocabulary.lean`, `Sylvester/Gap.lean`, `OperatorIdeal/NormalizedUnitaryInvariantNorm.lean` |
 | 2 | Every acute positive angle occurs for two real planes in four dimensions, with an orthogonal transporter attaining the stated trace minimum and beating their canonical direct rotation | `DirectRotation/CounterexampleVocabulary.lean`, `DirectRotation/Basic.lean`, native Ky Fan sum |
-| 3 | Attained least trace and Schatten power costs equal the corresponding finite matching minima | `DirectRotation/RealMatchingVocabulary.lean`, `SchattenRealMatchingWeights.lean` |
+| 3 | Attained least trace and Schatten power costs equal the corresponding finite matching minima | [Matching vocabulary](MatchingVocabulary.lean), [trace-norm challenge](MatchingConformance.lean#L17), [Schatten challenge](MatchingConformance.lean#L24) |
 
 The counterexample's subspaces and transporter are existentially quantified. The challenge does not mention the concrete coordinate planes or matrices used by the proof. The norm is the sum of the four singular values of the full displacement. The `IsLeast` conclusions in Formalization 3 include membership (attainment) and a lower bound on every feasible cost. In the matching vocabulary, the transport fiber is represented by unitary conjugacy of orthogonal projections; the proof module relates this to mapping the subspaces. The exponent is a real number, not an extended nonnegative real.
+
+The matching challenge builds using only Mathlib and Tau Ceti. It defines the
+Schatten pair weight as a scalar minimum over a closed phase interval. The
+solution uses the existing equality with the optimal-phase formula for
+`1 < p < 2` and the closed trace-norm formula at `p = 1`.
 
 Run from the repository root:
 

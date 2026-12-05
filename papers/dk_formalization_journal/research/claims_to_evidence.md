@@ -723,6 +723,21 @@ citation failure. Comparator establishes exported type agreement and permitted
 proof dependencies; it does not replace semantic review of the mathematical
 vocabulary or authenticate historical priority.
 
+### Standalone matching specifications
+
+The two Formalization 3 targets in `comparator/challenge-journal.json` now use
+`DavisKahanStandalone.real_nuclear_transport_matching` and
+`DavisKahanStandalone.real_schatten_transport_matching`. The matching statements
+compiled in isolation with the pinned Mathlib and Tau Ceti packages. Both retain
+`IsLeast` over all orthogonal transport costs and all positive angle labels,
+including repeated values. The Schatten solution uses the existing equalities
+between the variational, optimal-phase, and trace-norm matching minima.
+[Matching challenge statements](../../../Challenge/Journal/MatchingConformance.lean)
+
+Both journal modules built, signature preflight passed all five comparisons,
+and `scripts/run_challenge_comparator.sh --only-comparator --fake-landrun --config comparator/challenge-journal.json`
+passed Lean kernel replay in 260 seconds. All three commands exited with status 0.
+
 ## Comparator coverage of the historical result table
 
 The source suites map each of the 29 result IDs in the appendix to the Lean

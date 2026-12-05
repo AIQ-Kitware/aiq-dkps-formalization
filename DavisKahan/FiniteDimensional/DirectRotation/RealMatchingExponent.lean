@@ -29,7 +29,7 @@ open SchattenPhaseTransition
 open Set
 
 /-- Variational positive-class pair weight on a fixed compact interval. -/
-def realVariationalPairWeight (p theta psi : ℝ) : ℝ :=
+@[expose] def realVariationalPairWeight (p theta psi : ℝ) : ℝ :=
   let h := (max theta psi + min theta psi)/2
   let d := (max theta psi - min theta psi)/2
   sInf (fourEdgeCost (fun s => s^p) h '' Icc d h)
@@ -113,13 +113,13 @@ theorem realVariationalPairWeight_one (theta psi : ℝ)
 variable {ι : Type*} [Fintype ι]
 
 /-- Matching cost with variational positive pair weights. -/
-def realVariationalMatchingCost (p : ℝ) (theta : ι → ℝ) (s : Equiv.Perm ι) : ℝ := by
+@[expose] def realVariationalMatchingCost (p : ℝ) (theta : ι → ℝ) (s : Equiv.Perm ι) : ℝ := by
   classical
   exact ∑ i, if s i = i then realSingleSchattenCost p (theta i)
     else realVariationalPairWeight p (theta i) (theta (s i))/2
 
 /-- The finite variational matching minimum. -/
-def realVariationalMatchingMinimum (p : ℝ) (theta : ι → ℝ) : ℝ :=
+@[expose] def realVariationalMatchingMinimum (p : ℝ) (theta : ι → ℝ) : ℝ :=
   (realSchattenMatchings ι).inf' (realSchattenMatchings_nonempty ι)
     (realVariationalMatchingCost p theta)
 
