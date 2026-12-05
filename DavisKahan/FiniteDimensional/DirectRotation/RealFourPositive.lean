@@ -7,6 +7,8 @@ module
 
 public import DavisKahan.FiniteDimensional.DirectRotation.RealFourNegative
 public import DavisKahan.FiniteDimensional.DirectRotation.RealFourPhaseRectangle
+public import TauCeti.LinearAlgebra.Matrix.Realify
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # Literal costs in both positive-determinant transport components
@@ -25,6 +27,144 @@ noncomputable section
 namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport
 
 open _root_.Matrix Polynomial
+
+local notation "phase" => (fun t : ℝ => Complex.exp ((t : ℂ) * Complex.I))
+
+/-- Common planar rotation in the source and complement, written as a
+two-by-two complex matrix on the paired principal planes. -/
+@[expose] def fourComplexTransport (theta : Fin 2 → ℝ) (gamma : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  diagonal (fun i => phase (theta i)) * (TauCeti.Matrix.planeOrthogonal gamma 1).map Complex.ofRealHom
+
+/-- The equal source/complement rotations are the realification of the
+two-by-two complex phase matrix. -/
+theorem realify_fourComplexTransport (theta : Fin 2 → ℝ) (gamma : ℝ) :
+    (fourComplexTransport theta gamma).realify = fourTransport theta gamma gamma 1 1 := by
+  rw [fourComplexTransport, Matrix.realify_mul,
+    show Complex.ofRealHom = algebraMap ℝ ℂ from rfl, Matrix.realify_map_ofReal, fourTransport]
+  congr 1
+  ext i j
+  rcases i with i | i <;> rcases j with j | j <;>
+    by_cases hij : i = j <;>
+    simp [hij, fourCSRotation, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+
+private theorem phase_add (s t : ℝ) : phase (s+t) = phase s * phase t := by
+  simp only [Complex.ofReal_add, add_mul, Complex.exp_add]
+
+private theorem phase_sum (h a : ℝ) :
+    phase (h+a) + phase (h-a) = 2 * phase h * (Real.cos a : ℂ) := by
+  have hs : phase a + phase (-a) = 2 * (Real.cos a : ℂ) := by
+    simp only [Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg, Complex.sin_neg,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    ring
+  rw [show h-a = h+(-a) by ring, phase_add, phase_add, ← mul_add, hs]
+  ring
+
+/-- The characteristic polynomial of the two-by-two attaining matrix has
+the phase pair `h+a,h-a` when `cos a = cos d * cos gamma`. -/
+theorem charpoly_fourComplexTransport (h d a gamma : ℝ)
+    (ha : Real.cos a = Real.cos d * Real.cos gamma) :
+    (fourComplexTransport ![h+d, h-d] gamma).charpoly =
+      (X - C (phase (h+a))) * (X - C (phase (h-a))) := by
+  have htrace : (fourComplexTransport ![h+d, h-d] gamma).trace =
+      phase (h+a) + phase (h-a) := by
+    rw [phase_sum, ha, Complex.ofReal_mul]
+    have hv : (fourComplexTransport ![h+d, h-d] gamma).trace =
+        (phase (h+d) + phase (h-d)) * (Real.cos gamma : ℂ) := by
+      simp [fourComplexTransport, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two,
+        TauCeti.Matrix.planeOrthogonal, add_mul]
+    rw [hv, phase_sum]
+    ring
+  have hdet : (fourComplexTransport ![h+d, h-d] gamma).det =
+      phase (h+a) * phase (h-a) := by
+    have hrotation : ((TauCeti.Matrix.planeOrthogonal gamma 1).map Complex.ofRealHom).det = 1 := by
+      change (Complex.ofRealHom.mapMatrix (TauCeti.Matrix.planeOrthogonal gamma 1)).det = 1
+      rw [← RingHom.map_det, TauCeti.Matrix.det_planeOrthogonal, map_one]
+    rw [fourComplexTransport, Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_two,
+      hrotation, mul_one]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← phase_add, ← phase_add, show h+d+(h-d) = h+a+(h-a) by ring]
+  rw [Matrix.charpoly_fin_two, htrace, hdet, map_add, map_mul]
+  ring
+
+private theorem charpoly_realify_complex {n : Type*} [Fintype n] [DecidableEq n]
+    (U : Matrix n n ℂ) :
+    U.realify.charpoly.map Complex.ofRealHom = U.charpoly * U.charpoly.map (starRingEnd ℂ) := by
+  refine Polynomial.eq_of_infinite_eval_eq _ _
+    ((Set.infinite_range_of_injective Complex.ofReal_injective).mono ?_)
+  rintro _ ⟨x, rfl⟩
+  have hscalar : (Matrix.scalar n (x : ℂ)).realify = Matrix.scalar (n ⊕ n) x := by
+    have hc : Matrix.scalar n (x : ℂ) = x • (1 : Matrix n n ℂ) := by
+      ext i j
+      by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
+    rw [hc, Matrix.realify_smul, Matrix.realify_one]
+    ext i j
+    by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
+  have heval : U.realify.charpoly.eval x = Complex.normSq (U.charpoly.eval (x : ℂ)) := by
+    rw [Matrix.eval_charpoly, Matrix.eval_charpoly, ← hscalar]
+    have hsub : (Matrix.scalar n (x : ℂ) - U).realify =
+        (Matrix.scalar n (x : ℂ)).realify - U.realify :=
+      by simpa only [Matrix.realifyLinearMap_apply] using
+        (Matrix.realifyLinearMap n n ℂ).map_sub (Matrix.scalar n (x : ℂ)) U
+    rw [← hsub, Matrix.det_realify]
+    rfl
+  change (U.realify.charpoly.map Complex.ofRealHom).eval (x : ℂ) =
+    (U.charpoly * U.charpoly.map (starRingEnd ℂ)).eval (x : ℂ)
+  rw [show (U.realify.charpoly.map Complex.ofRealHom).eval (x : ℂ) =
+      ((U.realify.charpoly.eval x : ℝ) : ℂ) from Polynomial.eval_map_apply Complex.ofRealHom x,
+    heval, Polynomial.eval_mul]
+  have hconj : (U.charpoly.map (starRingEnd ℂ)).eval (x : ℂ) =
+      (starRingEnd ℂ) (U.charpoly.eval (x : ℂ)) := by
+    simpa only [Complex.conj_ofReal] using
+      (Polynomial.eval_map_apply (starRingEnd ℂ) (x : ℂ) (p := U.charpoly))
+  rw [hconj]
+  exact (Complex.mul_conj _).symm
+
+private theorem phase_displacement_norm (t : ℝ) :
+    ‖1 - phase t‖ = Real.sqrt (2 - 2 * Real.cos t) := by
+  change ‖1 - Complex.exp ((t : ℂ) * Complex.I)‖ = _
+  rw [Complex.norm_eq_sqrt_sq_add_sq, Complex.exp_mul_I,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.add_re,
+    Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re, Complex.mul_im,
+    Complex.I_re, Complex.I_im, mul_zero, zero_add, add_zero, mul_one, sub_zero]
+  congr 1
+  nlinarith [Real.sin_sq_add_cos_sq t]
+
+/-- The two-by-two complex spectrum computes the cost of the realified
+attaining matrix, with each displacement chord repeated twice. -/
+theorem fourTransport_equal_rotations_cost (h d a gamma : ℝ)
+    (ha : Real.cos a = Real.cos d * Real.cos gamma) (rho : ℝ → ℝ) :
+    fourDisplacementCost rho (fourTransport ![h+d, h-d] gamma gamma 1 1) =
+      2*rho (Real.sqrt (2-2*Real.cos (h+a))) + 2*rho (Real.sqrt (2-2*Real.cos (h-a))) := by
+  let W := fourTransport ![h+d, h-d] gamma gamma 1 1
+  have hW : W.transpose * W = 1 :=
+    (fourTransport_mem_fiber ![h+d, h-d] gamma gamma 1 1 (by norm_num) (by norm_num)).1
+  let mu : Fin 4 → ℂ := ![phase (h+a), phase (h-a),
+    (starRingEnd ℂ) (phase (h+a)), (starRingEnd ℂ) (phase (h-a))]
+  have hpoly : W.charpoly.map Complex.ofRealHom = ∏ i : Fin 4, (X - C (mu i)) := by
+    rw [show W = (fourComplexTransport ![h+d,h-d] gamma).realify from
+      (realify_fourComplexTransport _ _).symm, charpoly_realify_complex,
+      charpoly_fourComplexTransport h d a gamma ha]
+    simp [Fin.prod_univ_four, mu]
+    ring
+  have hnorm (t : ℝ) :
+      ‖1 - (starRingEnd ℂ) (phase t)‖ = Real.sqrt (2-2*Real.cos t) := by
+    rw [← map_one (starRingEnd ℂ), ← map_sub, Complex.norm_conj, phase_displacement_norm]
+  unfold fourDisplacementCost
+  change (∑ i : Fin (Fintype.card (Fin 2 ⊕ Fin 2)),
+    rho ((LinearMap.id - W.toEuclideanLin).singularValues i)) = _
+  rw [Matrix.sum_displacement_singularValues_eq_complex_roots_of_orthogonal W hW, hpoly,
+    Polynomial.roots_prod _ _ (by
+      simp only [Finset.prod_ne_zero_iff]
+      exact fun i _ => Polynomial.X_sub_C_ne_zero (mu i))]
+  norm_num [mu]
+  have hleft := phase_displacement_norm (h+a)
+  have hright := phase_displacement_norm (h-a)
+  have hcLeft := hnorm (h+a)
+  have hcRight := hnorm (h-a)
+  simp only [Complex.ofReal_add, Complex.ofReal_sub] at hleft hright hcLeft hcRight
+  rw [hleft, hright, hcLeft, hcRight]
+  ring
 
 /-- Two reciprocal quadratic factors compute the literal real orthogonal
 cost, without a separated-root or nonzero-displacement assumption. -/

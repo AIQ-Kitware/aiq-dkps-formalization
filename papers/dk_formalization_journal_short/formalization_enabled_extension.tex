@@ -78,16 +78,13 @@ For a matching $\sym{Matching}$, write
 \]
 \begin{theorem}[Real Schatten matching reduction]
 \label{thm:real-schatten-matching-example}
-For the same subspaces,
+For equal-dimensional subspaces $\sym{MatchingSourceSubspace},\sym{MatchingTargetSubspace}\subseteq\sym{RealField}^n$
+and $1\le p<2$, the transporter and matching minima are attained and satisfy
 \begin{equation}\label{eq:matching-power-equality}
  \min_{\sym{FeasibleTransport}}\like{PowerCost}{\symglyph{PowerCost}_p}
-   =\min_{\sym{Matching}}\sym{MatchingPowerCost}(\sym{Matching}),
- \qquad 1\le p<2.
+   =\min_{\sym{Matching}}\sym{MatchingPowerCost}(\sym{Matching}).
 \end{equation}
-Both minima are attained.
 \end{theorem}
-
-We formalized both theorems in Lean~4 (\cref{lst:real-transport-matching}).
 
 % Source declarations (namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport):
 % DavisKahan/FiniteDimensional/DirectRotation/RealNuclearMatching.lean:
@@ -98,7 +95,7 @@ We formalized both theorems in Lean~4 (\cref{lst:real-transport-matching}).
 %   realPositiveSchattenMatchingMinimum_one.
 \noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=leanpaper,
-  caption={The attained trace-norm and Schatten matching minima.
+  caption={Lean statements of \cref{thm:real-matching-example,thm:real-schatten-matching-example}.
   Here \texttt{E} is a finite-dimensional real inner-product space.
   The set \texttt{realTransportCosts p K L} consists of the costs
   $\dkSchattenNorm{\sym{Identity}-\sym{Wcompetitor}}{p}^p$ for orthogonal transporters from $\sym{MatchingSourceSubspace}$ onto $\sym{MatchingTargetSubspace}$.
@@ -139,8 +136,17 @@ is allowed; negative-weight edges can be omitted. Substituting the Schatten
 singleton and paired costs gives the same reduction for $1<p<2$.
 
 \begin{proof}
-We prove the Schatten matching reduction for $1<p<2$ and then take the
-limit $p\downarrow1$.
+\begin{samepage}
+For $1<p<2$, we use stationarity to decompose a minimizing transporter
+along the spectral levels of the displacement gradient with respect to
+$\sym{Wcompetitor}$. The geometry of two projections then gives invariant
+blocks with at most two principal angles each. In principal-angle coordinates,
+we express the displacement cost in terms of the transporter's rotation phases
+and reduce the two-angle optimization to a scalar minimization. We extract a
+matching from the minimizing blocks and construct a transporter from any
+matching. Taking $p\downarrow1$ yields the trace-norm formula.
+\par
+\end{samepage}
 
 \emph{Step 1: Attainment.}
 Let $\sym{MatchingSourceProjection}$ and $\sym{MatchingTargetProjection}$ be the orthogonal
@@ -235,83 +241,81 @@ $\sym{Jreflect}\sym{SpectralGradient}\sym{Jreflect}
  =-\sym{SpectralGradient}$.
 
 \emph{Step 3: Block decomposition.}
-By stationarity, $\sym{MatchingSourceProjection}\sym{SpectralGradient}
-=\sym{SpectralGradient}(\sym{Identity}-\sym{MatchingSourceProjection})$.
-The eigenspaces of $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$
-are therefore invariant under both $\sym{MatchingSourceProjection}$ and
-$\sym{Wcompetitor}$. On the eigenspace $\sym{GradientLevelSpace}$ for a
-positive eigenvalue $\like{GradientLevel}{\symglyph{GradientLevel}^2}$, put
-$\sym{GradientComplexStructure}=\sym{SpectralGradient}/\sym{GradientLevel}$. Then
+Stationarity gives
+$\sym{MatchingSourceProjection}\sym{SpectralGradient}
+=\sym{SpectralGradient}(\sym{Identity}-\sym{MatchingSourceProjection})$,
+so $\sym{MatchingSourceProjection}$ commutes with
+$\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$.
+Since $\sym{Wcompetitor}$ commutes with $\sym{SpectralGradient}$ by Step~2,
+both preserve the eigenspaces of $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$.
+
+On the eigenspace $\sym{GradientLevelSpace}$ for
+$\like{GradientLevel}{\symglyph{GradientLevel}^2}>0$, put
+$\sym{GradientComplexStructure}=\sym{SpectralGradient}/\sym{GradientLevel}$.
+Then
 \[
  \sym{GradientComplexStructure}^2=-\sym{Identity},\qquad
  \sym{GradientComplexStructure}^T=-\sym{GradientComplexStructure},\qquad
  \sym{MatchingSourceProjection}\sym{GradientComplexStructure}
  =\sym{GradientComplexStructure}(\sym{Identity}-\sym{MatchingSourceProjection}).
 \]
-On each rotation plane in $\sym{GradientLevelSpace}$ the gradient magnitude
-is $\sym{MatchingPhaseCost}'(t)=\sym{GradientLevel}$, with $0<t<\sym{PiConstant}$.
-The derivative
-$\sym{MatchingPhaseCost}'(t)=p(2\sin(t/2))^{p-1}\cos(t/2)$ increases and then decreases
-because the sign of $\sym{MatchingPhaseCost}''(t)$ is the sign of
-$(p-1)-\tan^2(t/2)$. Thus there are at most two rotation phases
-$\like{GradientEigenphase}{\symglyph{GradientEigenphase}_1}$ and
-$\like{GradientEigenphase}{\symglyph{GradientEigenphase}_2}$ on this level.
-For two phases, let $\sym{GradientPhaseProjection}$ project orthogonally onto
-the sum of the rotation planes of the first phase. It commutes with
-$\sym{GradientComplexStructure}$, which is the quarter-turn on each plane.
-With only one phase, take the two phases equal and set
-$\sym{GradientPhaseProjection}=\sym{ZeroOperator}$. Then
-\[
- \sym{Wcompetitor}|_{\sym{GradientLevelSpace}}
- =\bigl(\cos\like{GradientEigenphase}{\symglyph{GradientEigenphase}_1}\,\sym{Identity}
-       +\sin\like{GradientEigenphase}{\symglyph{GradientEigenphase}_1}\,\sym{GradientComplexStructure}\bigr)
-       \sym{GradientPhaseProjection}
- +\bigl(\cos\like{GradientEigenphase}{\symglyph{GradientEigenphase}_2}\,\sym{Identity}
-       +\sin\like{GradientEigenphase}{\symglyph{GradientEigenphase}_2}\,\sym{GradientComplexStructure}\bigr)
-       (\sym{Identity}-\sym{GradientPhaseProjection}).
-\]
+Each rotation phase $t\in(0,\sym{PiConstant})$ on this level satisfies
+$\sym{MatchingPhaseCost}'(t)=\sym{GradientLevel}$.
+The derivative $\sym{MatchingPhaseCost}'(t)=p(2\sin(t/2))^{p-1}\cos(t/2)$ rises
+and falls since $\sym{MatchingPhaseCost}''(t)$ has the sign of $(p-1)-\tan^2(t/2)$.
+Thus there are at most two phases. Let $\sym{GradientPhaseProjection}$ project
+orthogonally onto the rotation planes for one phase (take
+$\sym{GradientPhaseProjection}=\sym{ZeroOperator}$ for a single phase).
+On the summand for phase $\sym{GradientEigenphase}$, the complex structure is
+the quarter-turn and $\sym{Wcompetitor}=\cos\sym{GradientEigenphase}\,\sym{Identity}
++\sin\sym{GradientEigenphase}\,\sym{GradientComplexStructure}$.
+Thus $\sym{GradientPhaseProjection}\sym{GradientComplexStructure}
+=\sym{GradientComplexStructure}\sym{GradientPhaseProjection}$, and their
+common invariant subspaces are invariant under $\sym{Wcompetitor}$.
 
-In any nonzero common invariant subspace of these two projections and
-$\sym{GradientComplexStructure}$, the range of $\sym{MatchingSourceProjection}$
-is nonzero because $\sym{GradientComplexStructure}$ exchanges its kernel and
-range. Choose a unit eigenvector $\sym{MatchingProjectionEigenvector}$ of the
+In a nonzero remainder invariant under both projections and
+$\sym{GradientComplexStructure}$, the range of the restricted
+$\sym{MatchingSourceProjection}$ is nonzero. Indeed,
+$\sym{GradientComplexStructure}$ exchanges the kernel and range by the
+projection identity and $\sym{GradientComplexStructure}^{-1}=-\sym{GradientComplexStructure}$.
+Choose a unit eigenvector $\sym{MatchingProjectionEigenvector}$ of the
 self-adjoint compression of $\sym{GradientPhaseProjection}$ to that range.
-Then $\sym{MatchingSourceProjection}\sym{GradientPhaseProjection}\sym{MatchingProjectionEigenvector}$
-is a scalar multiple of $\sym{MatchingProjectionEigenvector}$. Both projections
-therefore preserve the span of $\sym{MatchingProjectionEigenvector}$ and
-$\sym{GradientPhaseProjection}\sym{MatchingProjectionEigenvector}$, since
-$\sym{MatchingProjectionEigenvector}$ lies in the range of $\sym{MatchingSourceProjection}$
-and $\sym{GradientPhaseProjection}^2=\sym{GradientPhaseProjection}$.
+Then
+\[
+ \sym{MatchingSourceProjection}\sym{MatchingProjectionEigenvector}
+ =\sym{MatchingProjectionEigenvector},\qquad
+ \sym{MatchingSourceProjection}\sym{GradientPhaseProjection}\sym{MatchingProjectionEigenvector}
+ =\sym{MatchingCompressionEigenvalue}\sym{MatchingProjectionEigenvector}.
+\]
+Set
+\[
+ \sym{MatchingInvariantSpan}=\operatorname{span}_{\sym{RealField}}
+ \{\sym{MatchingProjectionEigenvector},\sym{GradientPhaseProjection}\sym{MatchingProjectionEigenvector}\},
+ \qquad
+ \sym{MatchingBlock}=\sym{MatchingInvariantSpan}
+ +\sym{GradientComplexStructure}\sym{MatchingInvariantSpan}.
+\]
+The eigenvector equations and $\sym{GradientPhaseProjection}^2=\sym{GradientPhaseProjection}$
+give invariance of $\sym{MatchingInvariantSpan}$ under both projections.
+The identities for $\sym{GradientComplexStructure}$ give invariance of
+$\sym{MatchingBlock}$ under all three operators. Its dimension is at most four.
+The adjoint identities give invariance of the orthogonal complement in the
+remainder, so induction decomposes $\sym{GradientLevelSpace}$. On each block
+the source projection has equal range and kernel dimensions, giving at most
+two principal angles.
 
-Add this span to its image under $\sym{GradientComplexStructure}$ to obtain a
-nonzero block $\sym{MatchingBlock}$ of dimension at most four.
-The two projections preserve the image span since
-$\sym{GradientPhaseProjection}$ commutes with $\sym{GradientComplexStructure}$ and
-$\sym{MatchingSourceProjection}\sym{GradientComplexStructure}
-=\sym{GradientComplexStructure}(\sym{Identity}-\sym{MatchingSourceProjection})$.
-The sum is invariant under $\sym{GradientComplexStructure}$ since its square is
-$-\sym{Identity}$. The orthogonal complement within the current subspace is
-invariant under all three operators by self-adjointness of the projections
-and skew-adjointness of $\sym{GradientComplexStructure}$. Repeating on this
-complement decomposes $\sym{GradientLevelSpace}$.
+On $\ker\sym{SpectralGradient}$, the transporter is symmetric orthogonal
+because the phase derivative vanishes only at $0,\sym{PiConstant}$. The two-projection
+decomposition \citep{halmos1969two} for $\sym{MatchingSourceProjection}$
+and the projection onto the $-1$ eigenspace gives common invariant lines and
+planes for $\sym{MatchingSourceProjection}$ and $\sym{Wcompetitor}$. Replacing
+a $-1$ line by the identity preserves transport and lowers the cost by $2^p$.
+The remaining lines are fixed, and the planes have source rank one.
 
-On each block, $\sym{GradientComplexStructure}$ exchanges the range and kernel
-of the restricted source projection, so each has dimension at most two.
-The displayed formula for $\sym{Wcompetitor}$ shows that it preserves every
-block, and its restriction to each block is orthogonal. Thus the blocks are
-also invariant under the target projection
-$\sym{MatchingTargetProjection}
+Since $\sym{Wcompetitor}$ is orthogonal and preserves each block,
+$\sym{Wcompetitor}^T$ preserves it as well. Each block is therefore invariant
+under $\sym{MatchingTargetProjection}
 =\sym{Wcompetitor}\sym{MatchingSourceProjection}\sym{Wcompetitor}^T$.
-
-On $\ker\sym{SpectralGradient}$ the transporter is symmetric orthogonal,
-since the scalar derivative vanishes only at phases $0,\sym{PiConstant}$.
-Apply the two-projection decomposition
-\citep{halmos1969two}
-to $\sym{MatchingSourceProjection}$ and the projection onto its $-1$ eigenspace:
-this gives real lines and planes preserved by both projections and the
-transporter. Replacing a one-dimensional $-1$ block by $+1$ preserves the source and
-target and decreases the cost by $2^p$. Hence only fixed lines and planes
-with one source direction remain at a minimum.
 
 \emph{Step 4: Singleton and paired costs.}
 For a principal angle $\like{theta}{\symglyph{theta}_i}$, the least rotation cost
@@ -319,112 +323,70 @@ is $2\sym{MatchingPhaseCost}(\like{theta}{\symglyph{theta}_i})$.
 A planar reflection has eigenvalues $+1,-1$, hence displacement singular values $0,2$,
 so its cost is $2^p$. The minimum is $\like{SingletonPowerCost}{\symglyph{SingletonPowerCost}_i(p)}$.
 
-For two angles ordered as above, $0\le \sym{PairHalfDifference}\le \sym{PairMeanAngle}$ and $\sym{PairMeanAngle}+\sym{PairHalfDifference}\le\sym{PiConstant}/2$.
-In principal coordinates, choose the rotation
+On a two-angle block, a transporter of determinant $+1$ has eigenvalues
+$e^{\pm\mathrm{i}\sym{PairLargerRotationPhase}}$ and $e^{\pm\mathrm{i}\sym{PairSmallerRotationPhase}}$,
+where $0\le\sym{PairSmallerRotationPhase}\le\sym{PairLargerRotationPhase}\le\sym{PiConstant}$.
+Apply Qiu, Zhang, and Li's logarithmic-displacement theorem
+\citep[Theorem~6]{qiu2006grassmann} to the complexification, which has the
+same principal angles. For the direct rotation the absolute logarithmic
+phases are the two principal angles, each twice. The operator and trace
+norms of the logarithm therefore give
 \[
- \sym{PairDirectRotation}=\begin{pmatrix}\sym{PairCosineBlock}&-\sym{PairSineBlock}\\\sym{PairSineBlock}&\sym{PairCosineBlock}\end{pmatrix},\qquad
- \sym{PairCosineBlock}=\sym{DiagonalOperator}(\cos\like{theta}{\symglyph{theta}_i},
-                      \cos\like{theta}{\symglyph{theta}_j}),\quad
- \sym{PairSineBlock}=\sym{DiagonalOperator}(\sin\like{theta}{\symglyph{theta}_i},
-                      \sin\like{theta}{\symglyph{theta}_j}).
+ \sym{PairLargerRotationPhase}\ge\sym{PairMeanAngle}+\sym{PairHalfDifference},
+ \qquad
+ \sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}\ge2\sym{PairMeanAngle}.
 \]
-Every orthogonal transporter on this four-dimensional space has the form
-$\sym{PairDirectRotation}\sym{DiagonalOperator}(\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_0},\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_1})$ with $\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_0},\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_1}\in \sym{PlanarOrthogonalGroup}$:
-multiplying by $\sym{PairDirectRotation}^T$ gives an orthogonal map preserving the source
-and its complement.
-For determinant $+1$, the free factors are both rotations or both reflections.
-Write their rotation parameters as
-$\sym{PairRotationR}+\sym{PairRotationS}$ and
-$\sym{PairRotationR}-\sym{PairRotationS}$. Define $\sym{PairPhaseX},\sym{PairPhaseY}\in[0,\sym{PiConstant}]$ by
-\[
- \begin{array}{c|cc}
-  &\cos\sym{PairPhaseX}&\cos\sym{PairPhaseY}\\ \hline
-  \text{two rotations}
-    &\cos\sym{PairMeanAngle}\cos\sym{PairRotationS}
-    &\cos\sym{PairHalfDifference}\cos\sym{PairRotationR}\\
-  \text{two reflections}
-    &-\sin\sym{PairHalfDifference}\cos\sym{PairRotationR}
-    &\sin\sym{PairMeanAngle}\cos\sym{PairRotationS}
- \end{array}
-\]
-Each reflection factor is a planar rotation followed by
-$\sym{PairPlanarReflection}=\sym{DiagonalOperator}(1,-1)$.
-The cosine bounds imply
-\[
- \sym{PairMeanAngle}\le \sym{PairPhaseX}\le\sym{PiConstant}-\sym{PairMeanAngle},\qquad
- \sym{PairHalfDifference}\le \sym{PairPhaseY}\le\sym{PiConstant}-\sym{PairHalfDifference}.
-\]
-For reflections, the initial bounds are
-$\sym{PiConstant}/2-\sym{PairHalfDifference}\le\sym{PairPhaseX}\le\sym{PiConstant}/2+\sym{PairHalfDifference}$
-and $\sym{PiConstant}/2-\sym{PairMeanAngle}\le\sym{PairPhaseY}\le\sym{PiConstant}/2+\sym{PairMeanAngle}$;
-these lie in the displayed ranges because
-$\sym{PairMeanAngle}+\sym{PairHalfDifference}\le\sym{PiConstant}/2$.
+Take $\sym{PairPhaseParameter}=\max\{\sym{PairHalfDifference},\sym{PairMeanAngle}-\sym{PairSmallerRotationPhase}\}$.
+Then $\sym{PairPhaseParameter}\in[\sym{PairHalfDifference},\sym{PairMeanAngle}]$,
+$\sym{PairMeanAngle}+\sym{PairPhaseParameter}\le\sym{PairLargerRotationPhase}$, and
+$\sym{PairMeanAngle}-\sym{PairPhaseParameter}\le\sym{PairSmallerRotationPhase}$.
+Since $\sym{MatchingPhaseCost}$ is increasing on $[0,\sym{PiConstant}]$, the
+displacement cost is at least the paired cost in
+\cref{eq:matching-pair-power-cost}.
 
-To obtain the eigenphases, set
-$\sym{PairPhaseCosineX}=\cos\sym{PairPhaseX}$ and
-$\sym{PairPhaseCosineY}=\cos\sym{PairPhaseY}$. Block multiplication gives
-\begin{align*}
- \sym{TraceOperator}\sym{Wcompetitor}
-   &=4\sym{PairPhaseCosineX}\sym{PairPhaseCosineY},\\
- \sym{TraceOperator}(\sym{Wcompetitor}^2)
-   &=16\sym{PairPhaseCosineX}^2\sym{PairPhaseCosineY}^2
-     -8(\sym{PairPhaseCosineX}^2+\sym{PairPhaseCosineY}^2)+4.
-\end{align*}
-The coefficient of $z^2$ in the characteristic polynomial is
-$((\sym{TraceOperator}\sym{Wcompetitor})^2
-   -\sym{TraceOperator}(\sym{Wcompetitor}^2))/2$.
-Orthogonality and determinant one make this polynomial reciprocal, so
-\begin{align*}
- \det(z\sym{Identity}-\sym{Wcompetitor})
-   &=\prod_{\sym{PhaseSignChoice}=\pm1}
-       \bigl(z^2-2\cos(\sym{PairPhaseX}+\sym{PhaseSignChoice}\sym{PairPhaseY})z+1\bigr).
-\end{align*}
-Its roots are therefore
-$e^{\pm i(\sym{PairPhaseX}+\sym{PairPhaseY})},
- e^{\pm i(\sym{PairPhaseX}-\sym{PairPhaseY})}$.
-Folding their angles into $[0,\sym{PiConstant}]$ gives the displacement cost
+To attain the phase pair for any
+$\sym{PairPhaseParameter}\in[\sym{PairHalfDifference},\sym{PairMeanAngle}]$,
+identify the two principal planes with $\sym{ComplexField}^2$ and the source
+plane with $\sym{RealField}^2$. The realification of
 \[
- 2\bigl(\sym{MatchingPhaseCost}(\min\{\sym{PairPhaseX}+\sym{PairPhaseY},
-                            2\sym{PiConstant}-\sym{PairPhaseX}-\sym{PairPhaseY}\})
-       +\sym{MatchingPhaseCost}(|\sym{PairPhaseX}-\sym{PairPhaseY}|)\bigr).
+ \sym{PairComplexTransport}=
+ \sym{DiagonalOperator}\bigl(e^{\mathrm{i}\like{theta}{\symglyph{theta}_i}},
+                              e^{\mathrm{i}\like{theta}{\symglyph{theta}_j}}\bigr)
+ \sym{MatchingPlanarRotationGamma},
+ \qquad
+ \sym{PairAttainingAngle}=\arccos\bigl(\cos\sym{PairPhaseParameter}/\cos\sym{PairHalfDifference}\bigr),
 \]
-
-Replace $(\sym{PairPhaseX},\sym{PairPhaseY})$ by $(\sym{PiConstant}-\sym{PairPhaseX},\sym{PiConstant}-\sym{PairPhaseY})$ when $\sym{PairPhaseX}+\sym{PairPhaseY}>\sym{PiConstant}$ without
-changing this cost. We may therefore assume that $\sym{PairPhaseX}+\sym{PairPhaseY}\le\sym{PiConstant}$.
-Choose $\sym{PairPhaseParameter}=\max\{\sym{PairHalfDifference},\sym{PairMeanAngle}-|\sym{PairPhaseX}-\sym{PairPhaseY}|\}$.
-The identities $\sym{PairPhaseX}+\sym{PairPhaseY}+|\sym{PairPhaseX}-\sym{PairPhaseY}|=2\max\{\sym{PairPhaseX},\sym{PairPhaseY}\}\ge2\sym{PairMeanAngle}$ and $\sym{PairPhaseX}+\sym{PairPhaseY}\ge \sym{PairMeanAngle}+\sym{PairHalfDifference}$
-also give $\sym{PairMeanAngle}+\sym{PairPhaseParameter}\le \sym{PairPhaseX}+\sym{PairPhaseY}$. Thus
+is a positive-determinant transporter. The planar rotation preserves
+$\sym{RealField}^2$, and the diagonal factors then rotate its coordinate lines
+to the target. Its complex trace and determinant are
 \[
- \sym{PairHalfDifference}\le\sym{PairPhaseParameter}\le \sym{PairMeanAngle},\qquad
- \sym{PairMeanAngle}+\sym{PairPhaseParameter}\le \sym{PairPhaseX}+\sym{PairPhaseY},\qquad \sym{PairMeanAngle}-\sym{PairPhaseParameter}\le|\sym{PairPhaseX}-\sym{PairPhaseY}|.
+ \sym{TraceOperator}\sym{PairComplexTransport}
+   =2e^{\mathrm{i}\sym{PairMeanAngle}}\cos\sym{PairHalfDifference}\cos\sym{PairAttainingAngle},
+ \qquad
+ \det\sym{PairComplexTransport}=e^{2\mathrm{i}\sym{PairMeanAngle}}.
 \]
-Since $\sym{MatchingPhaseCost}$ is increasing on $[0,\sym{PiConstant}]$, this
-transporter costs at least
-$2\bigl(\sym{MatchingPhaseCost}(\sym{PairMeanAngle}+\sym{PairPhaseParameter})+
-        \sym{MatchingPhaseCost}(\sym{PairMeanAngle}-\sym{PairPhaseParameter})\bigr)$.
-The bound is attained for every $\sym{PairPhaseParameter}\in[\sym{PairHalfDifference},\sym{PairMeanAngle}]$: take
-$\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_0}=\like{PairFreeOrthogonal}{\symglyph{PairFreeOrthogonal}_1}=\sym{MatchingPlanarRotationGamma}$, where
-$\sym{PairAttainingAngle}=\arccos(\cos\sym{PairPhaseParameter}/\cos \sym{PairHalfDifference})$.
-The preceding phase equations give $\sym{PairPhaseX}=\sym{PairMeanAngle},\sym{PairPhaseY}=\sym{PairPhaseParameter}$.
-Thus $\like{PairPowerCost}{\symglyph{PairPowerCost}_{ij}(p)}$ in \cref{eq:matching-pair-power-cost} is the positive-determinant pair minimum.
+Hence the complex eigenphases are $\sym{PairMeanAngle}\pm\sym{PairPhaseParameter}$.
+In the realification each gives two equal displacement singular values.
+This attains the scalar cost at every point of the interval and proves that
+the positive-determinant minimum is the paired cost.
 
-For determinant $-1$, the eigenvalues are $+1,-1$ and a conjugate pair $e^{\pm it}$, with $0\le t\le\sym{PiConstant}$.
-One free planar factor is a rotation and the other a reflection, so
-the absolute trace is at most
-$|\cos\like{theta}{\symglyph{theta}_i}+\cos\like{theta}{\symglyph{theta}_j}|
- +|\cos\like{theta}{\symglyph{theta}_i}-\cos\like{theta}{\symglyph{theta}_j}|
- =2\cos\like{theta}{\symglyph{theta}_j}$; thus
-$|\sym{TraceOperator}\sym{Wcompetitor}|\le2\cos\like{theta}{\symglyph{theta}_j}$.
-Since this trace is $2\cos t$, the rotational phase satisfies
-$t\ge\like{theta}{\symglyph{theta}_j}$.
-Its least cost is therefore
-$2^p+2\sym{MatchingPhaseCost}(\like{theta}{\symglyph{theta}_j})$.
-It is attained by reflecting on the larger-angle plane and rotating
-on the smaller-angle plane.
-Taking $\sym{PairPhaseParameter}=\sym{PairHalfDifference}$ bounds the positive-determinant minimum by the cost
-of two rotations. Taking $\sym{PairPhaseParameter}=\sym{PairMeanAngle}$ bounds it by
-$2\sym{MatchingPhaseCost}(\like{theta}{\symglyph{theta}_i}+\like{theta}{\symglyph{theta}_j})
- \le2\cdot2^p$, the cost of two reflections.
+For determinant $-1$, the spectrum is $1,-1,e^{\pm\mathrm{i}t}$ for
+$0\le t\le\sym{PiConstant}$. Choose a unit source vector
+$\sym{NegativeTransportSourceVector}$ perpendicular to a $-1$ eigenvector.
+On this orthogonal complement the symmetric part of the transporter is
+bounded below by $\cos t$ times the identity. Since
+$\sym{Wcompetitor}\sym{NegativeTransportSourceVector}$ is a unit target vector,
+the largest principal cosine gives
+\[
+ \cos t\le
+ \langle\sym{NegativeTransportSourceVector},\sym{Wcompetitor}\sym{NegativeTransportSourceVector}\rangle
+ \le\cos\like{theta}{\symglyph{theta}_j}.
+\]
+Thus $t\ge\like{theta}{\symglyph{theta}_j}$, and the negative-determinant cost
+is at least $2^p+2\sym{MatchingPhaseCost}(\like{theta}{\symglyph{theta}_j})$.
+This is at least the sum of the singleton minima, attained by the direct sum
+of the two optimal singleton maps.
+
 The unrestricted four-dimensional minimum is therefore
 \[
  \min\{\like{PairPowerCost}{\symglyph{PairPowerCost}_{ij}(p)},\,
@@ -497,8 +459,11 @@ of $\sym{FeasibleTransport}$ and finiteness of the set of matchings.
 % SchattenRealDecomposition.lean / SchattenRealRestrictions.lean
 % (stationary blocks), SchattenRealMatchingWeights.lean / RealMatchingAttainment.lean
 % (matching and attainment), SchattenRealAngleCosts.lean (angle costs),
-% RealFourCoordinates.lean / RealFourPositive.lean / RealFourOptimization.lean
-% (all two-angle competitors and the scalar edge reduction).
+% RealFourOptimization.lean: four_positive_transport_angular_bounds proves the
+% four-dimensional inequalities used from Qiu--Zhang--Li via the phase rectangle.
+% RealFourPositive.lean verifies the complex two-by-two attaining calculation.
+% RealFourNegative.lean proves the phase bound by the trace of the negative class.
+% RealFourPhaseRectangle.lean verifies the scalar reduction from the two bounds.
 % The DavisKahan modules are under DavisKahan/FiniteDimensional/DirectRotation/.
 % See AUTHORING_NOTES.md for the mathematical and provenance evidence.
 

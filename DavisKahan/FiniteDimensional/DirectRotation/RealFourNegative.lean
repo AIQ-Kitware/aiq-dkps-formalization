@@ -125,9 +125,38 @@ theorem fourTransport_opposite_cost (t u a b e : ℝ)
   rw [Fintype.card_sum, Fintype.card_fin] at hcost
   exact hcost
 
+/-- The rotation phase in the determinant-negative class is at least the
+smaller principal angle. The other two eigenvalues contribute the chords
+zero and two, even when the rotation phase is an endpoint. -/
+theorem four_negative_transport_phase_bound
+    (t u : ℝ) (hu : 0 ≤ u) (hut : u ≤ t) (ht : t ≤ Real.pi / 2)
+    (W : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
+    (hW : W.transpose * W = 1) (hdet : W.det = -1)
+    (htrans : W * fourSourceProjection * W.transpose =
+      fourCSRotation ![t, u] * fourSourceProjection * (fourCSRotation ![t, u]).transpose) :
+    ∃ phase ∈ Set.Icc u Real.pi, ∀ rho,
+      fourDisplacementCost rho W = rho 0 + rho 2 + 2*rho (Real.sqrt (2-2*Real.cos phase)) := by
+  obtain ⟨a, b, e, f, he, hf, hform⟩ := exists_fourTransport_of_mem_fiber ![t, u] W hW htrans
+  have hef : e * f = -1 := by simpa only [hform, det_fourTransport] using hdet
+  have hf' : f = -e := by rcases he with rfl | rfl <;> linarith
+  subst f
+  let T := oppositeFourTrace t u a b e
+  have htrace : T ∈ Set.Icc (-2 * Real.cos u) (2 * Real.cos u) :=
+    oppositeFourTrace_mem t u a b e hu hut ht he
+  let phase := Real.arccos (T/2)
+  have hcos : Real.cos phase = T/2 := Real.cos_arccos
+    (by linarith [htrace.1, Real.cos_le_one u]) (by linarith [htrace.2, Real.cos_le_one u])
+  have heq : Real.arccos (Real.cos u) = u :=
+    Real.arccos_cos hu (by linarith [Real.pi_pos])
+  have hphase : u ≤ phase := by
+    rw [← heq]
+    exact Real.arccos_le_arccos (by linarith [htrace.2])
+  refine ⟨phase, ⟨hphase, Real.arccos_le_pi _⟩, fun rho => ?_⟩
+  rw [hform, fourTransport_opposite_cost t u a b e hu hut ht he rho, hcos,
+    show 2 * (T/2) = T by ring]
+
 /-- The sharp lower bound in the determinant-negative class compares with
-every ambient orthogonal transporter of this source and target. It is
-not restricted to prescribed principal-plane blocks. -/
+every ambient orthogonal transporter of this source and target. -/
 theorem four_negative_transport_cost_lower_bound
     (t u : ℝ) (hu : 0 ≤ u) (hut : u ≤ t) (ht : t ≤ Real.pi / 2)
     (rho : ℝ → ℝ) (hrho : MonotoneOn rho (Set.Icc 0 2)) (hzero : rho 0 = 0)
@@ -136,22 +165,16 @@ theorem four_negative_transport_cost_lower_bound
     (htrans : W * fourSourceProjection * W.transpose =
       fourCSRotation ![t, u] * fourSourceProjection * (fourCSRotation ![t, u]).transpose) :
     rho 2 + 2 * rho (Real.sqrt (2 - 2 * Real.cos u)) ≤ fourDisplacementCost rho W := by
-  obtain ⟨a, b, e, f, he, hf, hform⟩ := exists_fourTransport_of_mem_fiber ![t, u] W hW htrans
-  have hef : e * f = -1 := by simpa only [hform, det_fourTransport] using hdet
-  have hf' : f = -e := by rcases he with rfl | rfl <;> linarith
-  subst f
-  rw [hform, fourTransport_opposite_cost t u a b e hu hut ht he, hzero, zero_add]
-  have htrace := oppositeFourTrace_mem t u a b e hu hut ht he
-  have hTlo : -2 ≤ oppositeFourTrace t u a b e := by
-    nlinarith [htrace.1, Real.cos_le_one u]
-  have hlow : Real.sqrt (2 - 2 * Real.cos u) ≤
-      Real.sqrt (2 - oppositeFourTrace t u a b e) := Real.sqrt_le_sqrt (by linarith [htrace.2])
-  have hbound : Real.sqrt (2 - oppositeFourTrace t u a b e) ≤ 2 := by
-    have hsq := Real.sq_sqrt (show 0 ≤ 2 - oppositeFourTrace t u a b e by
-      nlinarith [htrace.2, Real.cos_le_one u])
-    nlinarith [Real.sqrt_nonneg (2 - oppositeFourTrace t u a b e)]
+  obtain ⟨phase, hphase, hcost⟩ := four_negative_transport_phase_bound t u hu hut ht W hW hdet htrans
+  have hlow : Real.sqrt (2 - 2 * Real.cos u) ≤ Real.sqrt (2 - 2 * Real.cos phase) := by
+    apply Real.sqrt_le_sqrt
+    linarith [Real.cos_le_cos_of_nonneg_of_le_pi hu hphase.2 hphase.1]
+  have hrad : 0 ≤ 2 - 2 * Real.cos phase := by linarith [Real.cos_le_one phase]
+  have hbound : Real.sqrt (2 - 2 * Real.cos phase) ≤ 2 := by
+    nlinarith [Real.sq_sqrt hrad, Real.sqrt_nonneg (2 - 2 * Real.cos phase), Real.neg_one_le_cos phase]
   have hp := hrho ⟨Real.sqrt_nonneg _, hlow.trans hbound⟩
     ⟨Real.sqrt_nonneg _, hbound⟩ hlow
+  rw [hcost rho, hzero]
   linarith
 
 /-- Reflection on the larger-angle principal plane, with canonical rotation

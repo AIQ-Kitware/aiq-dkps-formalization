@@ -70,3 +70,272 @@ ID & Result \\
 \bottomrule
 \end{longtable}
 
+% Source table and row-by-row evidence: ../dk_formalization_journal/appendices.tex
+% and ../dk_formalization_journal/research/TABLE4_LEAN_AUDIT.md.
+\subsection{Hypotheses and conclusions}
+\label{app:dk-result-summaries}
+
+\Cref{tab:dk-result-summaries} uses the IDs of \cref{tab:dk-full-inventory}
+\citep[Sections~2--8]{davis1970rotation}. Hilbert spaces are separable and
+real or complex unless specified otherwise. Each displayed value of the
+unitarily invariant norm $\sym{NormN}$ requires membership in its domain.
+The operator and Hilbert--Schmidt norms are $\dkOperatorNorm{\cdot}$
+and $\dkHilbertSchmidtNorm{\cdot}$. Self-adjoint operators may be unbounded. Identities hold on the stated
+domains, with bounded extensions of residuals or right-hand sides in norm
+estimates. The ambient tangent bound requires
+$\dkOperatorNorm{\sym{Psource}-\sym{Qtarget}}<1$ for the tangent to be bounded.
+
+In the geometric rows, $\sym{Psource},\sym{Qtarget}$ are orthogonal projections,
+$\sym{SourceDirectRotation}$ is a direct rotation, and an orthogonal or
+unitary transporter $\sym{Wcompetitor}$ satisfies
+$\sym{Wcompetitor}\sym{Psource}\sym{Wcompetitor}^*=\sym{Qtarget}$.
+The crossed defects are
+\[
+ \sym{CrossedSourceDefect}=\DKRange(\sym{Psource})\cap\DKKernel(\sym{Qtarget}),\qquad
+ \sym{CrossedTargetDefect}=\DKKernel(\sym{Psource})\cap\DKRange(\sym{Qtarget}).
+\]
+Acuteness means both defects vanish. From \dkResultID{DK-3.3-prop} onward,
+the geometric and displacement rows assume matching range and kernel
+dimensions and
+$\sym{DimensionOperator}\sym{CrossedSourceDefect}=\sym{DimensionOperator}\sym{CrossedTargetDefect}$.
+The displacement rows also assume that
+$(\sym{Identity}-\sym{Qtarget})|_{\DKRange(\sym{Psource})}$ is compact.
+The angle operators $\sym{Theta0},\sym{Theta1}$ act on source and complementary
+coordinates. Their direct sum is $\sym{Theta}$, and
+$\like{theta}{\symglyph{theta}_j}$ are the ordered principal angles.
+The positive diagonal blocks of $\sym{SourceDirectRotation}$ are
+$\sym{SourceCosineBlock},\sym{ComplementCosineBlock}$, and
+$\sym{SourceDirectRotation}=e^{\sym{AngleGenerator}\sym{Theta}}$ for the skew
+angle generator $\sym{AngleGenerator}$. Spectral half-plane conditions for
+real orthogonal maps refer to their complexifications.
+
+In the perturbation rows, $\sym{ReferenceBlock0},\sym{ReferenceBlock1}$ are
+reducing blocks of the reference operator $\sym{A}$,
+$\sym{Lambda0},\sym{Lambda1}$ are exact blocks of
+$\sym{Acurrent}=\sym{A}+\sym{H}$, and $\sym{H0},\sym{H1}$ are the diagonal
+perturbation blocks. The self-adjoint trial operator $\sym{TrialOperator}$ can equal
+$\sym{ReferenceBlock0}$ in reference-source coordinates. The target coordinate
+map $\sym{F0}$ is isometric. The trial map $\sym{E0}$ is isometric except where
+a lower frame bound is specified. The residual is
+$\sym{R}=\sym{Acurrent}\sym{E0}-\sym{E0}\sym{TrialOperator}$.
+The exact frames have orthogonal ranges spanning the ambient space.
+Reducing projections preserve operator domains.
+
+For $\sym{delta}>0$, $\sym{IntervalSeparation}_{\sym{delta}}$ denotes
+the interval/exterior separation of \cref{sec:gap-geometry}.
+The predicate $\sym{OrderedSeparation}_{\sym{delta}}$ puts the first spectrum in
+$(-\infty,\sym{alphaEndpoint}]$ and the second in
+$[\sym{alphaEndpoint}+\sym{delta},\infty)$ for some real $\sym{alphaEndpoint}$.
+The predicate $\sym{SineGap}$ allows either separation in either order.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\defaultaddspace}{3pt}
+\setlength{\LTpre}{6pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.225\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.435\linewidth-4\tabcolsep\relax}@{}}
+\caption{Hypotheses and main conclusions of the \DKResultCount{} Davis--Kahan results.}
+\label{tab:dk-result-summaries}\\
+\toprule
+\textbf{ID} & \textbf{Hypotheses} & \textbf{Conclusion}\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Hypotheses and conclusions (continued)}}\\[2pt]
+\toprule
+\textbf{ID} & \textbf{Hypotheses} & \textbf{Conclusion}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\textit{Continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{Headline perturbation bounds}}\\*\addlinespace[3pt]
+\dkResultID{S2-sin-theta} &
+ $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$. &
+ $\sym{delta}\sym{NormN}(\sin\sym{Theta0})\le\sym{NormN}(\sym{R})$.\\\addlinespace
+\dkResultID{S2-tan-theta} &
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$ and the
+ Rayleigh--Ritz condition $\sym{H0}=0$. &
+ $\sym{delta}\sym{NormN}(\tan\sym{Theta0})\le\sym{NormN}(\sym{R})$ and
+ $\sym{delta}\sym{NormN}(\tan\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
+\dkResultID{S2-sin-two-theta} &
+ $\sym{A},\sym{Acurrent}$ have a common domain.
+ $\sym{SpectrumSymbol}(\sym{Lambda0})\subset[\sym{betaEndpoint},\sym{alphaEndpoint}]$ and
+ $\sym{SpectrumSymbol}(\sym{Lambda1})$ outside
+ $(\sym{betaEndpoint}-\sym{delta},\sym{alphaEndpoint}+\sym{delta})$. &
+ $\sym{delta}\sym{NormN}(\sin(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$ and
+ $\sym{delta}\sym{NormN}(\sin(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace
+\dkResultID{S2-tan-two-theta} &
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{ReferenceBlock1})$ and
+ bounded $\sym{H}$, $\sym{H0}=\sym{H1}=0$. &
+ $\sym{delta}\sym{NormN}(\tan(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$ and
+ $\sym{delta}\sym{NormN}(\tan(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace[5pt]
+\multicolumn{3}{@{}l}{\textbf{Two subspaces and direct rotations}}\\*\addlinespace[3pt]
+\dkResultID{DK-3.1-prop} &
+ $\sym{CrossedSourceDefect}=\sym{CrossedTargetDefect}=\{\sym{ZeroVector}\}$. &
+ A unique direct rotation exists. Positive diagonal blocks characterize it
+ among transporters.\\\addlinespace
+\dkResultID{DK-3.2-prop} &
+ General pair of projections. &
+ A direct rotation exists iff $\sym{DimensionOperator} \sym{CrossedSourceDefect}=\sym{DimensionOperator} \sym{CrossedTargetDefect}$.
+ On $\sym{CrossedSourceDefect}\oplus \sym{CrossedTargetDefect}$, $\sym{SourceDirectRotation}^2=-\sym{Identity}$. The rotation need not be unique.\\\addlinespace
+\dkResultID{DK-3.3-prop} &
+ A direct rotation $\sym{SourceDirectRotation}$. For the converse, a unitary
+ square root with spectrum in the closed right half-plane that maps
+ $\sym{CrossedSourceDefect}$ onto $\sym{CrossedTargetDefect}$. &
+ $\sym{SourceDirectRotation}^2=(2\sym{Qtarget}-\sym{Identity})(2\sym{Psource}-\sym{Identity})$,
+ and its spectrum lies in the closed right half-plane.
+ Conversely, such a square root is a direct rotation.\\\addlinespace
+\dkResultID{DK-3.4-prop} &
+ $\sym{SourceCosineBlock}^2\ge\tfrac12 \sym{Identity}$ and
+ $\sym{ReflectedTargetProjection}=(2\sym{Psource}-\sym{Identity})\sym{Qtarget}(2\sym{Psource}-\sym{Identity})$. &
+ $\sym{SourceDirectRotation}^2$ is a direct rotation from
+ $\DKRange(\sym{ReflectedTargetProjection})$ to $\DKRange(\sym{Qtarget})$.\\\addlinespace
+\dkResultID{DK-3.1-thm} &
+ Matching dimensions as above and angle operators
+ $0\le\sym{Theta0},\sym{Theta1}\le\sym{PiConstant}/2$. &
+ The four intersection dimensions and the generic angle's spectral
+ multiplicity completely classify pairs up to isometric equivalence.
+ Any angle data with matching nonzero multiplicities
+ and the prescribed total dimension are realizable.\\\addlinespace
+\dkResultID{DK-3.1-cor} &
+ Classification hypotheses and compactness of
+ $\sym{Psource}(\sym{Identity}-\sym{Qtarget})\sym{Psource}$. &
+ The angle eigenvalues and their multiplicities give the classification. Here
+ $\like{theta}{\symglyph{theta}_j}\downarrow0$. The two angle operators may have different
+ zero multiplicities.\\\addlinespace
+\dkResultID{DK-3.5-prop} &
+ A direct rotation and its angle operator $\sym{Theta}$. The maximal
+ eigenspace characterization assumes the acute case. &
+ $\sym{Theta}$ commutes with $\sym{Psource},\sym{Qtarget},\sym{AngleGenerator},
+ \sym{SourceDirectRotation}$. If $\sym{AngleEigenvector}\ne\sym{ZeroVector}$ and
+ $\sym{Theta}\sym{AngleEigenvector}=\sym{theta}\sym{AngleEigenvector}$, then
+ $\angle(\sym{AngleEigenvector},\sym{SourceDirectRotation}\sym{AngleEigenvector})=\sym{theta}$.
+ In the acute case these eigenspaces are the unique maximal reducing
+ subspaces of the prescribed angle.\\\addlinespace
+\dkResultID{DK-3.2-cor} &
+ Interchange $\sym{Psource}$ and $\sym{Qtarget}$. &
+ $\sym{Theta}$ is unchanged, $\sym{AngleGenerator}$ changes to $-\sym{AngleGenerator}$, and the corresponding
+ direct rotation becomes $\sym{SourceDirectRotation}^*$.\\\addlinespace[5pt]
+\multicolumn{3}{@{}l}{\textbf{Displacement extremality}}\\*\addlinespace[3pt]
+\dkResultID{DK-4.1-prop} &
+ Compact angle data and an arbitrary transporter $\sym{Wcompetitor}$. &
+ For the positive principal angles, there are orthonormal
+ $\sym{SourceBasisVector}\in\DKRange(\sym{Psource})$ with
+ $\angle(\sym{SourceBasisVector},\sym{Wcompetitor}\sym{SourceBasisVector})\ge\like{theta}{\symglyph{theta}_j}$.
+ Each singular value of restricted displacement is minimized by
+ $\sym{SourceDirectRotation}$, with value $2\sin(\like{theta}{\symglyph{theta}_j}/2)$.\\\addlinespace
+\dkResultID{DK-4.1-cor} &
+ Same displacement setting. &
+ $\sym{NormN}((\sym{Identity}-\sym{SourceDirectRotation})\sym{Psource})
+ \le\sym{NormN}((\sym{Identity}-\sym{Wcompetitor})\sym{Psource})$.\\\addlinespace
+\dkResultID{DK-4.2-prop} &
+ Any orthonormal basis $(\sym{SourceBasisVector})$ of $\DKRange(\sym{Psource})$
+ and any transporter $\sym{Wcompetitor}$. &
+ $\sum_j\sin^2\angle(\sym{SourceBasisVector},\sym{Wcompetitor}\sym{SourceBasisVector})
+ \ge\sum_j\sin^2\like{theta}{\symglyph{theta}_j}$, including an infinite right-hand side.\\\addlinespace
+\dkResultID{DK-4.3-prop} &
+ In the same displacement setting, put
+ $\sym{SquaredDisplacement}(\sym{Wcompetitor})=(\sym{Identity}-\sym{Wcompetitor})^*(\sym{Identity}-\sym{Wcompetitor})$. &
+ $\sym{NormN}(\sym{SquaredDisplacement}(\sym{SourceDirectRotation}))
+ \le\sym{NormN}(\sym{SquaredDisplacement}(\sym{Wcompetitor}))$.\\\addlinespace
+\dkResultID{DK-4.4-prop} &
+ Real space with largest principal angle at most $\sym{PiConstant}/3$. &
+ The printed assertion that $\sym{SourceDirectRotation}$ minimizes
+ every $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$ is false.
+ A real four-dimensional trace-norm counterexample is given in
+ \cref{sec:prop44}, which also states the Q-norm repair.\\\addlinespace[5pt]
+\multicolumn{3}{@{}l}{\textbf{Sylvester estimates and spectral cutoffs}}\\*\addlinespace[3pt]
+\dkResultID{DK-5.1-thm} &
+ Banach spaces with bounded $\sym{SylvesterRight},\sym{X},\sym{SylvesterRHS}$ and
+ $\sym{SylvesterLeft}\sym{X}-\sym{X}\sym{SylvesterRight}=\sym{SylvesterRHS}$.
+ $\dkOperatorNorm{\sym{SylvesterRight}}\le a$ and
+ $\dkOperatorNorm{\sym{SylvesterLeft}^{-1}}\le(a+\sym{delta})^{-1}$ for $a\ge0$.
+ If $\sym{SylvesterLeft}$ is unbounded, it is closed and densely defined with bounded inverse.
+ The map norm is compatible with these operator norms. &
+ The compatible map norm of $\sym{SylvesterRHS}$ is at least $\sym{delta}$ times that of $\sym{X}$.
+ The coefficient hypotheses may be interchanged.\\\addlinespace
+\dkResultID{DK-5.2-thm} &
+ Self-adjoint coefficients satisfy
+ $\sym{SylvesterLeft}\ge(\sym{SylvesterGapThreshold}+\sym{delta})\sym{Identity}$ and
+ $\sym{SylvesterRight}\le\sym{SylvesterGapThreshold}\sym{Identity}$.
+ The maps $\sym{X},\sym{SylvesterRHS}$ are bounded,
+ $\sym{X}\DKDom(\sym{SylvesterRight})\subset\DKDom(\sym{SylvesterLeft})$ and
+ $\sym{SylvesterLeft}\sym{X}-\sym{X}\sym{SylvesterRight}=\sym{SylvesterRHS}$ on $\DKDom(\sym{SylvesterRight})$. &
+ $\sym{delta}\sym{NormN}(\sym{X})\le\sym{NormN}(\sym{SylvesterRHS})$,
+ including unbounded coefficients.\\\addlinespace
+\dkResultID{DK-5.1-lem} &
+ Orthogonal projections $\sym{StrongApproxProjection}\to \sym{Identity}$ strongly and bounded $\sym{GenericBoundedOperator}$. &
+ $\sym{ApproximationNumber}(\sym{GenericBoundedOperator}\sym{StrongApproxProjection})\to \sym{ApproximationNumber}(\sym{GenericBoundedOperator})$ for each $j$.\\\addlinespace[5pt]
+\multicolumn{3}{@{}l}{\textbf{Generalized single-angle bounds}}\\*\addlinespace[3pt]
+\dkResultID{DK-6.1-lem} &
+ Each diagonal block of the first operator is dominated by the corresponding
+ block of the second in every $\sym{NormN}$. &
+ The same domination holds for the block-diagonal sums.
+ The converse holds if the two blocks within each operator have identical
+ singular values, counting multiplicity.\\\addlinespace
+\dkResultID{DK-6.2-lem} &
+ Orthogonal projections $\sym{PinchingProjectionOne},\sym{PinchingProjectionTwo}$ and bounded $\sym{GenericBoundedOperator}$. &
+ $\sym{NormN}(\sym{PinchingProjectionOne}\sym{GenericBoundedOperator}\sym{PinchingProjectionTwo}+
+ (\sym{Identity}-\sym{PinchingProjectionOne})\sym{GenericBoundedOperator}(\sym{Identity}-\sym{PinchingProjectionTwo}))\le\sym{NormN}(\sym{GenericBoundedOperator})$.\\\addlinespace
+\dkResultID{DK-6.1-prop} &
+ $\sym{A},\sym{Acurrent}$ have a common domain and bounded difference
+ $\sym{H}$. Both gaps $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ and
+ $\sym{SineGap}(\sym{ReferenceBlock1},\sym{Lambda0})$ hold. &
+ $\sym{delta}\sym{NormN}(\sin\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
+\dkResultID{DK-6.1-thm} &
+ $\sym{E0}^*\sym{E0}\ge\sym{FrameLowerBoundEpsilon}^2\sym{Identity}$, $\sym{FrameLowerBoundEpsilon}>0$ and
+ $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$.
+ Source and target dimensions may differ. &
+ $\sym{delta}\sym{FrameLowerBoundEpsilon}\sym{NormN}(\sin\sym{Theta0})
+ \le\sym{NormN}(\sym{R})$.
+ The directed sine has the singular values of
+ $\sym{Psource}(\sym{Identity}-\sym{Qtarget})$.\\\addlinespace
+\dkResultID{DK-6.2-thm} &
+ The same lower-frame condition and the pairwise gap
+ $\sym{SpectralDistanceOperator}(\sym{SpectrumSymbol}(\sym{TrialOperator}),\sym{SpectrumSymbol}(\sym{Lambda1}))
+ \ge\sym{delta}$. &
+ $\sym{delta}\sym{FrameLowerBoundEpsilon}\dkHilbertSchmidtNorm{\sin\sym{Theta0}}
+ \le\dkHilbertSchmidtNorm{\sym{R}}$.
+ If $\sym{R}$ has finite rank, also
+ $\sym{delta}\sym{FrameLowerBoundEpsilon}\dkOperatorNorm{\sin\sym{Theta0}}
+ \le\dkOperatorNorm{\sym{R}}\sqrt{\sym{RankOperator}\sym{R}}$.\\\addlinespace
+\dkResultID{DK-6.3-thm} &
+ Isometric Rayleigh--Ritz trial data and
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$.
+ The source dimension may be smaller than the target dimension. &
+ $\sym{delta}\sym{NormN}(\tan\sym{Theta0})
+ \le\sym{NormN}(\sym{R})$.\\\addlinespace
+\dkResultID{DK-6.3-lem} &
+ Bounded $\sym{GenericBoundedOperator}$ and projections $\sym{CompressionProjectionImage},\sym{CompressionProjectionInput}$ of rank at most $n\ge1$.
+ $\sym{GenericBoundedOperator}\sym{CompressionProjectionInput}=\sym{CompressionProjectionImage}\sym{GenericBoundedOperator}\sym{CompressionProjectionInput}$ and
+ $\sum_{j\le n}\sym{ApproximationNumber}(\sym{GenericBoundedOperator}\sym{CompressionProjectionInput})^2$\newline
+ ${}>\sum_{j\le n}\sym{ApproximationNumber}(\sym{GenericBoundedOperator})^2-\sym{CompressionTolerance}^2$, $\sym{CompressionTolerance}>0$. &
+ $\dkOperatorNorm{\sym{CompressionProjectionImage}\sym{GenericBoundedOperator}(\sym{Identity}-\sym{CompressionProjectionInput})}<\sym{CompressionTolerance}$.\\\addlinespace[5pt]
+\multicolumn{3}{@{}l}{\textbf{Spectral selection and repulsion}}\\*\addlinespace[3pt]
+\dkResultID{DK-8.1-thm} &
+ Ordered reference gap
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{ReferenceBlock0},\sym{ReferenceBlock1})$ with endpoint $\sym{alphaEndpoint}$ and
+ bounded $\sym{H}$, $\sym{H0}=\sym{H1}=0$.
+ For the equivalence, $\sym{DimensionOperator}\sym{CrossedSourceDefect}=\sym{DimensionOperator}\sym{CrossedTargetDefect}$. &
+ For a chosen reducing target,
+ $\sym{Theta}\le\sym{PiConstant}/4$ iff
+ $\sym{Lambda0}\le\sym{alphaEndpoint} \sym{Identity}$ and
+ $\sym{Lambda1}\ge(\sym{alphaEndpoint}+\sym{delta})\sym{Identity}$. Such a reducing target exists.
+ With exact frames obtained by applying $\sym{SourceDirectRotation}$ to the reference frames,
+ $\sym{ReferenceBlock1}-\sym{alphaEndpoint} \sym{Identity}\le\sym{ComplementCosineBlock}(\sym{Lambda1}-\sym{alphaEndpoint} \sym{Identity})\sym{ComplementCosineBlock}$,
+ as quadratic forms, with the lower-block analogue.
+ In finite dimensions there are eigenvalue and symmetric-gauge
+ repulsion inequalities.\\\addlinespace
+\dkResultID{DK-8.2-thm} &
+ Double-angle sine hypotheses and $\sym{DimensionOperator}\sym{CrossedSourceDefect}=\sym{DimensionOperator}\sym{CrossedTargetDefect}$. Either bounded $\sym{H}$ with
+ $\dkOperatorNorm{\sym{H}}<\sym{delta}/2$, or bounded
+ $\sym{R}$ with $\dkOperatorNorm{\sym{R}}<\sym{delta}/2$. Also
+ $\sym{SpectrumSymbol}(\sym{ReferenceBlock0})\subset
+ [\sym{betaEndpoint}-\sym{delta}/2,\sym{alphaEndpoint}+\sym{delta}/2]$. &
+ The corresponding ambient or directed double-angle sine bound holds
+ on the branch with angles strictly below $\sym{PiConstant}/4$.\\
+\end{longtable}
+\endgroup

@@ -371,6 +371,7 @@
   {CrossedSourceDefect}{D_0}{fg}{glossary}{Source directions perpendicular to the target subspace.}{linear-subspace}
 \dkDeclareSymbol[Right-angle target defect D_1 = kernel(P) intersect range(Q). These are target vectors orthogonal to the source. Equality of its Hilbert dimension with that of D_0 is assumed for the full-angle conclusion of Theorem 8.2.]
   {CrossedTargetDefect}{D_1}{fg}{glossary}{Target directions perpendicular to the source subspace.}{linear-subspace}
+\dkDeclareSymbol{SourceCosineBlock}{\bm{C}_0}{anglecos}{local}{Positive diagonal block of the direct rotation on the source subspace.}{self-adjoint-operator}
 \dkDeclareSymbol[Positive complementary cosine block C_1 = cos(Theta_1). The reference complement is identified with the perturbed complement by the direct rotation D, so A_1 and Lambda_1 act on common coordinates. Theorem 8.1 compares A_1 - alpha I with C_1 (Lambda_1 - alpha I) C_1 as quadratic forms.]
   {ComplementCosineBlock}{\bm{C}_1}{anglecos}{local}{Cosine of the complementary angle block in the spectral-repulsion inequality.}{self-adjoint-operator}
 \dkDeclareSymbol[Scalar sine of a principal angle. For a unit principal trial vector v and exact wanted projection P_ex, sin(theta) = ||(I - P_ex)v||. In Figure 1 it is the length of the pink leg S(1).]
@@ -379,7 +380,7 @@
   {sinTheta0}{\sin\symglyph{Theta0}}{sineoperator}{glossary}{Positive sine operator on trial coordinates; the modulus of the rectangular complementary error.}{angle-operator}
 \dkDeclareSymbol[Rectangular complementary error S = (I - P_ex) E_0 from the trial-coordinate Hilbert space (calligraphic F) into the ambient Hilbert space (calligraphic H). Its modulus |S| = sqrt(S* S) equals the positive sine operator sin(Theta_0).]
   {S}{\bm{S}}{sineblock}{glossary}{Rectangular complementary error: the trial frame projected onto the unwanted exact subspace.}{linear-operator}
-\dkDeclareSymbol[Complementary-coordinate map X = F_1* E_0 from trial coordinates (calligraphic F) to complementary exact coordinates (calligraphic G). It satisfies Lambda_1 X - X A_trial = F_1* R on domain(A_trial). Its nonzero singular values agree with those of S.]
+\dkDeclareSymbol[Solution X to the Sylvester equation B X - X C = Y. For the sine bound, X = F_1* E_0 maps trial coordinates to complementary exact coordinates and satisfies Lambda_1 X - X A_trial = F_1* R on domain(A_trial). Its nonzero singular values then agree with those of S.]
   {X}{\bm{X}}{sylvester}{glossary}{Solution of the Sylvester equation; for the sine bound, the trial frame in unwanted exact coordinates.}{linear-operator}
 \dkDeclareSymbol{alphaAngle}{\alpha}{anglemax}{local}{Largest principal angle.}{angle}
 \dkDeclareSymbol[Scalar c = cos(theta) in the counterexample. In the general two-projection decomposition, the same role denotes a positive cosine operator C; the cosine and sine blocks commute and satisfy C squared + S squared = I.]
@@ -483,42 +484,26 @@
   {MatchingPowerCost}{C_p}{fg}{local}{Total paired and singleton power cost of a matching.}{scalar-cost}
 \dkDeclareSymbol[Invariant orthogonal block V_a preserved by the source projection, target projection, and minimizing transporter. The displacement cost adds over these blocks, and their principal-angle lists combine into the original list.]
   {MatchingBlock}{V_a}{fg}{local}{Simultaneous invariant block in the matching proof.}{linear-subspace}
+\dkDeclareSymbol{MatchingInvariantSpan}{L_0}{fg}{local}{Real span of the compression eigenvector and its image under the phase projection.}{linear-subspace}
+\dkDeclareSymbol{MatchingCompressionEigenvalue}{\mu}{fg}{local}{Eigenvalue of the phase projection compressed to the range of the source projection in the current remainder.}{scalar}
 \dkDeclareSymbol[Gradient-level space V_g: the eigenspace of -G squared for a positive eigenvalue g squared. It is preserved by G, W, and the source reflection J_src. Multiplication by i on it is G/g.]
   {GradientLevelSpace}{V_g}{fg}{local}{Positive gradient-level eigenspace.}{linear-subspace}
 \dkDeclareSymbol[Eigenphase varphi of W on V_g viewed as a complex space with multiplication by i = G/g. It lies between zero and pi and satisfies f_p prime(varphi) = g. There are at most two such phases.]
   {GradientEigenphase}{\varphi}{fg}{local}{One of the at most two phases at a positive gradient level.}{angle}
-\dkDeclareSymbol[Orthogonal projection E onto the sum of the rotation planes of the first phase in a positive gradient-level space. It commutes with the complex structure G/g.]
-  {GradientPhaseProjection}{\bm{E}}{fg}{local}{Projection onto the first phase space in a gradient-level space.}{orthogonal-projection}
+\dkDeclareSymbol[Orthogonal projection E onto the rotation planes of one phase in a positive gradient-level space. With one phase take E equal to zero. It commutes with the complex structure G/g.]
+  {GradientPhaseProjection}{\bm{E}}{fg}{local}{Phase projection on a positive gradient level.}{orthogonal-projection}
 \dkDeclareSymbol[Pair mean angle h = (theta_i + theta_j)/2. Together with d = (theta_i - theta_j)/2 after ordering theta_i >= theta_j, it parametrizes the two-angle block cost.]
   {PairMeanAngle}{h}{fg}{local}{Mean of the two ordered principal angles.}{angle}
 \dkDeclareSymbol[Pair half-difference d = (theta_i - theta_j)/2 after ordering theta_i >= theta_j. It satisfies 0 <= d <= h and h+d <= pi/2.]
   {PairHalfDifference}{d}{fg}{local}{Half the difference of the two ordered principal angles.}{angle}
 \dkDeclareSymbol[Scalar pair parameter tau in the closed interval from d to h. The paired power cost is the minimum of 2(f_p(h+tau) + f_p(h-tau)) over this interval. At p=1 a minimum is attained at tau=h.]
   {PairPhaseParameter}{\tau}{fg}{local}{Scalar parameter in the two-angle power-cost minimum.}{scalar}
-\dkDeclareSymbol[Attaining rotation angle gamma = arccos(cos(tau)/cos(d)). Choosing U_0 = U_1 = R_gamma realizes phase parameters x=h and y=tau in the four-dimensional block.]
+\dkDeclareSymbol[Attaining rotation angle gamma = arccos(cos(tau)/cos(d)). The complex two-by-two construction realizes phases h plus and minus tau.]
   {PairAttainingAngle}{\gamma}{fg}{local}{Rotation angle realizing a chosen scalar pair parameter.}{angle}
-\dkDeclareSymbol[Four-dimensional direct rotation D = ((C,-S),(S,C)) in source and complementary principal coordinates, with C the diagonal principal cosines and S the diagonal principal sines. Every transporter on this block is D diag(U_0,U_1).]
-  {PairDirectRotation}{\bm{D}}{fg}{local}{Direct rotation on the two principal planes.}{unitary-operator}
-\dkDeclareSymbol[Diagonal cosine block C = diag(cos(theta_i), cos(theta_j)) in the four-dimensional direct rotation D. This matrix differs from the scalar displacement cost C(M).]
-  {PairCosineBlock}{\bm{C}}{fg}{local}{Diagonal principal-cosine block.}{matrix}
-\dkDeclareSymbol[Diagonal sine block S = diag(sin(theta_i), sin(theta_j)) in the four-dimensional direct rotation D. This matrix is local to the matching proof.]
-  {PairSineBlock}{\bm{S}}{fg}{local}{Diagonal principal-sine block.}{matrix}
-\dkDeclareSymbol[Free planar orthogonal matrices U_0 and U_1 acting on the two-dimensional source and its two-dimensional complement, respectively. Multiplying D by diag(U_0,U_1) parametrizes every transporter on this four-dimensional block.]
-  {PairFreeOrthogonal}{\bm{U}}{fg}{local}{Free source or complementary planar orthogonal factor.}{unitary-operator}
-\dkDeclareSymbol[Phase parameter x in the closed interval from h to pi-h for a positive-determinant four-dimensional transporter. Its eigenvalues are exp(plus or minus i(x+y)) and exp(plus or minus i(x-y)).]
-  {PairPhaseX}{x}{fg}{local}{First phase parameter of a four-dimensional transporter.}{angle}
-\dkDeclareSymbol[Phase parameter y in the closed interval from d to pi-d for a positive-determinant four-dimensional transporter. Together with x it gives rotational phases x+y and x-y, folded into the closed interval from zero to pi for the displacement cost.]
-  {PairPhaseY}{y}{fg}{local}{Second phase parameter of a four-dimensional transporter.}{angle}
-\dkDeclareSymbol[Scalar a = cos(x) in the four-dimensional phase calculation. Together with b = cos(y), it expresses the trace as 4ab and determines the reciprocal characteristic polynomial.]
-  {PairPhaseCosineX}{a}{fg}{local}{Cosine of the first phase parameter in the trace calculation.}{scalar}
-\dkDeclareSymbol[Scalar b = cos(y) in the four-dimensional phase calculation, paired with a = cos(x). These scalars are local to the characteristic-polynomial calculation.]
-  {PairPhaseCosineY}{b}{fg}{local}{Cosine of the second phase parameter in the trace calculation.}{scalar}
-\dkDeclareSymbol[Rotation parameter r: the two free orthogonal factors use planar rotation angles r+s and r-s. It appears in cos(y) = cos(d) cos(r) for two rotations.]
-  {PairRotationR}{r}{fg}{local}{Half the sum of the two free planar rotation angles.}{angle}
-\dkDeclareSymbol[Rotation parameter s: the two free orthogonal factors use planar rotation angles r+s and r-s. It appears in cos(x) = cos(h) cos(s) for two rotations. This scalar differs from the singular values and singleton costs.]
-  {PairRotationS}{s}{fg}{local}{Half the difference of the two free planar rotation angles.}{angle}
-\dkDeclareSymbol[Planar reflection J_2 = diag(1,-1). Every two-dimensional orthogonal matrix of determinant -1 can be written as a planar rotation times J_2.]
-  {PairPlanarReflection}{\bm{J}_2}{fg}{local}{Fixed planar reflection used to parametrize determinant -1 factors.}{unitary-operator}
+\dkDeclareSymbol{PairLargerRotationPhase}{\alpha}{fg}{local}{Larger absolute eigenphase of a positive-determinant transporter on a two-angle block.}{angle}
+\dkDeclareSymbol{PairSmallerRotationPhase}{\beta}{fg}{local}{Smaller absolute eigenphase of that transporter.}{angle}
+\dkDeclareSymbol{PairComplexTransport}{\bm{U}_{\gamma}}{fg}{local}{Complex two-by-two matrix whose realification attains the prescribed pair of phases.}{unitary-operator}
+\dkDeclareSymbol{NegativeTransportSourceVector}{\bm{x}}{trialvector}{local}{Unit vector in the source plane perpendicular to a transporter eigenvector with eigenvalue minus one.}{vector}
 \dkDeclareSymbol[Real planar rotation R_t = ((cos(t),-sin(t)),(sin(t),cos(t))). Its two displacement singular values are both 2 times abs(sin(t/2)). In the matching proof a rotation through t in the closed interval from zero to pi contributes 2 f_p(t).]
   {MatchingPlanarRotation}{\symglyph{PlanarRotationBase}_t}{fg}{local}{Planar rotation through the indicated angle.}{unitary-operator}
 % Statistical application / operator provenance.
@@ -652,9 +637,13 @@
 
 \dkDeclareSymbol[Rotation phase gamma in a planar block from the matching proof.]{MatchingPhaseGamma}{\gamma}{plain}{local}{Rotation phase gamma in the matching calculation.}{scalar}
 
+\dkDeclareSymbol{ReflectedTargetProjection}{\symglyph{Qtarget}_{-}}{wantedprojection}{local}{Target projection conjugated by the source reflection.}{orthogonal-projection}
+\dkDeclareSymbol{AngleEigenvector}{\bm{x}}{plain}{local}{Nonzero eigenvector of the ambient angle operator.}{vector}
+\dkDeclareSymbol{SourceBasisVector}{\bm{v}_j}{trialvector}{local}{Indexed vector in an orthonormal family in the source subspace.}{vector}
+\dkDeclareSymbol{ApproximationNumber}{\symglyph{SingularValueBase}_j}{plain}{local}{The jth approximation number of a bounded operator. For a compact operator it is the jth singular value.}{scalar}
+
 % Two common indices with local mathematical meanings distinct from other deltas.
 \dkDeclareSymbol[Kronecker delta: delta_ij is one when the indices i and j agree and zero otherwise. This is not the spectral-gap parameter delta.]{KroneckerDelta}{\delta}{plain}{local}{Kronecker delta: equals 1 for equal indices and 0 otherwise.}{scalar}
-\dkDeclareSymbol[Sign variable epsilon taking the values -1 and +1 in the factorization over two phase choices.]{PhaseSignChoice}{\epsilon}{plain}{local}{Sign variable taking values minus one and plus one.}{scalar}
 
 % Local symbols used by the short manuscript and its derived expressions.
 \dkDeclareSymbol{GenericNormOperator}{\bm{Z}}{plain}{local}{Matrix or linear operator to which a unitarily invariant norm is applied.}{linear-operator}

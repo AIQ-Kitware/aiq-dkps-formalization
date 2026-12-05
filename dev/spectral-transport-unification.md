@@ -120,8 +120,17 @@ transporter on one reducing block could replace that restriction, leaving
 all other blocks unchanged. Orthogonal block additivity would contradict
 global minimality. Consequently each balanced two-dimensional block has its
 one-angle minimum and each four-dimensional rank-two block has its exact
-two-angle minimum; fixed blocks contribute zero. Both determinant classes
-are retained. `exists_complete_globally_minimizing_blocks_real` and
+two-angle minimum. Fixed blocks contribute zero. For positive determinant,
+`four_positive_transport_angular_bounds` gives the four-dimensional
+specialization of the operator- and trace-norm logarithmic inequalities of
+Qiu–Zhang–Li, Theorem 6, via the verified phase rectangle. The scalar
+`exists_edge_phases_le_of_angular_bounds` uses only those two inequalities.
+`fourTransport_equal_rotations_cost` computes the attaining phases via the
+realification of a two-by-two complex matrix.
+`four_negative_transport_phase_bound` certifies the smaller-angle bound
+through the trace of the negative class. Its cost dominates the sum of the
+two singleton minima, which can be realized independently.
+`exists_complete_globally_minimizing_blocks_real` and
 `exists_real_schatten_angle_cost_decomposition` certify the replacement argument,
 the cost sum and the exact principal-angle multiset sum. This is not merely
 a comparison of the spectra of two conveniently selected maps.

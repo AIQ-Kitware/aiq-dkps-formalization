@@ -58,42 +58,21 @@ theorem fourPhasePenalty_monotoneOn (rho : ℝ → ℝ)
     (Real.sqrt_le_sqrt (by
       linarith [Real.cos_le_cos_of_nonneg_of_le_pi hx.1 hy.2 hxy]))
 
-private theorem phase_rectangle_cost_dominated_by_edge
-    (rho : ℝ → ℝ) (hrho : MonotoneOn rho (Set.Icc 0 2))
-    (h d x y : ℝ) (hd : 0 ≤ d) (hdh : d ≤ h) (hh : h ≤ Real.pi / 2)
-    (hx : x ∈ Set.Icc h (Real.pi-h)) (hy : y ∈ Set.Icc d (Real.pi-d)) :
-    ∃ delta ∈ Set.Icc d h, fourEdgeCost rho h delta ≤
-      2*rho (Real.sqrt (2-2*Real.cos (x+y))) +
-        2*rho (Real.sqrt (2-2*Real.cos (x-y))) := by
-  obtain ⟨delta, hdelta, hcost⟩ := exists_edge_dominating_phase_rectangle
-    (fourPhasePenalty rho) (fourPhasePenalty_monotoneOn rho hrho) h d x y hd hdh hh hx hy
-  have hfold : fourPhasePenalty rho (min (x+y) (2*Real.pi-x-y)) =
-      fourPhasePenalty rho (x+y) := by
-    by_cases hxy : x+y ≤ Real.pi
-    · rw [min_eq_left (by linarith : x+y ≤ 2*Real.pi-x-y)]
-    · rw [min_eq_right (by linarith : 2*Real.pi-x-y ≤ x+y)]
-      simp only [fourPhasePenalty, show 2*Real.pi-x-y = 2*Real.pi-(x+y) by ring,
-        Real.cos_two_pi_sub]
-  have habs : fourPhasePenalty rho |x-y| = fourPhasePenalty rho (x-y) := by
-    simp only [fourPhasePenalty, Real.cos_abs]
-  rw [hfold, habs] at hcost
-  refine ⟨delta, hdelta, ?_⟩
-  change 2*(fourPhasePenalty rho (h+delta)+fourPhasePenalty rho (h-delta)) ≤
-    2*fourPhasePenalty rho (x+y)+2*fourPhasePenalty rho (x-y)
-  linarith
-
-/-- Every ambient positive-determinant transporter is dominated by an
-actual scalar edge cost. This covers both positive source/complement
-components, without assuming independent principal-plane optimization. -/
-theorem four_positive_transport_dominated_by_edge
+/-- In the four-dimensional real fiber, the two folded rotation phases have
+maximum at least the larger principal angle and sum at least the principal
+angle sum. These specialize the operator- and trace-norm bounds in Qiu,
+Zhang, and Li (2006), Theorem 6. Here the verified phase rectangle supplies
+both bounds and the actual displacement spectrum, including endpoints. -/
+theorem four_positive_transport_angular_bounds
     (h d : ℝ) (hd : 0 ≤ d) (hdh : d ≤ h) (hhd : h+d ≤ Real.pi / 2)
-    (rho : ℝ → ℝ) (hrho : MonotoneOn rho (Set.Icc 0 2))
     (W : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
     (hW : W.transpose * W = 1) (hdet : W.det = 1)
     (htrans : W * fourSourceProjection * W.transpose =
       fourCSRotation ![h+d, h-d] * fourSourceProjection *
         (fourCSRotation ![h+d, h-d]).transpose) :
-    ∃ delta ∈ Set.Icc d h, fourEdgeCost rho h delta ≤ fourDisplacementCost rho W := by
+    ∃ a ∈ Set.Icc 0 Real.pi, ∃ b ∈ Set.Icc 0 a,
+      h+d ≤ a ∧ 2*h ≤ a+b ∧ ∀ rho,
+      fourDisplacementCost rho W = 2*(fourPhasePenalty rho a + fourPhasePenalty rho b) := by
   obtain ⟨a, b, e, f, he, hf, hform⟩ := exists_fourTransport_of_mem_fiber ![h+d, h-d] W hW htrans
   have hef : e*f = 1 := by simpa only [hform, det_fourTransport] using hdet
   have hf' : f = e := by rcases he with rfl | rfl <;> linarith
@@ -105,19 +84,55 @@ theorem four_positive_transport_dominated_by_edge
   have hform' : W = fourTransport ![h+d, h-d] (r+s) (r-s) e e := by
     rw [ha, hb]
     exact hform
-  have hphase : ∃ x ∈ Set.Icc h (Real.pi-h), ∃ y ∈ Set.Icc d (Real.pi-d),
+  have hphase : ∃ x ∈ Set.Icc h (Real.pi-h), ∃ y ∈ Set.Icc d (Real.pi-d), ∀ rho,
       fourDisplacementCost rho W = 2*rho (Real.sqrt (2-2*Real.cos (x+y))) +
         2*rho (Real.sqrt (2-2*Real.cos (x-y))) := by
     rcases he with rfl | rfl
-    · obtain ⟨x, hx, y, hy, _, _, hcost⟩ := exists_fourTransport_rotations_phase_rectangle
-        h d r s hd hdh (by linarith) rho
-      exact ⟨x, hx, y, hy, by rw [hform']; exact hcost⟩
-    · obtain ⟨x, hx, y, hy, _, _, hcost⟩ := exists_fourTransport_reflections_phase_rectangle
-        h d r s hd hdh hhd rho
-      exact ⟨x, hx, y, hy, by rw [hform']; exact hcost⟩
+    · obtain ⟨x, hx, y, hy, hxcos, hycos, _⟩ := exists_fourTransport_rotations_phase_rectangle
+        h d r s hd hdh (by linarith) 0
+      exact ⟨x, hx, y, hy, fun rho => by
+        rw [hform']
+        exact fourTransport_rotations_cost_of_phase_cosines h d r s x y hxcos hycos rho⟩
+    · obtain ⟨x, hx, y, hy, hxcos, hycos, _⟩ := exists_fourTransport_reflections_phase_rectangle
+        h d r s hd hdh hhd 0
+      refine ⟨x, hx, y, hy, fun rho => ?_⟩
+      rw [hform', fourTransport_reflections_cost_of_phase_cosines h d r s y x hycos hxcos rho,
+        add_comm y x, ← neg_sub x y, Real.cos_neg]
   obtain ⟨x, hx, y, hy, hcost⟩ := hphase
-  rw [hcost]
-  exact phase_rectangle_cost_dominated_by_edge rho hrho h d x y hd hdh (by linarith) hx hy
+  obtain ⟨ha, hb, hfirst, hsum⟩ := phase_rectangle_angular_bounds h d x y hd hdh hx hy
+  refine ⟨_, ha, _, hb, hfirst, hsum, fun rho => ?_⟩
+  have hfold : Real.cos (min (x+y) (2*Real.pi-x-y)) = Real.cos (x+y) := by
+    by_cases hxy : x+y ≤ Real.pi
+    · rw [min_eq_left (by linarith : x+y ≤ 2*Real.pi-x-y)]
+    · rw [min_eq_right (by linarith : 2*Real.pi-x-y ≤ x+y),
+        show 2*Real.pi-x-y = 2*Real.pi-(x+y) by ring, Real.cos_two_pi_sub]
+  rw [hcost rho, fourPhasePenalty, fourPhasePenalty, hfold, Real.cos_abs]
+  ring
+
+/-- Each positive-determinant transporter dominates an attainable paired
+cost. Only the largest phase and phase-sum bounds enter the comparison. -/
+theorem four_positive_transport_dominated_by_edge
+    (h d : ℝ) (hd : 0 ≤ d) (hdh : d ≤ h) (hhd : h+d ≤ Real.pi / 2)
+    (rho : ℝ → ℝ) (hrho : MonotoneOn rho (Set.Icc 0 2))
+    (W : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ)
+    (hW : W.transpose * W = 1) (hdet : W.det = 1)
+    (htrans : W * fourSourceProjection * W.transpose =
+      fourCSRotation ![h+d, h-d] * fourSourceProjection *
+        (fourCSRotation ![h+d, h-d]).transpose) :
+    ∃ delta ∈ Set.Icc d h, fourEdgeCost rho h delta ≤ fourDisplacementCost rho W := by
+  obtain ⟨a, ha, b, hb, hfirst, hsum, hcost⟩ :=
+    four_positive_transport_angular_bounds h d hd hdh hhd W hW hdet htrans
+  obtain ⟨delta, hdelta, hlo, hhi⟩ :=
+    exists_edge_phases_le_of_angular_bounds h d a b hdh hb.1 hfirst hsum
+  have hmono := fourPhasePenalty_monotoneOn rho hrho
+  have hlarge := hmono
+    (show h+delta ∈ Set.Icc 0 Real.pi from ⟨by linarith [hdelta.1], hlo.trans ha.2⟩) ha hlo
+  have hsmall := hmono
+    (show h-delta ∈ Set.Icc 0 Real.pi from ⟨sub_nonneg.mpr hdelta.2, hhi.trans (hb.2.trans ha.2)⟩)
+    ⟨hb.1, hb.2.trans ha.2⟩ hhi
+  refine ⟨delta, hdelta, ?_⟩
+  rw [hcost rho, fourEdgeCost]
+  exact mul_le_mul_of_nonneg_left (add_le_add hlarge hsmall) (by norm_num)
 
 /-- Every edge cost is attained by a common rotation within source and
 complement. The angle uses `acos(cos(delta)/cos(d))`; `cos(d)>0` follows
@@ -147,10 +162,8 @@ theorem exists_four_positive_transport_attaining_edge
   let W := fourTransport ![h+d, h-d] gamma gamma 1 1
   have hmem := fourTransport_mem_fiber ![h+d, h-d] gamma gamma 1 1 (by norm_num) (by norm_num)
   refine ⟨W, hmem.1, by simp [W], hmem.2, ?_⟩
-  have hcost := fourTransport_rotations_cost_of_phase_cosines h d gamma 0 h delta
-    (by simp) hphase rho
-  simp only [add_zero, sub_zero] at hcost
-  rw [show fourDisplacementCost rho W = _ from hcost]
+  rw [show fourDisplacementCost rho W = _ from
+    fourTransport_equal_rotations_cost h d delta gamma hphase rho]
   simp only [fourEdgeCost, fourPhasePenalty]
   ring
 
