@@ -139,8 +139,8 @@ paired cost.
 \begin{lemma}[Principal angles from two unitary phases]
 \label{lem:two-phase-angular-bounds}
 Let $\sym{AngularUnitary}$ be a unitary operator on $\sym{ComplexField}^2$
-with eigenvalues $e^{\mathrm{i}\sym{PairLargerRotationPhase}}$ and
-$e^{\mathrm{i}\sym{PairSmallerRotationPhase}}$, where
+with eigenvalues $e^{\sym{ImaginaryUnit}\sym{PairLargerRotationPhase}}$ and
+$e^{\sym{ImaginaryUnit}\sym{PairSmallerRotationPhase}}$, where
 $0\leq\sym{PairSmallerRotationPhase}\leq\sym{PairLargerRotationPhase}\leq\sym{PiConstant}$.
 Let $\like{theta}{\symglyph{theta}_1}\geq\like{theta}{\symglyph{theta}_2}$ be
 the principal angles between $\sym{RealField}^2$ and
@@ -160,11 +160,11 @@ Put
  \qquad
  \sym{AngularPhaseRadius}=(\sym{PairLargerRotationPhase}-\sym{PairSmallerRotationPhase})/2,
  \qquad
- \sym{AngularCenteredUnitary}=e^{-\mathrm{i}\sym{AngularPhaseMean}}\sym{AngularUnitary}.
+ \sym{AngularCenteredUnitary}=e^{-\sym{ImaginaryUnit}\sym{AngularPhaseMean}}\sym{AngularUnitary}.
 \]
 The shifted matrix
 $\sym{AngularCenteredUnitary}-\cos(\sym{AngularPhaseRadius})\sym{IdentityTwo}$
-is normal, with eigenvalues $\pm\mathrm{i}\sin\sym{AngularPhaseRadius}$.
+is normal, with eigenvalues $\pm\sym{ImaginaryUnit}\sin\sym{AngularPhaseRadius}$.
 Its operator norm is therefore $\sin\sym{AngularPhaseRadius}$.
 
 Multiplication by a unitary, transposition, and taking the adjoint
@@ -182,7 +182,7 @@ is fixed by transpose and adjoint, we obtain
 \]
 The matrix $\sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$
 is unitary with determinant one, so its eigenvalues are
-$e^{\pm\mathrm{i}\sym{AngularProductPhase}}$ with
+$e^{\pm\sym{ImaginaryUnit}\sym{AngularProductPhase}}$ with
 $0\leq\sym{AngularProductPhase}\leq\sym{PiConstant}$. The bound gives
 $2\sin(\sym{AngularProductPhase}/2)\leq 2\sin\sym{AngularPhaseRadius}$,
 hence $\sym{AngularProductPhase}\leq 2\sym{AngularPhaseRadius}$.
@@ -198,7 +198,7 @@ basis and its image under $\sym{AngularUnitary}$. By unitarity,
 \]
 The last factor is unitary. Since
 $\sym{AngularUnitary}\sym{AngularUnitary}^T
-=e^{2\mathrm{i}\sym{AngularPhaseMean}}
+=e^{2\sym{ImaginaryUnit}\sym{AngularPhaseMean}}
  \sym{AngularCenteredUnitary}\sym{AngularCenteredUnitary}^T$,
 the principal cosines are
 $|\cos(\sym{AngularPhaseMean}\pm\sym{AngularProductPhase}/2)|$.
@@ -363,7 +363,7 @@ Thus the source rank is half the block dimension and there are at most
 two principal angles. If $\sym{MatchingBlockSource}$ is the source
 intersection, the map
 \[
- \sym{SourceRealCoordinate}+\mathrm{i}\sym{SourceImagCoordinate}
+ \sym{SourceRealCoordinate}+\sym{ImaginaryUnit}\sym{SourceImagCoordinate}
  \longmapsto
  \sym{SourceRealCoordinate}+\sym{GradientComplexStructure}\sym{SourceImagCoordinate}
  \qquad
@@ -374,8 +374,8 @@ $\sym{MatchingBlock}=\sym{MatchingBlockSource}\oplus
 \sym{GradientComplexStructure}\sym{MatchingBlockSource}$ orthogonally
 and $\sym{GradientComplexStructure}$ preserves lengths. The source is
 the real coordinate subspace, and $\sym{GradientComplexStructure}$
-acts as multiplication by $\mathrm{i}$. The oriented rotation on each
-phase subspace is thus multiplication by $e^{\mathrm{i}\sym{GradientEigenphase}}$
+acts as multiplication by $\sym{ImaginaryUnit}$. The oriented rotation on each
+phase subspace is thus multiplication by $e^{\sym{ImaginaryUnit}\sym{GradientEigenphase}}$
 with $0<\sym{GradientEigenphase}<\sym{PiConstant}$.
 
 Since $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}
@@ -396,8 +396,7 @@ $\sym{MatchingTargetProjection}=\sym{Wcompetitor}\sym{MatchingSourceProjection}\
 The displacement power sum splits as
 \begin{equation}\label{eq:matching-block-additivity}
  \like{PowerCost}{\symglyph{PowerCost}_p}(\sym{Wcompetitor})
- =\sum_a\like{PowerCost}{\symglyph{PowerCost}_p}
-   \bigl(\sym{Wcompetitor}\big\vert_{\sym{MatchingBlock}}\bigr).
+ =\sum_a\like{PowerCost}{\symglyph{PowerCost}_p}(\sym{Wcompetitor}|_{\sym{MatchingBlock}}).
 \end{equation}
 The compression of $\sym{MatchingTargetProjection}$ to the source is
 block diagonal. Its eigenvalues are the squared principal cosines, so
@@ -409,7 +408,7 @@ to the complex unitary from Step~3, with phases
 $\sym{PairSmallerRotationPhase}\leq\sym{PairLargerRotationPhase}$.
 Realifying a complex unitary diagonalization gives an orthogonal
 decomposition into real rotations. Each phase $t$ contributes the
-displacement singular value $|1-e^{\mathrm{i}t}|$ twice. Use
+displacement singular value $|1-e^{\sym{ImaginaryUnit}t}|$ twice. Use
 $\sym{PairMeanAngle}$ and $\sym{PairHalfDifference}$ for the two angle
 entries of the block, allowing zeros. In
 \cref{eq:matching-pair-power-cost}, take
@@ -452,8 +451,8 @@ For a minimizing $\sym{PairPhaseParameter}$ in
 \cref{eq:matching-pair-power-cost}, realify
 \[
  \sym{PairComplexTransport}=
- \sym{DiagonalOperator}\bigl(e^{\mathrm{i}\like{theta}{\symglyph{theta}_i}},
-                              e^{\mathrm{i}\like{theta}{\symglyph{theta}_j}}\bigr)
+ \sym{DiagonalOperator}\bigl(e^{\sym{ImaginaryUnit}\like{theta}{\symglyph{theta}_i}},
+                              e^{\sym{ImaginaryUnit}\like{theta}{\symglyph{theta}_j}}\bigr)
  \sym{MatchingPlanarRotationGamma},
  \qquad
  \sym{PairAttainingAngle}
@@ -464,8 +463,8 @@ $\sym{PairHalfDifference}\leq\sym{PairPhaseParameter}\leq\sym{PairMeanAngle}\leq
 and $\sym{PairHalfDifference}\leq\sym{PiConstant}/4$.
 The planar rotation preserves the real source plane, and the diagonal
 factors rotate its coordinate lines to the target. The trace is
-$2e^{\mathrm{i}\sym{PairMeanAngle}}\cos\sym{PairHalfDifference}\cos\sym{PairAttainingAngle}$
-and the determinant is $e^{2\mathrm{i}\sym{PairMeanAngle}}$, giving
+$2e^{\sym{ImaginaryUnit}\sym{PairMeanAngle}}\cos\sym{PairHalfDifference}\cos\sym{PairAttainingAngle}$
+and the determinant is $e^{2\sym{ImaginaryUnit}\sym{PairMeanAngle}}$, giving
 phases $\sym{PairMeanAngle}\pm\sym{PairPhaseParameter}$. Each contributes
 twice in the realification, attaining the paired cost. The source and
 target agree on the remaining subspace, where we take the identity.

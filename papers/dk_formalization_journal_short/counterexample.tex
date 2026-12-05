@@ -105,7 +105,7 @@ The corresponding projections and canonical intertwiner are
    =\sym{CosAngle}\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}&\sym{SinAngle}\sym{Jturn}\\\sym{SinAngle}\sym{Jturn}&\sym{CosAngle}\sym{IdentityTwo}\end{pmatrix}.
  \label{eq:intertwiner-theta}
 \end{equation}
-The last block matrix is orthogonal and $\sym{CosAngle}>0$, so $|\sym{IntertwinerT}|=\sym{CosAngle}\sym{IdentityFour}$ and
+The last block matrix is orthogonal and $\sym{CosAngle}>0$, so $\dkModulus{\sym{IntertwinerT}}=\sym{CosAngle}\sym{IdentityFour}$ and
 its polar factor is exactly
 \[
  \like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}=\begin{pmatrix}\sym{CosAngle}\sym{IdentityTwo}&\sym{SinAngle}\sym{Jturn}\\\sym{SinAngle}\sym{Jturn}&\sym{CosAngle}\sym{IdentityTwo}\end{pmatrix}.
@@ -274,12 +274,12 @@ Davis and Kahan already exhibited a complex two-dimensional phase
 modification that decreases trace-norm displacement
 \citep[Example~4.2]{davis1970rotation}. Our real family is its
 realification. Indeed, under the identification $\sym{ComplexField}^2\simeq
-\sym{RealField}^2\oplus\sym{RealField}^2$ in which multiplication by $i$ is
+\sym{RealField}^2\oplus\sym{RealField}^2$ in which multiplication by $\sym{ImaginaryUnit}$ is
 represented by $\sym{Jturn}$ from \cref{eq:wtheta}, the matrices
 \[
  \like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^{\sym{ComplexField}}=
- \begin{pmatrix}\sym{CosAngle}&i\sym{SinAngle}\\i\sym{SinAngle}&\sym{CosAngle}\end{pmatrix},\qquad
- \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}^{\sym{ComplexField}}=e^{i\sym{theta}}\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^{\sym{ComplexField}}
+ \begin{pmatrix}\sym{CosAngle}&\sym{ImaginaryUnit}\sym{SinAngle}\\\sym{ImaginaryUnit}\sym{SinAngle}&\sym{CosAngle}\end{pmatrix},\qquad
+ \like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}^{\sym{ComplexField}}=e^{\sym{ImaginaryUnit}\sym{theta}}\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}^{\sym{ComplexField}}
 \]
 become precisely $\like{Rrotation}{\symglyph{Rrotation}_{\symglyph{theta}}}$ and $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$ above. Realification doubles
 the complex singular-value multiplicities. Thus the real small-angle

@@ -285,7 +285,7 @@
 \dkDeclareSymbol[Approximate eigenvalue assigned to a trial vector v. For the local operator A, its residual is A v - mu v. For unit v, the Rayleigh--Ritz choice is mu = <A v, v>.]
   {mu}{\mu}{trialspectrum}{local}{Trial spectral value.}{scalar}
 \dkDeclareSymbol{a0}{a_0}{trialspectrum}{local}{Wanted trial eigenvalue or trial spectral value.}{scalar}
-\dkDeclareSymbol[Ambient orthogonal or unitary transporter W with W(U) = V, equivalently W P W* = Q. Its full displacement is I - W on the whole ambient space. The real matching theorem minimizes its trace norm over every such orthogonal W.]
+\dkDeclareSymbol[Ambient orthogonal or unitary transporter W with W(U) = V, equivalently W P W* = Q. Its full displacement is I - W on the whole ambient space. The real matching theorem gives the minimum Schatten p-norm of I - W over the orthogonal transporters for 1 <= p < 2.]
   {Wcompetitor}{\bm{W}}{trialcompetitor}{glossary}{Orthogonal or unitary competitor carrying the source subspace onto the target.}{unitary-operator}
 \dkDeclareSymbol[Orthogonal projection P onto the source subspace U in the transport problem; P = P* = P squared. A feasible orthogonal or unitary W satisfies W P W* = Q. Restricted displacement (I - W)P tests only source vectors.]
   {Psource}{\bm{P}}{trialprojection}{glossary}{Orthogonal projection onto the source subspace in the transport problem.}{orthogonal-projection}
@@ -344,12 +344,12 @@
 \dkDeclareSymbol[Borel subset S of the real spectral axis. The spectral projection E(S) selects the part of a self-adjoint operator with spectral values in S; its range is a reducing subspace.]
   {SpectralSet}{S}{wantedspectrum}{glossary}{Borel spectral set used to select a spectral subspace.}{set}
 % Generic Sylvester coefficients and right side, by source/target role.
-\dkDeclareSymbol[Left coefficient B of X -> B X - X C. B acts on the output space of X; in the sine theorem it equals Lambda_1 on the complementary-coordinate Hilbert space (calligraphic G).]
-  {SylvesterLeft}{\bm{B}}{unwantedspectrum}{glossary}{Left coefficient of the Sylvester equation; corresponds to the unwanted spectral block.}{self-adjoint-operator}
-\dkDeclareSymbol[Right coefficient C of X -> B X - X C. C acts on the input space of X; in the sine theorem it equals A_trial on the trial-coordinate Hilbert space (calligraphic F).]
-  {SylvesterRight}{\bm{C}}{trialspectrum}{glossary}{Right coefficient of the Sylvester equation; corresponds to the trial operator.}{self-adjoint-operator}
-\dkDeclareSymbol[Right-hand side Y in B X - X C = Y, with the same source and target Hilbert spaces as X. In the sine theorem Y = F_1* R maps trial coordinates to unwanted exact coordinates.]
-  {SylvesterRHS}{\bm{Y}}{resid}{glossary}{Right-hand side of the Sylvester equation, obtained by projecting the residual.}{linear-operator}
+\dkDeclareSymbol[Left coefficient B of X -> B X - X C. B acts on the output space of X, which can be a Banach space. In the sine theorem it is the self-adjoint operator Lambda_1 on the complementary-coordinate Hilbert space (calligraphic G).]
+  {SylvesterLeft}{\bm{B}}{unwantedspectrum}{glossary}{Left coefficient of the Sylvester equation, acting on the output space of $\symglyph{X}$.}{linear-operator}
+\dkDeclareSymbol[Right coefficient C of X -> B X - X C. C acts on the input space of X, which can be a Banach space. In the sine theorem it is the self-adjoint operator A_trial on the trial-coordinate Hilbert space (calligraphic F).]
+  {SylvesterRight}{\bm{C}}{trialspectrum}{glossary}{Right coefficient of the Sylvester equation, acting on the input space of $\symglyph{X}$.}{linear-operator}
+\dkDeclareSymbol[Right-hand side Y in B X - X C = Y, with the same input and output spaces as X. In the sine theorem Y = F_1* R maps trial coordinates to unwanted exact coordinates.]
+  {SylvesterRHS}{\bm{Y}}{resid}{glossary}{Right-hand side of the Sylvester equation.}{linear-operator}
 \dkDeclareSymbol{w}{\bm{w}}{unwantedvector}{local}{Vector in an unwanted or complementary spectral subspace.}{vector}
 \dkDeclareSymbol{f1}{\bm{f}_1}{unwantedvector}{local}{Component or coordinate vector in the unwanted exact subspace.}{vector}
 \dkDeclareSymbol{lambda1}{\lambda_1}{unwantedspectrum}{local}{Unwanted exact eigenvalue or complementary spectral value.}{scalar}
@@ -383,10 +383,10 @@
 \dkDeclareSymbol[Solution X to the Sylvester equation B X - X C = Y. For the sine bound, X = F_1* E_0 maps trial coordinates to complementary exact coordinates and satisfies Lambda_1 X - X A_trial = F_1* R on domain(A_trial). Its nonzero singular values then agree with those of S.]
   {X}{\bm{X}}{sylvester}{glossary}{Solution of the Sylvester equation; for the sine bound, the trial frame in unwanted exact coordinates.}{linear-operator}
 \dkDeclareSymbol{alphaAngle}{\alpha}{anglemax}{local}{Largest principal angle.}{angle}
-\dkDeclareSymbol[Scalar c = cos(theta) in the counterexample. In the general two-projection decomposition, the same role denotes a positive cosine operator C; the cosine and sine blocks commute and satisfy C squared + S squared = I.]
-  {CosAngle}{c}{anglecos}{local}{Cosine of a principal angle or the corresponding positive cosine block.}{scalar-or-operator}
-\dkDeclareSymbol[Scalar s = sin(theta) in the counterexample. In the general two-projection decomposition, the same role denotes a positive sine operator S; it commutes with the positive cosine block C and satisfies C squared + S squared = I.]
-  {SinAngle}{s}{sineoperator}{local}{Sine of a principal angle or the corresponding positive sine block.}{scalar-or-operator}
+\dkDeclareSymbol[Scalar c = cos(theta) for the common principal angle theta in the counterexample.]
+  {CosAngle}{c}{anglecos}{local}{Cosine of the common principal angle in the counterexample.}{scalar}
+\dkDeclareSymbol[Scalar s = sin(theta) for the common principal angle theta in the counterexample.]
+  {SinAngle}{s}{sineoperator}{local}{Sine of the common principal angle in the counterexample.}{scalar}
 \dkDeclareSymbol[Positive small-angle parameter in the local subspace comparison. It controls the allowed angular deviation; it is an angle parameter rather than a perturbation-operator norm.]
   {EpsilonAngle}{\varepsilon}{anglemax}{local}{Angle parameter controlling the maximum subspace deviation.}{angle}
 \dkDeclareSymbol{PhiAngle}{\varphi}{angleoperator}{local}{Auxiliary angle or angle operator in the two-subspace comparison.}{angle}
@@ -405,10 +405,10 @@
 % Matching proof: the gradient and its spectral level are not a space or gap.
 \dkDeclareSymbol[Skew-symmetric spectral gradient G of Phi_p. It commutes with W and represents first variations by d/dt Phi_p(W exp(tB)) at t = 0 equal to -tr(G B) for skew-symmetric B. Feasible stationarity gives J_src G J_src = -G.]
   {SpectralGradient}{\bm{G}}{displacement}{local}{Skew-symmetric spectral gradient of the displacement power sum in the matching proof.}{linear-operator}
-\dkDeclareSymbol[Positive spectral level g of the skew-symmetric gradient G: on this invariant subspace, -G squared = g squared I. Consequently G/g squares to -I and supplies the complex structure used in the real matching proof.]
-  {GradientLevel}{g}{displacement}{local}{Positive gradient level; the gradient squared is minus this level squared times the identity.}{scalar}
+\dkDeclareSymbol[Positive square root g of an eigenvalue of the negative squared gradient -G squared. On the corresponding eigenspace, G/g squares to -I and gives the complex structure used in the matching proof.]
+  {GradientLevel}{g}{displacement}{local}{Positive square root of an eigenvalue of the negative squared gradient.}{scalar}
 \dkDeclareSymbol[Complex structure I_g = G/g on the positive gradient-level space V_g. It is a real isometry with square -I. Multiplication by a+ib means a times identity plus b times I_g; source reflection J_src reverses I_g and acts as conjugation.]
-  {GradientComplexStructure}{\bm{\mathcal{I}}_g}{displacement}{local}{Complex multiplication constructed from a positive gradient level.}{linear-operator}
+  {GradientComplexStructure}{\bm{\mathcal{I}}_{\symglyph{GradientLevel}}}{displacement}{local}{Complex multiplication constructed from a positive gradient level.}{linear-operator}
 \dkDeclareSymbol[Real skew-symmetric matrix B, with B transpose = -B, giving the orthogonal variation W exp(tB). If B commutes with the source projection P, this curve preserves the constraint W(U) = V.]
   {SkewDirection}{\bm{B}}{ambient}{local}{Skew-symmetric direction for a first variation of an orthogonal transporter.}{linear-operator}
 % Spectral separation family: gap and original gap are NOT identical.
@@ -448,7 +448,7 @@
 \dkDeclareSymbol[Unitarily invariant norm N, or a symmetric operator-ideal norm on its domain of finiteness. It satisfies N(U T V) = N(T) for unitaries and N(B T) <= ||B||op N(T). In the sine theorem it is normalized by N(u v*) = ||u|| ||v|| and has Ky Fan dominance where both norms are finite. Both R and sin(Theta_0) must belong to its ideal.]
   {NormN}{N}{norm}{glossary}{Unitarily invariant norm on its domain of finiteness; in the sine theorem, normalized by $N(uv^*)=\|u\|\|v\|$.}{norm}
 \dkDeclareSymbol[Sine-theta separation G_delta(B,C): finite interval/exterior separation in either spectral order, or ordered separation B <= a I and C >= (a+delta) I, or the reverse. The ordered alternatives allow both spectra to be unbounded.]
-  {SineGap}{\mathcal G_\delta}{gap}{local}{Interval/exterior separation or either ordered separation, as in the sine-theta theorem.}{predicate}
+  {SineGap}{\mathcal G_{\symglyph{delta}}}{gap}{local}{Interval/exterior separation or either ordered separation, as in the sine-theta theorem.}{predicate}
 \dkDeclareSymbol[Auxiliary unitarily invariant norm M witnessing the Q-norm property N(T) squared = M(T* T). For the Frobenius norm N, one can take M to be the trace norm.]
   {NormM}{M}{normaux}{local}{Auxiliary unitarily invariant norm used to define a Q-norm through the squared modulus.}{norm}
 \dkDeclareSymbol[Q-norm property: a unitarily invariant norm N is a Q-norm when N(T) squared = M(T* T) for some unitarily invariant norm M. The Frobenius norm is an example, with M the trace norm; the repaired full-displacement theorem uses this norm class.]
@@ -476,7 +476,7 @@
   {FeasibleTransport}{\mathcal W}{fg}{local}{Orthogonal maps carrying the source subspace onto the target.}{set}
 \dkDeclareSymbol[Ordered singular value sigma_j(T), a nonnegative square root of an eigenvalue of T transpose T. Summing sigma_j(I-W) gives trace displacement; summing its p-th powers gives Phi_p(W). This is distinct from the singleton cost c_i.]
   {TransportSingularValues}{\symglyph{SingularValueBase}_j}{fg}{local}{A displacement singular value in the matching proof.}{scalar}
-\dkDeclareSymbol[Scalar singular-value magnitude s between zero and two for the displacement I-W of an orthogonal matrix. Uniform convergence of s to the power p to s on this interval permits the trace-norm limit. This variable differs from the rotation parameter s used earlier in the proof.]
+\dkDeclareSymbol[Scalar s in the interval from zero to two, which contains the singular values of I - W for every orthogonal W. The powers s^p converge uniformly to s on this interval as p decreases to one.]
   {DisplacementSize}{s}{fg}{local}{Scalar displacement singular-value magnitude in the uniform limit.}{scalar}
 \dkDeclareSymbol[All-singleton cost C_0 = sum_i c_i before any two angle labels are paired. A matching has cost C_0 minus the sum of its selected edge weights.]
   {SingletonBaseline}{C_0}{fg}{local}{Trace displacement when every angle uses its singleton transporter.}{scalar-cost}
@@ -487,7 +487,7 @@
 \dkDeclareSymbol{MatchingInvariantSpan}{L_0}{fg}{local}{Real span of the compression eigenvector and its image under the phase projection.}{linear-subspace}
 \dkDeclareSymbol{MatchingCompressionEigenvalue}{\mu}{fg}{local}{Eigenvalue of the phase projection compressed to the range of the source projection in the current remainder.}{scalar}
 \dkDeclareSymbol[Gradient-level space V_g: the eigenspace of -G squared for a positive eigenvalue g squared. It is preserved by G, W, and the source projection P_K. Multiplication by i on it is G/g.]
-  {GradientLevelSpace}{V_g}{fg}{local}{Positive gradient-level eigenspace.}{linear-subspace}
+  {GradientLevelSpace}{V_{\symglyph{GradientLevel}}}{fg}{local}{Eigenspace of the negative squared gradient for the indicated positive squared level.}{linear-subspace}
 \dkDeclareSymbol[Eigenphase varphi of W on V_g viewed as a complex space with multiplication by i = G/g. It lies between zero and pi and satisfies f_p prime(varphi) = g. There are at most two such phases.]
   {GradientEigenphase}{\varphi}{fg}{local}{One of the at most two phases at a positive gradient level.}{angle}
 \dkDeclareSymbol[Orthogonal projection E onto the rotation planes of one phase in a positive gradient-level space. With one phase take E equal to zero. It commutes with the complex structure G/g.]
@@ -502,7 +502,7 @@
   {PairAttainingAngle}{\gamma}{fg}{local}{Rotation angle realizing a chosen scalar pair parameter.}{angle}
 \dkDeclareSymbol{PairLargerRotationPhase}{\alpha}{fg}{local}{Larger nonnegative eigenphase of the two-dimensional complex unitary.}{angle}
 \dkDeclareSymbol{PairSmallerRotationPhase}{\beta}{fg}{local}{Smaller nonnegative eigenphase of the two-dimensional complex unitary.}{angle}
-\dkDeclareSymbol{PairComplexTransport}{\bm{U}_{\gamma}}{fg}{local}{Complex two-by-two matrix whose realification attains the prescribed pair of phases.}{unitary-operator}
+\dkDeclareSymbol{PairComplexTransport}{\bm{U}_{\symglyph{PairAttainingAngle}}}{fg}{local}{Complex two-by-two matrix whose realification attains the prescribed pair of phases.}{unitary-operator}
 \dkDeclareSymbol{GradientPhaseRotation}{\symglyph{PlanarRotationBase}_t}{fg}{local}{Rotation through phase t using the complex structure on a positive gradient level.}{unitary-operator}
 \dkDeclareSymbol{MatchingInvariantSubspace}{B}{fg}{local}{Nonzero subspace invariant under the source and phase projections, of dimension at most two.}{linear-subspace}
 \dkDeclareSymbol{MatchingBlockSource}{F}{fg}{local}{Intersection of a positive-gradient block with the source subspace.}{linear-subspace}
@@ -567,6 +567,7 @@
 \dkDeclareSymbol[The constant pi, the ratio of the circumference of a circle to its diameter. Angles in this article use radians.]{PiConstant}{\pi}{plain}{local}{The constant pi (angles are in radians).}{constant}
 \dkDeclareSymbol[The field of real numbers.]{RealField}{\mathbb R}{plain}{local}{The real numbers.}{field}
 \dkDeclareSymbol[The field of complex numbers.]{ComplexField}{\mathbb C}{plain}{local}{The complex numbers.}{field}
+\dkDeclareSymbol{ImaginaryUnit}{\mathrm{i}}{plain}{local}{The imaginary unit, whose square is minus one.}{complex-scalar}
 \dkDeclareSymbol[A generic Hilbert space (calligraphic H) in the local two-projection discussion. As elsewhere in this article, calligraphic lettering denotes a space rather than an operator or coordinate frame.]{GeneralHilbertSpace}{\mathcal H}{plain}{local}{Generic Hilbert space in a local discussion.}{hilbert-space}
 \dkDeclareSymbol[The spectrum sigma(T) of an operator T: the set of complex scalars for which T minus the scalar identity is not boundedly invertible. For self-adjoint T the spectrum is real.]{SpectrumSymbol}{\sigma}{plain}{local}{Spectrum of an operator.}{operator-notation}
 \dkDeclareSymbol[Base glyph sigma for indexed singular values sigma_j(T); the same Greek letter without an index denotes the operator spectrum sigma(T).]{SingularValueBase}{\sigma}{plain}{local}{Base letter for singular values.}{notation-base}
@@ -575,7 +576,7 @@
 \dkDeclareSymbol[Frobenius norm ||T||_F, the square root of the sum of squared matrix entries, equal to the finite-dimensional Hilbert--Schmidt norm.]{FrobeniusNormNotation}{\|\cdot\|_F}{plain}{glossary}{Frobenius norm.}{norm}
 \dkDeclareSymbol[Trace norm ||T||_1, the sum of singular values when finite.]{TraceNormNotation}{\|\cdot\|_1}{plain}{glossary}{Trace (nuclear) norm.}{norm}
 \dkDeclareSymbol[Hilbert--Schmidt norm ||T||_HS, the square root of the sum of squared singular values when finite.]{HilbertSchmidtNormNotation}{\|\cdot\|_{\mathrm{HS}}}{plain}{local}{Hilbert--Schmidt norm.}{norm}
-\dkDeclareSymbol[Ky Fan j-norm, the sum of the largest j singular values.]{KyFanNormNotation}{\|\cdot\|_{(j)}}{plain}{glossary}{Ky Fan j-norm.}{norm}
+\dkDeclareSymbol[Ky Fan j-norm of a bounded operator, the sum of its first j approximation numbers. For a compact operator these are its largest j singular values, with multiplicity.]{KyFanNormNotation}{\|\cdot\|_{(j)}}{plain}{glossary}{Sum of the first $j$ approximation numbers.}{norm}
 \dkDeclareSymbol[Interval/exterior spectral separation predicate I_delta(B,C), specifying a central closed interval separated by delta from the other operator's spectrum.]{IntervalSeparation}{\mathcal I}{plain}{local}{Interval/exterior separation predicate.}{predicate}
 \dkDeclareSymbol[Ordered spectral separation predicate O_delta(B,C), requiring one self-adjoint operator to lie below a spectral threshold and the other above it by at least delta.]{OrderedSeparation}{\mathcal O}{plain}{local}{Ordered spectral separation predicate.}{predicate}
 \dkDeclareSymbol[Positive parameter epsilon controlling a small perturbation in the two-dimensional eigenvalue example.]{EigenvalueExampleEpsilon}{\varepsilon}{plain}{local}{Small positive parameter in the eigenvalue-example matrices.}{scalar}
@@ -631,7 +632,7 @@
 \dkDeclareSymbol[Real two-dimensional orthogonal group O(2): planar rotations and reflections.]{PlanarOrthogonalGroup}{O(2)}{fg}{local}{Orthogonal matrices of size two.}{group}
 \dkDeclareSymbol[Base letter R used to denote planar rotation operators R_t in the matching proof.]{PlanarRotationBase}{\bm{R}}{fg}{local}{Base letter for planar rotations.}{notation-base}
 \dkDeclareSymbol[Planar rotation R_(r+s) through the sum of scalar phases r and s.]{MatchingPlanarRotationSum}{\symglyph{PlanarRotationBase}_{r+s}}{fg}{local}{Planar rotation through phase r+s.}{unitary-operator}
-\dkDeclareSymbol[Planar rotation R_gamma through phase gamma in the block rotation calculation.]{MatchingPlanarRotationGamma}{\symglyph{PlanarRotationBase}_{\symglyph{MatchingPhaseGamma}}}{fg}{local}{Planar rotation through phase gamma.}{unitary-operator}
+\dkDeclareSymbol[Planar rotation through the attaining angle in the two-angle construction.]{MatchingPlanarRotationGamma}{\symglyph{PlanarRotationBase}_{\symglyph{PairAttainingAngle}}}{fg}{local}{Planar rotation through the attaining angle.}{unitary-operator}
 
 % Specific symbols in the historical and appendix examples. They retain their
 % existing black-ink notation but receive locally accurate hover definitions.
@@ -645,8 +646,6 @@
 \dkDeclareSymbol[Finite-rank projection Gamma used to retain the image of a chosen finite-rank compression K Psi.]{CompressionProjectionImage}{\bm{\Gamma}}{plain}{local}{Range projection in the finite-rank compression lemma.}{orthogonal-projection}
 \dkDeclareSymbol[Finite-rank projection Psi used to select input vectors in a nearly maximizing singular-value compression.]{CompressionProjectionInput}{\bm{\Psi}}{plain}{local}{Domain projection in the finite-rank compression lemma.}{orthogonal-projection}
 \dkDeclareSymbol[Small positive tolerance eta in the finite-rank compression approximation estimate.]{CompressionTolerance}{\eta}{plain}{local}{Tolerance controlling the off-diagonal compression norm.}{scalar}
-
-\dkDeclareSymbol[Rotation phase gamma in a planar block from the matching proof.]{MatchingPhaseGamma}{\gamma}{plain}{local}{Rotation phase gamma in the matching calculation.}{scalar}
 
 \dkDeclareSymbol{ReflectedTargetProjection}{\symglyph{Qtarget}_{-}}{wantedprojection}{local}{Target projection conjugated by the source reflection.}{orthogonal-projection}
 \dkDeclareSymbol{AngleEigenvector}{\bm{x}}{plain}{local}{Nonzero eigenvector of the ambient angle operator.}{vector}
