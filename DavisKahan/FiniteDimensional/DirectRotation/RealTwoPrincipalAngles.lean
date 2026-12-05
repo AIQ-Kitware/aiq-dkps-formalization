@@ -109,6 +109,21 @@ private theorem two_transport_coordinates_iff
       LinearMap.toMatrixOrthonormal b L.starProjection.toLinearMap) ↔ _
   simp only [map_mul, map_one, hadj, hK, hL, mul_assoc]
 
+/-- The one-angle spectral cost lower bound in the original two-dimensional space. -/
+theorem real_two_transport_cost_lower_bound
+    (K L : Submodule ℝ E) (hE : Module.finrank ℝ E = 2)
+    (hK : Module.finrank ℝ K = 1) (hL : Module.finrank ℝ L = 1)
+    (rho : ℝ → ℝ) (hrho : MonotoneOn rho (Set.Icc 0 2)) (hzero : rho 0 = 0)
+    (A : E →ₗ[ℝ] E) (hA : A.adjoint ∘ₗ A = LinearMap.id)
+    (htrans : A ∘ₗ K.starProjection.toLinearMap ∘ₗ A.adjoint = L.starProjection.toLinearMap) :
+    min (2 * rho (Real.sqrt (2 - 2 * Real.cos (K.principalAngles L 0)))) (rho 2) ≤
+      realSpectralDisplacementCost rho A := by
+  obtain ⟨b, hbK, hbL⟩ := exists_two_principalAngle_coordinates K L hE hK hL
+  have h := (two_transport_coordinates_iff K L b _ hbK hbL A).mp ⟨hA, htrans⟩
+  rw [two_cost_coordinates b hE]
+  exact two_transport_cost_lower_bound _
+    ⟨K.principalAngles_nonneg L 0, K.principalAngles_le_pi_div_two L 0⟩ rho hrho hzero _ h.1 h.2
+
 /-- Exact one-angle real minimum for actual lines in dimension two.
 The infimum is attained and compares with every ambient orthogonal map.
 The penalty may be any nondecreasing function on `[0,2]` vanishing at zero. -/

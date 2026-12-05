@@ -40,11 +40,7 @@ theorem finrank_eq_two_mul_of_complexStructure
   obtain ⟨e, _, _⟩ := exists_complexification_isometry_of_source F J hJstar hJsq hPJ
   exact finrank_of_source_coordinates F e
 
-/-- On a real stationary pair, the real source and its imaginary copy
-provide the coordinates for the same-sign complex phase lower bound. -/
-theorem det_and_schatten_edge_bound_of_real_two_phase_model
-    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
-    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+private theorem exists_complex_coordinates_of_real_two_phase_model
     (F : Submodule ℝ H) (V : H ≃ₗᵢ[ℝ] H) (hHdim : Module.finrank ℝ H = 4)
     (J Q : H →L[ℝ] H) (hJstar : star J = -J) (hJsq : J * J = -1)
     (hPJ : F.starProjection * J = J * (1 - F.starProjection))
@@ -52,13 +48,12 @@ theorem det_and_schatten_edge_bound_of_real_two_phase_model
     (a b : ℝ) (ha : a ∈ Set.Ioo 0 Real.pi) (hb : b ∈ Set.Ioo 0 Real.pi)
     (hmodel : ∀ x, V x = Real.cos a • x + Real.sin a • J x +
           ((Real.cos b - Real.cos a) • Q x + (Real.sin b - Real.sin a) • J (Q x))) :
-    let B := F.map V.toLinearMap
-    let h := (F.principalAngles B 0 + F.principalAngles B 1) / 2
-    let d := (F.principalAngles B 0 - F.principalAngles B 1) / 2
-    LinearMap.det V.toLinearMap = 1 ∧
-      2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
-        UnitarilyInvariantSeminorm.schatten ℝ H H p
-          (LinearMap.id - V.toLinearMap) ^ p.toReal := by
+    ∃ (T : RealComplexification F ≃ₗᵢ[ℂ] RealComplexification F)
+      (e : RealComplexification F → H) (c : OrthonormalBasis (Fin 2) ℂ (RealComplexification F)),
+      Module.finrank ℝ F = 2 ∧
+      (∀ x y, ⟪e x, e y⟫_ℝ = (⟪x, y⟫_ℂ).re) ∧
+      (∀ z, V (e z) = e (T z)) ∧ (∀ i, e (c i) ∈ F) ∧
+      ∀ x t, x ≠ 0 → |t| ≤ Real.pi → T x = phase t • x → t ∈ Set.Ioo 0 Real.pi := by
   obtain ⟨e, he, heI⟩ := exists_complexification_isometry_of_source F J hJstar hJsq hPJ
   have hrank := finrank_of_source_coordinates F e
   have hFdim : Module.finrank ℝ F = 2 := by omega
@@ -135,6 +130,53 @@ theorem det_and_schatten_edge_bound_of_real_two_phase_model
     · by_contra h
       exact (Real.sin_nonpos_of_nonpos_of_neg_pi_le (le_of_not_gt h) (abs_le.mp ht).1).not_gt hsin
     · exact lt_of_le_of_ne (abs_le.mp ht).2 (fun h => by simp [h] at hsin)
+  exact ⟨T, e, c, hFdim, heinner, hVe, hsource, hph⟩
+
+/-- The Schatten paired lower bound for the two-phase real restriction. -/
+theorem schatten_edge_bound_of_real_two_phase_model
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (F : Submodule ℝ H) (V : H ≃ₗᵢ[ℝ] H) (hHdim : Module.finrank ℝ H = 4)
+    (J Q : H →L[ℝ] H) (hJstar : star J = -J) (hJsq : J * J = -1)
+    (hPJ : F.starProjection * J = J * (1 - F.starProjection))
+    (hVJ : Commute (V : H →L[ℝ] H) J) (hQJ : Commute Q J) (hQQ : Q * Q = Q)
+    (a b : ℝ) (ha : a ∈ Set.Ioo 0 Real.pi) (hb : b ∈ Set.Ioo 0 Real.pi)
+    (hmodel : ∀ x, V x = Real.cos a • x + Real.sin a • J x +
+          ((Real.cos b - Real.cos a) • Q x + (Real.sin b - Real.sin a) • J (Q x))) :
+    let B := F.map V.toLinearMap
+    let h := (F.principalAngles B 0 + F.principalAngles B 1) / 2
+    let d := (F.principalAngles B 0 - F.principalAngles B 1) / 2
+    2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ H H p
+          (LinearMap.id - V.toLinearMap) ^ p.toReal := by
+  obtain ⟨T, e, c, hFdim, heinner, hVe, hsource, hph⟩ :=
+    exists_complex_coordinates_of_real_two_phase_model F V hHdim J Q hJstar hJsq hPJ
+      hVJ hQJ hQQ a b ha hb hmodel
+  exact schatten_edge_bound_of_complex_coordinates p hp hp1 hp2 F hFdim hHdim
+    V T e heinner hVe c hsource hph
+
+/-- On a real stationary pair, the real source and its imaginary copy
+provide the coordinates for the same-sign complex phase lower bound. -/
+theorem det_and_schatten_edge_bound_of_real_two_phase_model
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (F : Submodule ℝ H) (V : H ≃ₗᵢ[ℝ] H) (hHdim : Module.finrank ℝ H = 4)
+    (J Q : H →L[ℝ] H) (hJstar : star J = -J) (hJsq : J * J = -1)
+    (hPJ : F.starProjection * J = J * (1 - F.starProjection))
+    (hVJ : Commute (V : H →L[ℝ] H) J) (hQJ : Commute Q J) (hQQ : Q * Q = Q)
+    (a b : ℝ) (ha : a ∈ Set.Ioo 0 Real.pi) (hb : b ∈ Set.Ioo 0 Real.pi)
+    (hmodel : ∀ x, V x = Real.cos a • x + Real.sin a • J x +
+          ((Real.cos b - Real.cos a) • Q x + (Real.sin b - Real.sin a) • J (Q x))) :
+    let B := F.map V.toLinearMap
+    let h := (F.principalAngles B 0 + F.principalAngles B 1) / 2
+    let d := (F.principalAngles B 0 - F.principalAngles B 1) / 2
+    LinearMap.det V.toLinearMap = 1 ∧
+      2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ H H p
+          (LinearMap.id - V.toLinearMap) ^ p.toReal := by
+  obtain ⟨T, e, c, hFdim, heinner, hVe, hsource, hph⟩ :=
+    exists_complex_coordinates_of_real_two_phase_model F V hHdim J Q hJstar hJsq hPJ
+      hVJ hQJ hQQ a b ha hb hmodel
   exact det_and_schatten_edge_bound_of_complex_coordinates p hp hp1 hp2 F hFdim hHdim
     V T e heinner hVe c hsource hph
 

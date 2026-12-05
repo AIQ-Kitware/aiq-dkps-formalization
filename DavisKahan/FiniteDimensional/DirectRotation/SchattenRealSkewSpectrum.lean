@@ -282,39 +282,34 @@ theorem exists_real_two_phase_model_of_squared_gradient_level
         rw [v.coe_toBasis]
         exact h i (by exact_mod_cast hi)) (ofReal x) he
     simpa only [complexifyStarAlgHom_apply, complexify_ofReal, f] using hh
+  have hselector (i) (hi : grad p (t i) ^ 2 = g ^ 2) :
+      (|t i| = a ∧ f Q (v i) = 0) ∨ (|t i| = b ∧ f Q (v i) = v i) := by
+    by_cases hta : |t i| = a
+    · exact Or.inl ⟨hta, by rw [hQ, hta, sub_self, mul_zero, zero_smul]⟩
+    · have htb := (hlevel _ (hv i).1 hi).2.resolve_left hta
+      have hab' : a ≠ b := fun hab' => hta (htb.trans hab'.symm)
+      exact Or.inr ⟨htb, by rw [hQ, htb, inv_mul_cancel₀ (hcosne hab'), one_smul]⟩
   have hM (i) (hi : grad p (t i) ^ 2 = g ^ 2) : f W₀ (v i) = f M (v i) := by
-    obtain ⟨hval, hphase⟩ := hlevel _ (hv i).1 hi
-    have hrot := rotation_phase_identity p g (t i) hg hval
+    have hrot := rotation_phase_identity p g (t i) hg (hlevel _ (hv i).1 hi).1
     have hshow : f W₀ (v i) = phase (t i) • v i := (hv i).2.1
     rw [hshow, hrot]
     simp only [M, map_add, map_mul, hf_smul, map_one, add_apply,
       mul_apply_eq_comp, smul_apply,
       one_apply_eq_self]
-    rcases hphase with hphase | hphase
-    · have hq : f Q (v i) = 0 := by rw [hQ, hphase, sub_self, mul_zero, zero_smul]
-      rw [hphase, hq, map_zero, smul_zero, smul_zero, zero_add, add_zero, hJ]
+    rcases hselector i hi with ⟨hphase, hq⟩ | ⟨hphase, hq⟩
+    · rw [hphase, hq, map_zero, smul_zero, smul_zero, zero_add, add_zero, hJ]
       rw [smul_smul, ← add_smul]
-    · by_cases heq : a = b
-      · have hq : f Q (v i) = 0 := by rw [hQ, hphase, heq, sub_self, mul_zero, zero_smul]
-        rw [hphase, hq, map_zero, smul_zero, smul_zero, zero_add, add_zero, hJ, heq]
-        rw [smul_smul, ← add_smul]
-      · have hq : f Q (v i) = v i := by rw [hQ, hphase, inv_mul_cancel₀ (hcosne heq), one_smul]
-        rw [hphase, hq, hJ]
-        simp only [smul_smul, ← add_smul]
-        congr 1
-        push_cast
-        ring
+    · rw [hphase, hq, hJ]
+      simp only [smul_smul, ← add_smul]
+      congr 1
+      push_cast
+      ring
   have hQQ (i) (hi : grad p (t i) ^ 2 = g ^ 2) : f (Q * Q) (v i) = f Q (v i) := by
     rw [map_mul, mul_apply_eq_comp]
-    obtain ⟨_, hphase⟩ := hlevel _ (hv i).1 hi
-    rcases hphase with hphase | hphase
-    · have hq : f Q (v i) = 0 := by rw [hQ, hphase, sub_self, mul_zero, zero_smul]
-      rw [hq, map_zero]
-    · by_cases heq : a = b
-      · have hq : f Q (v i) = 0 := by rw [hQ, hphase, heq, sub_self, mul_zero, zero_smul]
-        rw [hq, map_zero]
-      · have hq : f Q (v i) = v i := by rw [hQ, hphase, inv_mul_cancel₀ (hcosne heq), one_smul]
-        rw [hq, hq]
+    rcases hselector i hi with ⟨_, hq⟩ | ⟨_, hq⟩
+    · rw [hq, map_zero]
+    · rw [hq]
+      exact hq
   intro x hx
   exact ⟨hbasis hQQ x hx, hbasis hM x hx⟩
 

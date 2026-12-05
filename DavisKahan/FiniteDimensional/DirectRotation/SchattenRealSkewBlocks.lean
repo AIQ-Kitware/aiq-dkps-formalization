@@ -37,15 +37,9 @@ def HasRealTwoPhaseBlock (P W : E →L[ℝ] E) (N : Submodule ℝ E) : Prop :=
           ((Real.cos b - Real.cos a) • Q x + (Real.sin b - Real.sin a) • J (Q x))
 
 omit [FiniteDimensional ℝ E] [CompleteSpace E] in
-private theorem preserves_eigenspace
-    (D T : E →L[ℝ] E) (h : Commute D T) (r : ℝ) :
-    ∀ x ∈ Module.End.eigenspace D.toLinearMap r, T x ∈ Module.End.eigenspace D.toLinearMap r := by
-  intro x hx
-  have he : D (T x) = T (D x) := congrArg (fun F : E →L[ℝ] E => F x) h.eq
-  rw [Module.End.mem_eigenspace_iff] at hx ⊢
-  change D (T x) = _
-  change D x = _ at hx
-  rw [he, hx, map_smul]
+private theorem preserves_eigenspace (D T : E →L[ℝ] E) (h : Commute D T) (r : ℝ) :
+    ∀ x ∈ Module.End.eigenspace D.toLinearMap r, T x ∈ Module.End.eigenspace D.toLinearMap r :=
+  Module.End.mapsTo_genEigenspace_of_comm (h.map ContinuousLinearMap.toLinearMapRingHom) r 1
 
 omit [FiniteDimensional ℝ E] in
 private theorem star_restrict_eq_of_star_eq
@@ -376,7 +370,7 @@ theorem HasRealTwoPhaseBlock.finrank_and_edge_bound
     apply Subtype.ext
     rw [hV]
     exact (hmodel x x.property).2.2.2.2
-  exact (det_and_schatten_edge_bound_of_real_two_phase_model p hp hp1 hp2 F V hdim
-    JN QN hJNstar hJN₂ hPJN hVJN hQJN hQN₂ a b ha hb hVN).2
+  exact schatten_edge_bound_of_real_two_phase_model p hp hp1 hp2 F V hdim
+    JN QN hJNstar hJN₂ hPJN hVJN hQJN hQN₂ a b ha hb hVN
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

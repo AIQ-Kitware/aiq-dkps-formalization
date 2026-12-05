@@ -25,10 +25,28 @@ variable {H N : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [FiniteDimensional ℂ H] [NormedAddCommGroup N] [InnerProductSpace ℝ N]
   [FiniteDimensional ℝ N]
 
-/-- A real rank-two transporter represented by a complex unitary in
-source-adapted coordinates has determinant one and dominates the paired
-phase cost if its two principal phases are positive. -/
-theorem det_and_schatten_edge_bound_of_complex_coordinates
+/-- A complex unitary acting on its underlying real space has determinant one. -/
+theorem det_eq_one_of_complex_coordinates
+    (hNdim : Module.finrank ℝ N = 4) (V : N ≃ₗᵢ[ℝ] N) (T : H ≃ₗᵢ[ℂ] H)
+    (e : H → N) (heinner : ∀ x y, ⟪e x, e y⟫_ℝ = (⟪x, y⟫_ℂ).re)
+    (hVe : ∀ z, V (e z) = e (T z)) (b : OrthonormalBasis (Fin 2) ℂ H) :
+    LinearMap.det V.toLinearMap = 1 := by
+  obtain ⟨c, _, _, hmatrix⟩ :=
+    exists_orthonormalBasis_realify e heinner 2 (by simpa using hNdim) b
+  have hm := hmatrix T.toLinearMap V.toLinearMap hVe
+  let W : Matrix.unitaryGroup (Fin 2) ℂ :=
+    ⟨LinearMap.toMatrixOrthonormal b T.toLinearMap, T.toMatrix_mem_unitaryGroup b b⟩
+  have hdet := (Matrix.det_of_mem_unitary W.property).2
+  rw [Complex.star_def, Complex.mul_conj] at hdet
+  have hdetReal : Complex.normSq (W : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := by exact_mod_cast hdet
+  rw [← LinearMap.det_toMatrix c.toBasis]
+  change (LinearMap.toMatrixOrthonormal c V.toLinearMap).det = _
+  rw [hm, Matrix.det_realify]
+  exact hdetReal
+
+/-- A rank-two transporter in source-adapted complex coordinates with
+positive principal phases dominates the paired Schatten cost. -/
+theorem schatten_edge_bound_of_complex_coordinates
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
     (A : Submodule ℝ N) (hAdim : Module.finrank ℝ A = 2) (hNdim : Module.finrank ℝ N = 4)
@@ -41,8 +59,7 @@ theorem det_and_schatten_edge_bound_of_complex_coordinates
     let B := A.map V.toLinearMap
     let h := (A.principalAngles B 0 + A.principalAngles B 1) / 2
     let d := (A.principalAngles B 0 - A.principalAngles B 1) / 2
-    LinearMap.det V.toLinearMap = 1 ∧
-      2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
+    2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
         UnitarilyInvariantSeminorm.schatten ℝ N N p
           (LinearMap.id - V.toLinearMap) ^ p.toReal := by
   classical
@@ -63,17 +80,8 @@ theorem det_and_schatten_edge_bound_of_complex_coordinates
   obtain ⟨u, hu⟩ := OrthonormalBasis.exists_smul_eq_of_inner_eq_ite (by simpa using hAdim)
     uvec (fun _ => 1) hu
   have hBdim : Module.finrank ℝ B = 2 := (V.toLinearEquiv.finrank_map_eq A).trans hAdim
-  let wvec (i : Fin 2) : B := ⟨V (u i : N), Submodule.mem_map_of_mem (u i).property⟩
-  have hw (i j : Fin 2) : ⟪wvec i, wvec j⟫_ℝ = if i = j then (1 : ℝ)^2 else 0 := by
-    change ⟪V (u i : N), V (u j : N)⟫_ℝ = _
-    rw [V.inner_map_map]
-    change ⟪u i, u j⟫_ℝ = _
-    simp [u.inner_eq_ite]
-  obtain ⟨w, hw⟩ := OrthonormalBasis.exists_smul_eq_of_inner_eq_ite (by simpa using hBdim)
-    wvec (fun _ => 1) hw
-  have hwV (i : Fin 2) : (w i : N) = V (u i : N) := by
-    simpa only [RCLike.ofReal_real_eq_id, id_eq, one_smul] using
-      congrArg (fun x : B => (x : N)) (hw i).symm
+  let w : OrthonormalBasis (Fin 2) ℝ B := u.map (V.submoduleMap A)
+  have hwV (i : Fin 2) : (w i : N) = V (u i : N) := rfl
   have huw (i : Fin 2) : (u i : N) = c (Sum.inl i) := by
     simpa only [RCLike.ofReal_real_eq_id, id_eq, one_smul] using
       congrArg (fun x : A => (x : N)) (hu i).symm
@@ -90,7 +98,7 @@ theorem det_and_schatten_edge_bound_of_complex_coordinates
   have hang (i : Fin 2) : Real.arccos ((Matrix.toEuclideanLin
       ((W : Matrix (Fin 2) (Fin 2) ℂ).map Complex.re)).singularValues i) =
       A.principalAngles B (Fin.rev i) := by
-    rw [← hC, overlap_singularValues_eq_cos_principalAngles A B 2 hAdim hBdim u w,
+    rw [← hC, overlap_singularValues_eq_cos_principalAngles A B 2 hAdim hBdim u w i,
       Real.arccos_cos (A.principalAngles_nonneg B _) ((A.principalAngles_le_pi_div_two B _).trans
         (by linarith [Real.pi_pos]))]
   have hmax' := hmax 1
@@ -116,13 +124,29 @@ theorem det_and_schatten_edge_bound_of_complex_coordinates
     unfold realSpectralDisplacementCost fourDisplacementCost
     rw [hNdim, ← hsv]
   rw [realSpectralDisplacementCost_eq_schatten_rpow p hp] at hcost
-  refine ⟨?_, hcost.symm ▸ hbound⟩
-  have hdet := (Matrix.det_of_mem_unitary W.property).2
-  rw [Complex.star_def, Complex.mul_conj] at hdet
-  have hdetReal : Complex.normSq (W : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := by exact_mod_cast hdet
-  rw [← LinearMap.det_toMatrix c.toBasis]
-  change (LinearMap.toMatrixOrthonormal c V.toLinearMap).det = _
-  rw [hm, Matrix.det_realify]
-  exact hdetReal
+  exact hcost.symm ▸ hbound
+
+/-- A real rank-two transporter represented by a complex unitary in
+source-adapted coordinates has determinant one and dominates the paired
+phase cost if its two principal phases are positive. -/
+theorem det_and_schatten_edge_bound_of_complex_coordinates
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (A : Submodule ℝ N) (hAdim : Module.finrank ℝ A = 2) (hNdim : Module.finrank ℝ N = 4)
+    (V : N ≃ₗᵢ[ℝ] N) (T : H ≃ₗᵢ[ℂ] H)
+    (e : H → N) (heinner : ∀ x y, ⟪e x, e y⟫_ℝ = (⟪x, y⟫_ℂ).re)
+    (hVe : ∀ z, V (e z) = e (T z)) (b : OrthonormalBasis (Fin 2) ℂ H)
+    (hsource : ∀ i, e (b i) ∈ A)
+    (hph : ∀ (x : H) (t : ℝ), x ≠ 0 → |t| ≤ Real.pi →
+      T x = Complex.exp ((t : ℂ) * Complex.I) • x → t ∈ Set.Ioo 0 Real.pi) :
+    let B := A.map V.toLinearMap
+    let h := (A.principalAngles B 0 + A.principalAngles B 1) / 2
+    let d := (A.principalAngles B 0 - A.principalAngles B 1) / 2
+    LinearMap.det V.toLinearMap = 1 ∧
+      2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ N N p
+          (LinearMap.id - V.toLinearMap) ^ p.toReal :=
+  ⟨det_eq_one_of_complex_coordinates hNdim V T e heinner hVe b,
+    schatten_edge_bound_of_complex_coordinates p hp hp1 hp2 A hAdim hNdim V T e heinner hVe b hsource hph⟩
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

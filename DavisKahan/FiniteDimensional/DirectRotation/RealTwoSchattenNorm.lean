@@ -30,6 +30,36 @@ open scoped ENNReal
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
+/-- The singleton Schatten cost bounds the displacement of any transporter
+between lines in a real two-dimensional space. -/
+theorem real_two_schatten_cost_lower_bound
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (K : Submodule ℝ E) (V : E ≃ₗᵢ[ℝ] E)
+    (hE : Module.finrank ℝ E = 2) (hK : Module.finrank ℝ K = 1) :
+    min (2 * phaseChord (K.principalAngles (K.map V.toLinearMap) 0) ^ p.toReal) (2 ^ p.toReal) ≤
+      UnitarilyInvariantSeminorm.schatten ℝ E E p (LinearMap.id - V.toLinearMap) ^ p.toReal := by
+  let L := K.map V.toLinearMap
+  have hL : Module.finrank ℝ L = 1 := (V.toLinearEquiv.finrank_map_eq K).trans hK
+  have hp0 : 0 < p.toReal := ENNReal.toReal_pos
+    (ne_zero_of_lt (zero_lt_one.trans_le (Fact.out : 1 ≤ p))) hp
+  have hadj : V.toLinearMap.adjoint = V.symm.toLinearMap := V.adjoint_toLinearMap_eq_symm
+  have hV : V.toLinearMap.adjoint ∘ₗ V.toLinearMap = LinearMap.id := by
+    rw [hadj]
+    ext x
+    exact V.symm_apply_apply x
+  have htrans : V.toLinearMap ∘ₗ K.starProjection.toLinearMap ∘ₗ V.toLinearMap.adjoint =
+      L.starProjection.toLinearMap := by
+    rw [hadj]
+    apply LinearMap.ext
+    intro x
+    exact (K.starProjection_map_apply V x).symm
+  have h := real_two_transport_cost_lower_bound K L hE hK hL (fun s => s ^ p.toReal)
+    (fun _ hx _ _ hxy => Real.rpow_le_rpow hx.1 hxy hp0.le) (Real.zero_rpow hp0.ne') _ hV htrans
+  rw [sqrt_displacement_chord_eq_two_sin_half _
+    ⟨K.principalAngles_nonneg L 0, (K.principalAngles_le_pi_div_two L 0).trans
+      (by linarith [Real.pi_pos])⟩, realSpectralDisplacementCost_eq_schatten_rpow p hp] at h
+  exact h
+
 /-- The one-angle real Schatten minimum, with actual attainment and all
 ambient orthogonal competitors, for every finite exponent at least one. -/
 theorem exists_minimizing_real_two_schatten_unitary_principalAngles
