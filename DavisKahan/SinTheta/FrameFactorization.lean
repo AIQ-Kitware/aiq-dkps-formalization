@@ -228,6 +228,17 @@ noncomputable def lowerFramePolarData
     change Ring.inverse X.modulus = (1 : F →L[𝕜] F)
     rw [← hid, Ring.inverse_one]
 
+/-- The normalized trial map is the polar factor of the original trial map. -/
+theorem normalized_lowerFramePolarData_eq_polarFactor
+    (X : F →L[𝕜] E) {ε : ℝ} (hX : LowerFrameBound X ε) (hε : 0 < ε) :
+    X ∘L (lowerFramePolarData X hX hε).invSqrt = X.polarFactor := by
+  have hmod_sq : IsUnit (X.modulus * X.modulus) := by
+    change IsUnit (X.modulus ∘L X.modulus)
+    rw [X.modulus_comp_modulus]
+    exact (lowerFramePolarData X hX hε).gram_isUnit
+  have hmod := ((Commute.refl X.modulus).isUnit_mul_iff.mp hmod_sq).1
+  exact (X.polarFactor_eq_comp_inverse hmod).symm
+
 end Generic
 
 section Complex
@@ -265,6 +276,12 @@ noncomputable def frameIsometry
     (hX : LowerFrameBound X ε) (hε : 0 < ε) :
     F →L[ℂ] E :=
   X ∘L gramInvSqrt X hX hε
+
+/-- The complex normalized trial map is the polar factor. -/
+theorem frameIsometry_eq_polarFactor
+    (X : F →L[ℂ] E) {ε : ℝ} (hX : LowerFrameBound X ε) (hε : 0 < ε) :
+    frameIsometry X hX hε = X.polarFactor :=
+  normalized_lowerFramePolarData_eq_polarFactor X hX hε
 
 /-- For an isometric trial map, the lower-frame polar factor is the trial
 map itself.  This is the bridge used to derive the isometric theorem from the

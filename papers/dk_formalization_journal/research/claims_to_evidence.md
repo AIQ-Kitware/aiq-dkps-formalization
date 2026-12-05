@@ -757,8 +757,9 @@ runs used `--fake-landrun` for the exporter.
 
 ## Comparator coverage of the historical result table
 
-The source suites map each of the 29 result IDs in the appendix to the Lean
-challenge statements for that result.
+Both appendix tables link each result ID directly to a representative Lean
+challenge theorem. The source index lists the remaining clauses. The blind
+PDF keeps the IDs and omits the artifact links.
 [Source suites](../../../Challenge/DavisKahanSource/README.md) ·
 [Reviewed result inventory](../../../dev/davis-kahan-1970-formalization-result-inventory.json)
 Their 75 distinct targets include all the selected scalar branches and split
@@ -767,8 +768,8 @@ theorem share the two selected real and complex declarations. Proposition 4.4
 uses the inventory's exact refutation target. The separate journal suite also
 checks the implication from the exhibited counterexample to that refutation.
 
-The challenge statements are independently elaborated from the shared
-mathematical vocabulary. Theorem 8.2 uses explicit transport of domain
+All source challenge statements compile with only the pinned Mathlib and
+Tau Ceti libraries and challenge-owned definitions available. Theorem 8.2 uses explicit transport of domain
 membership along the common-domain equality, so the dependent residual
 telescope exports identically in challenge and production. The source clauses
 and their accepted boundaries stay in the existing inventory.
@@ -824,6 +825,43 @@ all 22 comparisons in that configuration, and Comparator replay passed in
 63 seconds after aligning the complex scalar imports. Both runs returned
 exit 0 with `--fake-landrun` for the exporter.
 
+### Standalone classification and realization statements
+
+Theorem 3.1 compares the four elementary dimensions and the spectral
+multiplicity of the generic angle. Its challenge makes multiplicity
+pointwise on a common measure class with multiplicity level sets. The
+solution proves equivalence to the production multiplication model.
+The converse gives the entries of the realizing projection in a Hilbert
+direct sum. Corollary 3.1 keeps both zero-angle spaces and the complete
+positive angle sequence.
+[Classification challenges](../../../Challenge/DavisKahanSource/Geometry/ClassificationConformance.lean) ·
+[Realization challenges](../../../Challenge/DavisKahanSource/Geometry/RealizationConformance.lean)
+
+Geometry and both realization runs passed Lean kernel replay with exit 0 in
+298, 151 (complex), and 170 (real) seconds. They used `--fake-landrun` for
+the exporter. Spectral-multiplicity classification runs are recorded separately
+in the verification checkpoint.
+
+### Standalone Section 6 and 8 statements
+
+The Section 6 estimate uses the trial map's polar factor and specifies the
+sine representative by its singular values. The Section 8 statements use
+ordered quadratic forms on the domains of reducing restrictions and the
+arcsine of the projection gap. The finite estimates identify the spectral
+branch by its reducing subspaces and gap placement. Their ordered lists
+use the block dimensions and singular values of the positive shifted blocks.
+[Section 6 challenges](../../../Challenge/DavisKahanSource/NormEstimates/Section6Conformance.lean) ·
+[Section 8 unbounded challenges](../../../Challenge/DavisKahanSource/BranchSelection/UnboundedConformance.lean) ·
+[Section 8 finite challenges](../../../Challenge/DavisKahanSource/BranchSelection/FiniteConformance.lean)
+
+The full set of source and journal Conformance modules compiled in isolation
+with the repository libraries removed from `LEAN_PATH`. Signature preflight
+passed all 75 source targets. The complete standalone norm-estimates and
+branch-selection configurations passed Lean kernel replay with exit 0 in
+252 seconds each. Both paper builds returned exit 0. The nonblind
+PDF has 29 distinct source declaration links, and the blind PDF has no
+Comparator artifact links.
+
 ### Verification checkpoint
 
 The initial checkpoint used eleven configurations with 75 distinct targets for
@@ -858,3 +896,12 @@ After consolidating the single-angle sine challenge, all 75 signature
 comparisons passed again. The headline sine and norm-estimates configurations
 passed Lean kernel replay with exit 0 in 217 and 298 seconds, respectively.
 Both runs used `--fake-landrun` for the exporter.
+
+
+In the standalone source checkpoint, both spectral-multiplicity classification
+targets again passed signature preflight. The real-field Comparator replay
+was stopped with exit 143 after 1,593 seconds as its process grew to about
+31 GiB of resident memory and the VM approached memory exhaustion. The replay
+had reached Lean's default kernel. The other 73 standalone source targets have
+successful replay evidence, including the final geometry, realization,
+norm-estimates, and branch-selection configurations.

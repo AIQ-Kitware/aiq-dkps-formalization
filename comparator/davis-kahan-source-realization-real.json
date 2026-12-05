@@ -2,7 +2,7 @@
   "challenge_module": "Challenge.DavisKahanSource.Geometry.Conformance",
   "solution_module": "Challenge.DavisKahanSource.Geometry.Leaderboard",
   "theorem_names": [
-    "TauCeti.DavisKahan1970.theorem3_1_realization_sourceExact_real"
+    "DavisKahanStandalone.theorem3_1_realization_sourceExact_real"
   ],
   "permitted_axioms": [
     "propext",

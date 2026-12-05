@@ -74,7 +74,7 @@ variable {𝕜 : Type w} [RCLike 𝕜] {E : Type u} {F : Type v}
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
 
 /-- Sum of squares of the first `n` approximation numbers. -/
-noncomputable def approximationEnergy
+@[expose] noncomputable def approximationEnergy
     (T : E →L[𝕜] F) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range n, ((T.singularValue i : ℝ)) ^ 2
 

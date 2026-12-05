@@ -291,6 +291,15 @@ noncomputable def sectionSixSinThetaBlock
     {ε : ℝ} (hframe : LowerFrameBound E₀ ε) (hε : 0 < ε) : G →L[ℂ] F :=
   sinThetaBlockOfPolarData (lowerFramePolarData E₀ hframe hε) F₁
 
+omit [CompleteSpace G] in
+/-- The complementary overlap block has the polar factor's adjoint on the left. -/
+theorem sectionSixSinThetaBlock_eq_polarFactor
+    (E₀ : F →L[ℂ] E) (F₁ : G →L[ℂ] E)
+    {ε : ℝ} (hframe : LowerFrameBound E₀ ε) (hε : 0 < ε) :
+    sectionSixSinThetaBlock E₀ F₁ hframe hε = E₀.polarFactor.adjoint ∘L F₁ := by
+  rw [sectionSixSinThetaBlock, sinThetaBlockOfPolarData, frameIsometryOfPolarData,
+    normalized_lowerFramePolarData_eq_polarFactor]
+
 /-- **Davis--Kahan 1970, Theorem 6.2, over `ℂ`, on component hypotheses.**
 
 The source's pairwise spectral-distance hypothesis in place of the Sylvester
@@ -348,6 +357,15 @@ noncomputable def sectionSixSinThetaBlockReal
     (E₀ : F →L[ℝ] E) (F₁ : G →L[ℝ] E)
     {ε : ℝ} (hframe : LowerFrameBound E₀ ε) (hε : 0 < ε) : G →L[ℝ] F :=
   sinThetaBlockOfPolarData (lowerFramePolarDataReal E₀ hframe hε) F₁
+
+omit [CompleteSpace G] in
+/-- The complementary overlap block has the polar factor's adjoint on the left. -/
+theorem sectionSixSinThetaBlockReal_eq_polarFactor
+    (E₀ : F →L[ℝ] E) (F₁ : G →L[ℝ] E)
+    {ε : ℝ} (hframe : LowerFrameBound E₀ ε) (hε : 0 < ε) :
+    sectionSixSinThetaBlockReal E₀ F₁ hframe hε = E₀.polarFactor.adjoint ∘L F₁ := by
+  rw [sectionSixSinThetaBlockReal, sinThetaBlockOfPolarData, frameIsometryOfPolarData,
+    lowerFramePolarDataReal, normalized_lowerFramePolarData_eq_polarFactor]
 
 /-- **Davis--Kahan 1970, Theorem 6.2, over `ℝ`.**
 

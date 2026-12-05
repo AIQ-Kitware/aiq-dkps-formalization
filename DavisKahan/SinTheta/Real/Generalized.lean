@@ -44,6 +44,14 @@ noncomputable def directedSinThetaOperatorReal
   directedSinThetaOperatorOfPolarData
     (lowerFramePolarDataReal X hX hε) F₀
 
+/-- The directed sine is the complementary projection applied to the polar factor. -/
+theorem directedSinThetaOperatorReal_eq_polarFactor
+    (X : F →L[ℝ] E) (F₀ : H →L[ℝ] E) {ε : ℝ}
+    (hX : LowerFrameBound X ε) (hε : 0 < ε) :
+    directedSinThetaOperatorReal X F₀ hX hε = (ContinuousLinearMap.id ℝ E - F₀ ∘L F₀.adjoint) ∘L X.polarFactor := by
+  rw [directedSinThetaOperatorReal, directedSinThetaOperatorOfPolarData,
+    frameIsometryOfPolarData, lowerFramePolarDataReal, normalized_lowerFramePolarData_eq_polarFactor]
+
 /-- Complete real generalized complementary-block theorem. -/
 theorem generalizedSinTheta_unbounded_real
     (N : TauCeti.SymmetricOperatorIdealFamily ℝ)

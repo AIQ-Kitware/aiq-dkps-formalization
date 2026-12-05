@@ -3,9 +3,9 @@
 The source suites cover all 29 results in the manuscript's appendix and the
 [reviewed result inventory](../../dev/davis-kahan-1970-formalization-result-inventory.json).
 The result IDs in the challenge statements match the manuscript and the
-inventory. Each link opens a theorem declaration in `Conformance.lean`.
-A result can require several declarations to cover its conclusions or its real
-and complex branches.
+inventory. Each link opens a theorem in a Conformance module. The PDF opens
+one representative signature per ID. The index below lists every challenged
+clause and scalar branch.
 
 | Manuscript result ID | Challenge statements |
 | --- | --- |
@@ -17,27 +17,27 @@ and complex branches.
 | <a name="dk-3.2-prop"></a>`DK-3.2-prop` | [Existence criterion](Geometry/RotationConformance.lean#L35), [Nonuniqueness](Geometry/RotationConformance.lean#L42) |
 | <a name="dk-3.3-prop"></a>`DK-3.3-prop` | [Forward (complex)](Geometry/RotationConformance.lean#L55), [Converse (complex)](Geometry/RotationConformance.lean#L67), [Forward (real)](Geometry/RotationConformance.lean#L89), [Converse (real)](Geometry/RotationConformance.lean#L101) |
 | <a name="dk-3.4-prop"></a>`DK-3.4-prop` | [Complex](Geometry/RotationConformance.lean#L121), [Real](Geometry/RotationConformance.lean#L153) |
-| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [Classification (complex)](Geometry/Conformance.lean#L290), [Classification (real)](Geometry/Conformance.lean#L316), [Realization (complex)](Geometry/Conformance.lean#L206), [Realization (real)](Geometry/Conformance.lean#L223) |
-| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [Compact classification](Geometry/Conformance.lean#L49), [Realization with angle-zero multiplicities](Geometry/Conformance.lean#L97) |
-| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [Commutations](Geometry/AngleConformance.lean#L22), [Eigenvector rotation angle](Geometry/AngleConformance.lean#L31), [Maximal angle eigenspace](Geometry/AngleConformance.lean#L40) |
-| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [Reversal symmetry](Geometry/AngleConformance.lean#L52) |
+| <a name="dk-3.1-thm"></a>`DK-3.1-thm` | [Classification (complex)](Geometry/ClassificationConformance.lean#L64), [Classification (real)](Geometry/ClassificationConformance.lean#L90), [Realization (complex)](Geometry/RealizationConformance.lean#L24), [Realization (real)](Geometry/RealizationConformance.lean#L38) |
+| <a name="dk-3.1-cor"></a>`DK-3.1-cor` | [Compact classification](Geometry/ClassificationConformance.lean#L26), [Realization with angle-zero multiplicities](Geometry/RealizationConformance.lean#L52) |
+| <a name="dk-3.5-prop"></a>`DK-3.5-prop` | [Commutations](Geometry/AngleConformance.lean#L23), [Eigenvector rotation angle](Geometry/AngleConformance.lean#L32), [Maximal angle eigenspace](Geometry/AngleConformance.lean#L41) |
+| <a name="dk-3.2-cor"></a>`DK-3.2-cor` | [Reversal symmetry](Geometry/AngleConformance.lean#L53) |
 | <a name="dk-4.1-prop"></a>`DK-4.1-prop` | [Complex](NormEstimates/RotationSylvesterConformance.lean#L23), [Real](NormEstimates/RotationSylvesterConformance.lean#L94) |
 | <a name="dk-4.1-cor"></a>`DK-4.1-cor` | [Complex](NormEstimates/RotationSylvesterConformance.lean#L45), [Real](NormEstimates/RotationSylvesterConformance.lean#L115) |
-| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [Complex](Geometry/AngleConformance.lean#L72), [Real](Geometry/AngleConformance.lean#L88) |
+| <a name="dk-4.2-prop"></a>`DK-4.2-prop` | [Complex](Geometry/AngleConformance.lean#L73), [Real](Geometry/AngleConformance.lean#L89) |
 | <a name="dk-4.3-prop"></a>`DK-4.3-prop` | [Complex](NormEstimates/RotationSylvesterConformance.lean#L59), [Real](NormEstimates/RotationSylvesterConformance.lean#L129) |
 | <a name="dk-4.4-prop"></a>`DK-4.4-prop` | [Refutation of the printed claim](Refutation/Conformance.lean#L14) |
 | <a name="dk-5.1-thm"></a>`DK-5.1-thm` | [Banach-space Sylvester estimate](NormEstimates/RotationSylvesterConformance.lean#L165) |
 | <a name="dk-5.2-thm"></a>`DK-5.2-thm` | [Complex](NormEstimates/RotationSylvesterConformance.lean#L72), [Real](NormEstimates/RotationSylvesterConformance.lean#L142) |
-| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [Complex](StrongCutoffs/Conformance.lean#L29), [Real](StrongCutoffs/Conformance.lean#L44) |
-| <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [Forward (complex)](NormEstimates/Conformance.lean#L131), [Forward (real)](NormEstimates/Conformance.lean#L171), [Converse (complex)](NormEstimates/Conformance.lean#L152), [Converse (real)](NormEstimates/Conformance.lean#L192) |
-| <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [Reflection pinch](NormEstimates/Conformance.lean#L91) |
-| <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [Symmetric sine estimate](NormEstimates/Conformance.lean#L106) |
-| <a name="dk-6.1-thm"></a>`DK-6.1-thm` | [Complex](NormEstimates/Conformance.lean#L33), [Real](NormEstimates/Conformance.lean#L61) |
-| <a name="dk-6.2-thm"></a>`DK-6.2-thm` | [Complex](NormEstimates/Conformance.lean#L237), [Real](NormEstimates/Conformance.lean#L259) |
+| <a name="dk-5.1-lem"></a>`DK-5.1-lem` | [Complex](StrongCutoffs/Conformance.lean#L30), [Real](StrongCutoffs/Conformance.lean#L45) |
+| <a name="dk-6.1-lem"></a>`DK-6.1-lem` | [Forward (complex)](NormEstimates/Section6Conformance.lean#L102), [Forward (real)](NormEstimates/Section6Conformance.lean#L142), [Converse (complex)](NormEstimates/Section6Conformance.lean#L123), [Converse (real)](NormEstimates/Section6Conformance.lean#L163) |
+| <a name="dk-6.2-lem"></a>`DK-6.2-lem` | [Reflection pinch](NormEstimates/Section6Conformance.lean#L68) |
+| <a name="dk-6.1-prop"></a>`DK-6.1-prop` | [Symmetric sine estimate](NormEstimates/Section6Conformance.lean#L79) |
+| <a name="dk-6.1-thm"></a>`DK-6.1-thm` | [Complex](NormEstimates/Section6Conformance.lean#L18), [Real](NormEstimates/Section6Conformance.lean#L43) |
+| <a name="dk-6.2-thm"></a>`DK-6.2-thm` | [Complex](NormEstimates/Section6Conformance.lean#L182), [Real](NormEstimates/Section6Conformance.lean#L205) |
 | <a name="dk-6.3-thm"></a>`DK-6.3-thm` | [Directed tangent (complex)](HeadlineTangent/Conformance.lean#L78), [Directed tangent (real)](HeadlineTangent/Conformance.lean#L97) |
-| <a name="dk-6.3-lem"></a>`DK-6.3-lem` | [Complex](NormEstimates/Conformance.lean#L287), [Real](NormEstimates/Conformance.lean#L305) |
-| <a name="dk-8.1-thm"></a>`DK-8.1-thm` | [Branch existence and compression (complex)](BranchSelection/Conformance.lean#L102), [Branch existence and compression (real)](BranchSelection/Conformance.lean#L202), [Spectral placement iff (complex)](BranchSelection/Conformance.lean#L49), [Spectral placement iff (real)](BranchSelection/Conformance.lean#L149), [Lower compression (complex)](BranchSelection/Conformance.lean#L73), [Lower compression (real)](BranchSelection/Conformance.lean#L173), [Upper eigenvalues (complex)](BranchSelection/Conformance.lean#L281), [Lower eigenvalues (complex)](BranchSelection/Conformance.lean#L298), [Upper eigenvalues (real)](BranchSelection/Conformance.lean#L361), [Lower eigenvalues (real)](BranchSelection/Conformance.lean#L380), [Upper gauge bound (complex)](BranchSelection/Conformance.lean#L315), [Lower gauge bound (complex)](BranchSelection/Conformance.lean#L334), [Upper gauge bound (real)](BranchSelection/Conformance.lean#L399), [Lower gauge bound (real)](BranchSelection/Conformance.lean#L421) |
-| <a name="dk-8.2-thm"></a>`DK-8.2-thm` | [Acute branch from residual smallness (complex)](BranchSelection/Conformance.lean#L638), [Acute branch from residual smallness (real)](BranchSelection/Conformance.lean#L665), [Perturbation bound (complex)](BranchSelection/Conformance.lean#L473), [Residual bound (complex)](BranchSelection/Conformance.lean#L508), [Perturbation bound (real)](BranchSelection/Conformance.lean#L543), [Residual bound (real)](BranchSelection/Conformance.lean#L578) |
+| <a name="dk-6.3-lem"></a>`DK-6.3-lem` | [Complex](NormEstimates/Section6Conformance.lean#L230), [Real](NormEstimates/Section6Conformance.lean#L248) |
+| <a name="dk-8.1-thm"></a>`DK-8.1-thm` | [Branch existence and compression (complex)](BranchSelection/UnboundedConformance.lean#L98), [Branch existence and compression (real)](BranchSelection/UnboundedConformance.lean#L215), [Spectral placement iff (complex)](BranchSelection/UnboundedConformance.lean#L27), [Spectral placement iff (real)](BranchSelection/UnboundedConformance.lean#L144), [Lower compression (complex)](BranchSelection/UnboundedConformance.lean#L60), [Lower compression (real)](BranchSelection/UnboundedConformance.lean#L177), [Upper eigenvalues (complex)](BranchSelection/FiniteConformance.lean#L25), [Lower eigenvalues (complex)](BranchSelection/FiniteConformance.lean#L43), [Upper eigenvalues (real)](BranchSelection/FiniteConformance.lean#L107), [Lower eigenvalues (real)](BranchSelection/FiniteConformance.lean#L125), [Upper gauge bound (complex)](BranchSelection/FiniteConformance.lean#L61), [Lower gauge bound (complex)](BranchSelection/FiniteConformance.lean#L80), [Upper gauge bound (real)](BranchSelection/FiniteConformance.lean#L143), [Lower gauge bound (real)](BranchSelection/FiniteConformance.lean#L163) |
+| <a name="dk-8.2-thm"></a>`DK-8.2-thm` | [Acute branch from residual smallness (complex)](BranchSelection/UnboundedConformance.lean#L378), [Acute branch from residual smallness (real)](BranchSelection/UnboundedConformance.lean#L405), [Perturbation bound (complex)](BranchSelection/UnboundedConformance.lean#L254), [Residual bound (complex)](BranchSelection/UnboundedConformance.lean#L285), [Perturbation bound (real)](BranchSelection/UnboundedConformance.lean#L316), [Residual bound (real)](BranchSelection/UnboundedConformance.lean#L347) |
 
 There are 75 distinct challenged declarations. The two directed tangent
 declarations serve both the Section 2 single-angle tangent result and
@@ -47,9 +47,9 @@ to check the parameterized counterexample and its implication for the
 proposition.
 
 Conformance modules contain the mathematical signatures and deliberate proof
-holes. Each elaborates with the definitions and infrastructure its signatures
-need, independently of the declarations it challenges. Leaderboard modules
-import the production proofs. The inventory's reviewed source boundaries
+holes. Their import trees contain only Mathlib, Tau Ceti, and challenge-owned
+mathematical definitions. Leaderboard modules import the production proofs
+and connect them to those definitions. The inventory's reviewed source boundaries
 determine which clauses must appear here. Comparator checks agreement with the
 challenge types and the permitted proof dependencies.
 
@@ -67,6 +67,26 @@ relates positivity of the real square root's Hermitian part to the right
 half-plane condition after complexification.
 [Rotation vocabulary](Geometry/RotationVocabulary.lean) ·
 [Challenges](Geometry/RotationConformance.lean)
+
+Theorem 3.1 and Corollary 3.1 share a spectral multiplicity model given by
+a measure class, measurable multiplicity level sets, and coordinate
+multiplication on `L²`. The realization clauses give the projection matrix
+and account for the two zero-angle spaces.
+[Classification statements](Geometry/ClassificationConformance.lean) ·
+[Realization statements](Geometry/RealizationConformance.lean)
+
+The Section 6 estimates reuse the normalized ideal, exact spectral
+decomposition, and separation from the headline sine challenge. The trial
+map uses the lower frame bound and its polar factor, and the arbitrary
+sine representative is specified by its singular values.
+[Section 6 statements](NormEstimates/Section6Conformance.lean)
+
+Theorems 8.1 and 8.2 express branch selection by reduction, ordered forms,
+and the maximal angle. The finite clauses use the singular values of the
+positive shifted blocks at their block indices, which are the ordered
+eigenvalues in the source estimates.
+[Unbounded statements](BranchSelection/UnboundedConformance.lean) ·
+[Finite statements](BranchSelection/FiniteConformance.lean)
 
 Run from the repository root with the usual Comparator installation:
 
@@ -86,8 +106,8 @@ the exported comparison and Lean kernel replay. The classification and realizati
 They share the geometry modules and run separately to bound the memory needed
 for an individual comparison.
 
-The verification checkpoint passed signature preflight for all 75 targets and
-actual Comparator for 73. The two spectral-multiplicity classification runs
-were terminated by the environment with exit 143 before a verdict. See the
-[journal evidence ledger](../../papers/dk_formalization_journal/research/claims_to_evidence.md#verification-checkpoint)
-for the recorded checks.
+All 75 standalone signatures passed preflight. Comparator completed Lean
+kernel replay for 73 targets. The two spectral-multiplicity classification
+targets have compiled solutions and remain required. Their kernel replays
+have not yet reached a verdict within the VM's resources.
+[Verification evidence](../../papers/dk_formalization_journal/research/claims_to_evidence.md#verification-checkpoint)

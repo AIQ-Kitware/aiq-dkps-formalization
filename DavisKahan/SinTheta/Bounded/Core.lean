@@ -106,6 +106,13 @@ noncomputable def directedSinThetaOperator
   (ContinuousLinearMap.id ℂ E - F₀ ∘L F₀.adjoint) ∘L
     frameIsometry X hX hε
 
+/-- The directed sine is the complementary projection applied to the polar factor. -/
+theorem directedSinThetaOperator_eq_polarFactor
+    (X : F →L[ℂ] E) (F₀ : H →L[ℂ] E) {ε : ℝ}
+    (hX : LowerFrameBound X ε) (hε : 0 < ε) :
+    directedSinThetaOperator X F₀ hX hε = (ContinuousLinearMap.id ℂ E - F₀ ∘L F₀.adjoint) ∘L X.polarFactor := by
+  rw [directedSinThetaOperator, frameIsometry_eq_polarFactor]
+
 /-- The directed sine operator of an isometric trial map is the direct
 orthogonal-complement block of that map. -/
 theorem directedSinThetaOperator_eq_of_isometry

@@ -193,17 +193,46 @@ This paper & Lean binder & Mathematical role \\
 \end{longtable}
 \endgroup
 
-% The PDF links use the lowercase result ID anchors in the artifact index.
+% Each ID opens one representative theorem. The source index lists every clause.
+\newcommand{\dkDeclareResultLink}[3]{%
+  \expandafter\def\csname dkResultURL@#1\endcsname{#2\#L#3}%
+}
 \newcommand{\dkResultID}[1]{%
   \ifDKAnonymous
     \path{#1}%
   \else
-    \begingroup
-    \lowercase{\def\dkResultAnchor{#1}}%
-    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/README.md\#\dkResultAnchor}{\path{#1}}%
-    \endgroup
+    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/\csname dkResultURL@#1\endcsname}{\path{#1}}%
   \fi
 }
+\dkDeclareResultLink{S2-sin-theta}{HeadlineSine/Conformance.lean}{25}
+\dkDeclareResultLink{S2-tan-theta}{HeadlineTangent/Conformance.lean}{29}
+\dkDeclareResultLink{S2-sin-two-theta}{NormEstimates/DoubleAngleConformance.lean}{26}
+\dkDeclareResultLink{S2-tan-two-theta}{HeadlineTangent/Conformance.lean}{131}
+\dkDeclareResultLink{DK-3.1-prop}{Geometry/RotationConformance.lean}{21}
+\dkDeclareResultLink{DK-3.2-prop}{Geometry/RotationConformance.lean}{35}
+\dkDeclareResultLink{DK-3.3-prop}{Geometry/RotationConformance.lean}{55}
+\dkDeclareResultLink{DK-3.4-prop}{Geometry/RotationConformance.lean}{121}
+\dkDeclareResultLink{DK-3.1-thm}{Geometry/ClassificationConformance.lean}{64}
+\dkDeclareResultLink{DK-3.1-cor}{Geometry/ClassificationConformance.lean}{26}
+\dkDeclareResultLink{DK-3.5-prop}{Geometry/AngleConformance.lean}{23}
+\dkDeclareResultLink{DK-3.2-cor}{Geometry/AngleConformance.lean}{53}
+\dkDeclareResultLink{DK-4.1-prop}{NormEstimates/RotationSylvesterConformance.lean}{23}
+\dkDeclareResultLink{DK-4.1-cor}{NormEstimates/RotationSylvesterConformance.lean}{45}
+\dkDeclareResultLink{DK-4.2-prop}{Geometry/AngleConformance.lean}{73}
+\dkDeclareResultLink{DK-4.3-prop}{NormEstimates/RotationSylvesterConformance.lean}{59}
+\dkDeclareResultLink{DK-4.4-prop}{Refutation/Conformance.lean}{14}
+\dkDeclareResultLink{DK-5.1-thm}{NormEstimates/RotationSylvesterConformance.lean}{165}
+\dkDeclareResultLink{DK-5.2-thm}{NormEstimates/RotationSylvesterConformance.lean}{72}
+\dkDeclareResultLink{DK-5.1-lem}{StrongCutoffs/Conformance.lean}{30}
+\dkDeclareResultLink{DK-6.1-lem}{NormEstimates/Section6Conformance.lean}{102}
+\dkDeclareResultLink{DK-6.2-lem}{NormEstimates/Section6Conformance.lean}{68}
+\dkDeclareResultLink{DK-6.1-prop}{NormEstimates/Section6Conformance.lean}{79}
+\dkDeclareResultLink{DK-6.1-thm}{NormEstimates/Section6Conformance.lean}{18}
+\dkDeclareResultLink{DK-6.2-thm}{NormEstimates/Section6Conformance.lean}{182}
+\dkDeclareResultLink{DK-6.3-thm}{HeadlineTangent/Conformance.lean}{78}
+\dkDeclareResultLink{DK-6.3-lem}{NormEstimates/Section6Conformance.lean}{230}
+\dkDeclareResultLink{DK-8.1-thm}{BranchSelection/UnboundedConformance.lean}{98}
+\dkDeclareResultLink{DK-8.2-thm}{BranchSelection/UnboundedConformance.lean}{378}
 
 \section{Formalized Davis--Kahan results}
 \label{app:dk-inventory}
@@ -221,7 +250,9 @@ contains that correspondence.
 \ifDKAnonymous
 The artifact's Comparator index uses the same IDs.
 \else
-Each ID links to its entry in the Comparator index.
+Each ID links to a Lean challenge declaration. The
+\href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/README.md}{Comparator index}
+lists every clause of each result.
 \fi
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}

@@ -1,13 +1,10 @@
 module
 
-public import DavisKahan.Sources.DavisKahan1970.Section456WhereDefinedNorms
-public import DavisKahan.Sources.DavisKahan1970.Section4DirectRotationSource
-public import DavisKahan.Sources.DavisKahan1970.Section5BanachSylvester
-public import DavisKahan.Sources.DavisKahan1970.Section6SourceScope
 public import DavisKahan.Sources.DavisKahan1970.SinTwoThetaCommonDomain
 public import Challenge.DavisKahanSource.AngleVocabulary
 public import Challenge.DavisKahanSource.HeadlineSine.Leaderboard
 public import Challenge.DavisKahanSource.NormEstimates.RotationSylvesterSolution
+public import Challenge.DavisKahanSource.NormEstimates.Section6Solution
 
 /-! Production proofs of the Davis–Kahan 1970 source statements. -/
 
@@ -22,18 +19,18 @@ public section
 #print axioms DavisKahanStandalone.theorem5_1_banach_sylvester_banachScope
 #print axioms DavisKahanStandalone.theorem5_2_whereDefinedUIN_complex
 #print axioms DavisKahanStandalone.theorem5_2_whereDefinedUIN_real
-#print axioms TauCeti.DavisKahan1970.lemma6_1_sourceOperators_whereDefinedUIN_complex
-#print axioms TauCeti.DavisKahan1970.lemma6_1_sourceOperators_whereDefinedUIN_real
-#print axioms TauCeti.DavisKahan1970.lemma6_1_converse_sourceOperators_whereDefinedUIN_complex
-#print axioms TauCeti.DavisKahan1970.lemma6_1_converse_sourceOperators_whereDefinedUIN_real
-#print axioms TauCeti.DavisKahan1970.lemma6_2_whereDefinedUIN_rclike
-#print axioms TauCeti.DavisKahan1970.proposition6_1_commonDomain_whereDefinedUIN_rclike
-#print axioms TauCeti.DavisKahan1970.theorem6_1_whereDefinedUIN_complex
-#print axioms TauCeti.DavisKahan1970.theorem6_1_whereDefinedUIN_real
-#print axioms TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_complex
-#print axioms TauCeti.DavisKahan1970.theorem6_2_vacuity_sourceExact_real
-#print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_complex
-#print axioms TauCeti.DavisKahan1970.lemma6_3_leakage_separable_real
+#print axioms DavisKahanStandalone.lemma6_1_sourceOperators_whereDefinedUIN_complex
+#print axioms DavisKahanStandalone.lemma6_1_sourceOperators_whereDefinedUIN_real
+#print axioms DavisKahanStandalone.lemma6_1_converse_sourceOperators_whereDefinedUIN_complex
+#print axioms DavisKahanStandalone.lemma6_1_converse_sourceOperators_whereDefinedUIN_real
+#print axioms DavisKahanStandalone.lemma6_2_whereDefinedUIN_rclike
+#print axioms DavisKahanStandalone.proposition6_1_commonDomain_whereDefinedUIN_rclike
+#print axioms DavisKahanStandalone.theorem6_1_whereDefinedUIN_complex
+#print axioms DavisKahanStandalone.theorem6_1_whereDefinedUIN_real
+#print axioms DavisKahanStandalone.theorem6_2_vacuity_sourceExact_complex
+#print axioms DavisKahanStandalone.theorem6_2_vacuity_sourceExact_real
+#print axioms DavisKahanStandalone.lemma6_3_leakage_separable_complex
+#print axioms DavisKahanStandalone.lemma6_3_leakage_separable_real
 
 namespace DavisKahanStandalone
 

@@ -102,6 +102,11 @@ measure by a measure on `𝕜`. -/
 noncomputable def coordTruncField (𝕜 : Type*) [RCLike 𝕜] (R : ℝ) : ℂ → 𝕜 :=
   fun z => RCLike.map ℂ 𝕜 (coordTrunc R z)
 
+/-- On the bounding ball the truncated coordinate is the spectral coordinate. -/
+theorem coordTruncField_eq_of_norm_le (𝕜 : Type*) [RCLike 𝕜] {R : ℝ} {z : ℂ}
+    (hz : ‖z‖ ≤ R) : coordTruncField 𝕜 R z = RCLike.map ℂ 𝕜 z := by
+  rw [coordTruncField, coordTrunc_eq_self hz]
+
 /-- The field-valued truncated coordinate is measurable. -/
 theorem measurable_coordTruncField (𝕜 : Type*) [RCLike 𝕜] (R : ℝ) :
     Measurable (coordTruncField 𝕜 R) :=
