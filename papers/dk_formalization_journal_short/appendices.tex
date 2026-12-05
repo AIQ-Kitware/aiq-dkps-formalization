@@ -5,7 +5,7 @@
   \else
     \begingroup
     \lowercase{\def\dkResultAnchor{#1}}%
-    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/Challenge/DavisKahanSource/README.md\#\dkResultAnchor}{\path{#1}}%
+    \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/\DKArtifactRevision/Challenge/DavisKahanSource/README.md\#\dkResultAnchor}{\path{#1}}%
     \endgroup
   \fi
 }
@@ -16,15 +16,15 @@
 Table~\ref{tab:dk-full-inventory} lists the \DKResultCount{} results from
 \citet{davis1970rotation} selected for formalization. The accompanying
 \ifDKAnonymous result-to-Lean mapping\else
-\href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/main/dev/davis-kahan-1970-formalization-result-inventory.json}{result-to-Lean mapping}\fi
+\href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/\DKArtifactRevision/dev/davis-kahan-1970-formalization-result-inventory.json}{result-to-Lean mapping}\fi{}
 associates each ID with the corresponding Lean declarations. We proved
 \DKProvedCount{} results and refuted Davis and Kahan's full-displacement
 optimality claim \citep[Proposition~4.4]{davis1970rotation}.
 
 \ifDKAnonymous
-The artifact's Comparator index uses the same IDs.
+The accompanying formal statements and proofs are indexed by these IDs.
 \else
-Each ID links to its entry in the Comparator index.
+Each ID links to the corresponding Lean statements and proofs.
 \fi
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
@@ -102,7 +102,7 @@ The displacement rows also assume that
 $(\sym{Identity}-\sym{Qtarget})|_{\DKRange(\sym{Psource})}$ is compact.
 The angle operators $\sym{Theta0},\sym{Theta1}$ act on source and complementary
 coordinates. Their direct sum is $\sym{Theta}$, and
-$\like{theta}{\symglyph{theta}_j}$ are the ordered principal angles.
+$\like{theta}{\symglyph{theta}_j}$ are the principal angles.
 The positive diagonal blocks of $\sym{SourceDirectRotation}$ are
 $\sym{SourceCosineBlock},\sym{ComplementCosineBlock}$, and
 $\sym{SourceDirectRotation}=e^{\sym{AngleGenerator}\sym{Theta}}$ for the skew
@@ -113,11 +113,15 @@ In the perturbation rows, $\sym{ReferenceBlock0},\sym{ReferenceBlock1}$ are
 reducing blocks of the reference operator $\sym{A}$,
 $\sym{Lambda0},\sym{Lambda1}$ are exact blocks of
 $\sym{Acurrent}=\sym{A}+\sym{H}$, and $\sym{H0},\sym{H1}$ are the diagonal
-perturbation blocks. The self-adjoint trial operator $\sym{TrialOperator}$ can equal
-$\sym{ReferenceBlock0}$ in reference-source coordinates. The target coordinate
-map $\sym{F0}$ is isometric. The trial map $\sym{E0}$ is isometric except where
-a lower frame bound is specified. The residual is
+perturbation blocks. The target coordinate map $\sym{F0}$ is isometric.
+The trial map $\sym{E0}$ is isometric except where a lower frame bound is
+specified. For general trial data, $\sym{TrialOperator}$ is self-adjoint and
 $\sym{R}=\sym{Acurrent}\sym{E0}-\sym{E0}\sym{TrialOperator}$.
+Rayleigh--Ritz data require
+$\sym{TrialOperator}=\sym{E0}^*\sym{Acurrent}\sym{E0}$ on its stated domain.
+For reference-operator bounds, $\sym{E0}$ identifies the reference source and
+$\sym{TrialOperator}=\sym{ReferenceBlock0}$. The residual, when used, is the
+bounded extension of $(\sym{Acurrent}-\sym{A})\sym{E0}$ from the common domain.
 The exact frames have orthogonal ranges spanning the ambient space.
 Reducing projections preserve operator domains.
 
@@ -156,19 +160,22 @@ The predicate $\sym{SineGap}$ allows either separation in either order.
  $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$. &
  $\sym{delta}\sym{NormN}(\sym{sinTheta0})\le\sym{NormN}(\sym{R})$.\\\addlinespace
 \dkResultID{S2-tan-theta} &
- $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$ and the
- Rayleigh--Ritz condition $\sym{H0}=0$. &
+ Rayleigh--Ritz data and
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{Lambda1})$.
+ For the ambient reference-operator bound, also a common domain, bounded
+ $\sym{H}$ and $\sym{H0}=0$. &
  $\sym{delta}\sym{NormN}(\tan\sym{Theta0})\le\sym{NormN}(\sym{R})$ and
  $\sym{delta}\sym{NormN}(\tan\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
 \dkResultID{S2-sin-two-theta} &
- $\sym{A},\sym{Acurrent}$ have a common domain.
+ Common domain for $\sym{A},\sym{Acurrent}$; reference-source residual
+ for the directed bound, bounded $\sym{H}$ for the ambient bound.
  $\sym{SpectrumSymbol}(\sym{Lambda0})\subset[\sym{betaEndpoint},\sym{alphaEndpoint}]$ and
  $\sym{SpectrumSymbol}(\sym{Lambda1})$ outside
  $(\sym{betaEndpoint}-\sym{delta},\sym{alphaEndpoint}+\sym{delta})$. &
  $\sym{delta}\sym{NormN}(\sin(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$ and
  $\sym{delta}\sym{NormN}(\sin(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace
 \dkResultID{S2-tan-two-theta} &
- $\sym{OrderedSeparation}_{\sym{delta}}(\sym{TrialOperator},\sym{ReferenceBlock1})$ and
+ $\sym{OrderedSeparation}_{\sym{delta}}(\sym{ReferenceBlock0},\sym{ReferenceBlock1})$ and
  bounded $\sym{H}$, $\sym{H0}=\sym{H1}=0$. &
  $\sym{delta}\sym{NormN}(\tan(2\sym{Theta0}))\le2\sym{NormN}(\sym{R})$ and
  $\sym{delta}\sym{NormN}(\tan(2\sym{Theta}))\le2\sym{NormN}(\sym{H})$.\\\addlinespace[5pt]
@@ -203,7 +210,8 @@ The predicate $\sym{SineGap}$ allows either separation in either order.
 \dkResultID{DK-3.1-cor} &
  Classification hypotheses and compactness of
  $\sym{Psource}(\sym{Identity}-\sym{Qtarget})\sym{Psource}$. &
- The angle eigenvalues and their multiplicities give the classification. Here
+ The angle eigenvalues and their multiplicities give the classification.
+ The positive principal angles are nonincreasing; if infinitely many,
  $\like{theta}{\symglyph{theta}_j}\downarrow0$. The two angle operators may have different
  zero multiplicities.\\\addlinespace
 \dkResultID{DK-3.5-prop} &
@@ -282,7 +290,7 @@ The predicate $\sym{SineGap}$ allows either separation in either order.
  (\sym{Identity}-\sym{PinchingProjectionOne})\sym{GenericBoundedOperator}(\sym{Identity}-\sym{PinchingProjectionTwo}))\le\sym{NormN}(\sym{GenericBoundedOperator})$.\\\addlinespace
 \dkResultID{DK-6.1-prop} &
  $\sym{A},\sym{Acurrent}$ have a common domain and bounded difference
- $\sym{H}$. Both gaps $\sym{SineGap}(\sym{TrialOperator},\sym{Lambda1})$ and
+ $\sym{H}$. Both gaps $\sym{SineGap}(\sym{ReferenceBlock0},\sym{Lambda1})$ and
  $\sym{SineGap}(\sym{ReferenceBlock1},\sym{Lambda0})$ hold. &
  $\sym{delta}\sym{NormN}(\sin\sym{Theta})\le\sym{NormN}(\sym{H})$.\\\addlinespace
 \dkResultID{DK-6.1-thm} &
@@ -328,11 +336,11 @@ The predicate $\sym{SineGap}$ allows either separation in either order.
  $\sym{ReferenceBlock1}-\sym{alphaEndpoint} \sym{Identity}\le\sym{ComplementCosineBlock}(\sym{Lambda1}-\sym{alphaEndpoint} \sym{Identity})\sym{ComplementCosineBlock}$,
  as quadratic forms, with the lower-block analogue.
  In finite dimensions there are eigenvalue and symmetric-gauge
- repulsion inequalities.\\\addlinespace
+ repulsion inequalities.\\*\addlinespace
 \dkResultID{DK-8.2-thm} &
  Double-angle sine hypotheses and $\sym{DimensionOperator}\sym{CrossedSourceDefect}=\sym{DimensionOperator}\sym{CrossedTargetDefect}$. Either bounded $\sym{H}$ with
  $\dkOperatorNorm{\sym{H}}<\sym{delta}/2$, or bounded
- $\sym{R}$ with $\dkOperatorNorm{\sym{R}}<\sym{delta}/2$. Also
+ reference-source residual $\sym{R}$ with $\dkOperatorNorm{\sym{R}}<\sym{delta}/2$. Also
  $\sym{SpectrumSymbol}(\sym{ReferenceBlock0})\subset
  [\sym{betaEndpoint}-\sym{delta}/2,\sym{alphaEndpoint}+\sym{delta}/2]$. &
  The corresponding ambient or directed double-angle sine bound holds

@@ -140,6 +140,8 @@
 % Use \ie{} and \eg{}; supply surrounding punctuation at the call site.
 \newcommand{\ie}{i.e.\@}
 \newcommand{\eg}{e.g.\@}
+% Set to the verified immutable source revision when preparing the submission.
+\newcommand{\DKArtifactRevision}{main}
 \newcommand{\DKResultCount}{29}
 \newcommand{\DKProvedCount}{28}
 \newcommand{\DKRefutedCount}{1}
@@ -511,7 +513,8 @@ The authors declare no competing interests.
 Code availability information is omitted for anonymous review.
 \else
 The Lean formalization and manuscript sources are available at
-\url{https://github.com/AIQ-Kitware/aiq-dkps-formalization}.
+\href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/tree/\DKArtifactRevision}{\nolinkurl{https://github.com/AIQ-Kitware/aiq-dkps-formalization}},
+with \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/\DKArtifactRevision/README.md\#build}{build instructions}.
 \fi
 
 \subsection*{AI assistance}

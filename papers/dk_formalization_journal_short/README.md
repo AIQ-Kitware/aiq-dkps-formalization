@@ -24,6 +24,24 @@ For blind review, use `make blind-paper` and submit `build/paper-blind.pdf`.
 In that PDF, the result IDs are plain text and identifying artifact links are
 omitted. `make submission` prepares the regular publisher source bundle.
 
+## Final submission artifact
+
+Before submission, commit the final formalization and proof index and verify
+that revision in a fresh checkout. Follow the [repository build instructions](../../README.md#build),
+including `lake build` and `lake build Challenge` for the completed comparison
+proofs. The [source result index](../../Challenge/DavisKahanSource/README.md)
+links to the formal statements and completed proofs and documents the separate
+Comparator checks. Run those checks and the journal checks described in
+[Challenge/README.md](../../Challenge/README.md) as additional verification.
+
+Set `\DKArtifactRevision` in `paper.tex` to the full commit ID of the verified
+artifact (or an immutable release reference). All result-index, inventory,
+and code-availability URLs in the paper then refer to that revision. The
+working-draft value `main` is not an immutable citation. Check the exported
+PDF links at the pinned revision before submission. This can be a subsequent
+manuscript-only commit; the artifact commit must already contain the proof
+index and the formal proofs described in the paper.
+
 ## Editorial baseline
 
 This second compression of the first editorial pass permits deletion and
