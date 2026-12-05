@@ -148,9 +148,10 @@ Thus the trace-norm displacement is at least $4\sin\sym{theta}$, attained in
 % SmallAngleCounterexample.traceDisplacement_lower_bound and Wequiv_traceMinimizer.
 
 \noindent\begin{minipage}{\linewidth}
-\Cref{lst:prop44-refutation} formalizes \cref{thm:small-angle}. In addition,
-we prove in Lean that the counterexample at $\sym{theta}=\sym{PiConstant}/6$
-refutes our formal statement of Davis and Kahan's Proposition~4.4.
+\Cref{lst:prop44-refutation} formalizes \cref{thm:small-angle} for
+$0<\sym{theta}<\sym{PiConstant}/2$. The angle $\sym{theta}=\sym{PiConstant}/6$
+satisfies Davis and Kahan's restriction $\sym{theta}\leq\sym{PiConstant}/3$,
+and we use it in Lean to refute their Proposition~4.4.
 % See CounterexampleImplication.lean and journal_not_proposition4_4.
 
 % Source: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,

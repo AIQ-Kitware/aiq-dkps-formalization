@@ -2,10 +2,10 @@
 \label{sec:example-transport}
 
 Using the principal-angle geometry and singular-value norms developed for
-the formalization, we investigated the minimum trace-norm displacement of
-orthogonal transporters between equal-dimensional real subspaces. We
-reduce this problem to maximum-weight matching on a finite general graph whose
-vertices label the positive principal angles.
+the formalization, we investigated minimum Schatten $p$-norm displacement
+for $1\le p<2$ among orthogonal transporters between equal-dimensional real
+subspaces. We reduce the problem to maximum-weight matching on a finite
+general graph whose vertices label the positive principal angles.
 
 Let $\sym{MatchingSourceSubspace},\sym{MatchingTargetSubspace}$ be equal-dimensional subspaces of $\sym{RealField}^n$ and let
 $\like{theta}{\symglyph{theta}_1},\ldots,\like{theta}{\symglyph{theta}_m}\in(0,\sym{PiConstant}/2]$ be their positive principal angles,
@@ -132,8 +132,9 @@ Thus a matching $\sym{Matching}$ has cost
        \sum_{\{i,j\}\in\sym{Matching}}\sym{MatchingEdgeWeight}.
 \]
 Maximizing the sum of edge weights minimizes the cost. The empty matching
-is allowed; negative-weight edges can be omitted. Substituting the Schatten
-singleton and paired costs gives the same reduction for $1<p<2$.
+is allowed, and negative-weight edges can be omitted. For $1\le p<2$,
+the Schatten edge weight is the sum of the two singleton costs minus the
+paired cost.
 
 \begin{proof}
 For $1<p<2$, stationarity gives a complex structure on each positive
