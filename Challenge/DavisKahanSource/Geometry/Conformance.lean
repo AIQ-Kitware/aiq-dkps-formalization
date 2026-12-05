@@ -1,5 +1,6 @@
 module
 
+public import Challenge.DavisKahanSource.Geometry.AngleConformance
 public import Challenge.DavisKahanSource.Geometry.RotationConformance
 public import DavisKahan.Geometry.Halmos.AngleSequenceRealization
 public import DavisKahan.Sources.DavisKahan1970.Section3AcuteDirectRotation
@@ -40,58 +41,6 @@ noncomputable section
 
 universe u v
 
-section Prop35
-
-variable {𝕜 : Type*} [RCLike 𝕜]
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
-
-variable (U V : Submodule 𝕜 H) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-
-attribute [local instance 100] ContinuousLinearMap.realAlgebra
-  ContinuousLinearMap.realIsScalarTower
-
-/-- DK-3.5-prop. -/
-theorem proposition3_5_commutations_separable [TopologicalSpace.SeparableSpace H]
-    (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
-    Commute (proposition3_5_angleOperator U V) (U.starProjection) ∧
-      Commute (proposition3_5_angleOperator U V) (V.starProjection) ∧
-      Commute (proposition3_5_angleOperator U V) (corollary3_2_nonacuteQuarterTurn U V J) ∧
-      Commute (proposition3_5_angleOperator U V) (nonacuteDirectRotation U V J) := by
-  sorry
-
-/-- DK-3.5-prop. -/
-theorem proposition3_5_eigenvector_angle_separable [TopologicalSpace.SeparableSpace H]
-    (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V)
-    {x : H} (hx0 : x ≠ 0) {θ : ℝ}
-    (hx : proposition3_5_angleOperator U V x = ((θ : ℝ) : 𝕜) • x) :
-    TauCeti.vectorAngle 𝕜 x (nonacuteDirectRotation U V J x) = θ := by
-  sorry
-
-/-- DK-3.5-prop. -/
-theorem proposition3_5_angleEigenspace_uniqueMaximal_separable [TopologicalSpace.SeparableSpace H]
-    (hacute : Submodule.IsAcute U V) {θ : ℝ}
-    (hθ : Module.End.HasEigenvalue (proposition3_5_angleOperator U V).toLinearMap
-      ((θ : ℝ) : 𝕜)) :
-    IsPrintedFixedCosineReducingSubspace U V
-        (proposition3_5_angleEigenspace U V θ) (Real.cos θ) ∧
-      ∀ M : Submodule 𝕜 H,
-        IsPrintedFixedCosineReducingSubspace U V M (Real.cos θ) →
-          M ≤ proposition3_5_angleEigenspace U V θ := by
-  sorry
-
-/-- DK-3.2-cor. -/
-theorem corollary3_2_separable [TopologicalSpace.SeparableSpace H]
-    (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
-    proposition3_5_angleOperator V U = proposition3_5_angleOperator U V ∧
-      corollary3_2_nonacuteQuarterTurn V U (swapCrossedDefectEquiv U V J) =
-        -corollary3_2_nonacuteQuarterTurn U V J ∧
-      nonacuteDirectRotation V U (swapCrossedDefectEquiv U V J) =
-        star (nonacuteDirectRotation U V J) := by
-  sorry
-
-end Prop35
-
 section Cor31
 
 variable {𝕜 : Type*} [RCLike 𝕜]
@@ -119,42 +68,6 @@ theorem corollary3_1_compact_defectBlock_sourceAngleList_classification_separabl
   sorry
 
 end Cor31
-
-section Prop42
-
-/-- DK-4.2-prop. -/
-theorem proposition4_2_compact_nonacute_separable {H : Type v}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [TopologicalSpace.SeparableSpace H]
-    (U V : Submodule ℂ H) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (hcrossed : DavisKahan.CrossedDefectsEquivalent U V)
-    {ι : Type v} (b : HilbertBasis ι ℂ U)
-    (W : H →L[ℂ] H) (hWunitary : W ∈ unitary (H →L[ℂ] H))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    (∑' n : ℕ, ENNReal.ofReal
-        (Real.sin (TauCeti.principalAngleSequence U V n)) ^ 2) ≤
-      ∑' i, ENNReal.ofReal
-        (DavisKahan.Section4.displacementAngleSineSq W ((b i : U) : H)) := by
-  sorry
-
-/-- DK-4.2-prop. -/
-theorem proposition4_2_compact_nonacute_real_separable {E : Type v}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [TopologicalSpace.SeparableSpace E]
-    (U V : Submodule ℝ E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (hcrossed : DavisKahan.CrossedDefectsEquivalent U V)
-    {ι : Type v} (b : HilbertBasis ι ℝ U) (W : E →L[ℝ] E)
-    (hWunitary : W ∈ unitary (E →L[ℝ] E))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    (∑' n : ℕ, ENNReal.ofReal
-        (Real.sin (TauCeti.principalAngleSequence U V n)) ^ 2) ≤
-      ∑' i, ENNReal.ofReal
-        (displacementAngleSineSqR W ((b i : U) : E)) := by
-  sorry
-
-end Prop42
 
 end
 

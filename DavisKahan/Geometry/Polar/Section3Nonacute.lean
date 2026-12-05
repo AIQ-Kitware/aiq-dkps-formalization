@@ -97,7 +97,7 @@ noncomputable def regularProjection : H →L[𝕜] H :=
 
 /-- Inclusion--transport--projection operator from the source defect to the
 target defect. -/
-noncomputable def sourceToTargetDefect
+@[expose] noncomputable def sourceToTargetDefect
     (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
     H →L[𝕜] H :=
   (halmosTargetDefect U V).subtypeL ∘L
@@ -105,7 +105,7 @@ noncomputable def sourceToTargetDefect
       (halmosSourceDefect U V).orthogonalProjectionOnto
 
 /-- Reverse inclusion--transport--projection operator. -/
-noncomputable def targetToSourceDefect
+@[expose] noncomputable def targetToSourceDefect
     (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
     H →L[𝕜] H :=
   (halmosSourceDefect U V).subtypeL ∘L
@@ -115,7 +115,7 @@ noncomputable def targetToSourceDefect
 /-- Quarter-turn on the crossed defect block, zero on its orthogonal
 complement.  It maps source defect to target defect and target defect to the
 negative source defect. -/
-noncomputable def crossedDefectQuarterTurn
+@[expose] noncomputable def crossedDefectQuarterTurn
     (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
     H →L[𝕜] H :=
   sourceToTargetDefect U V J - targetToSourceDefect U V J
@@ -132,7 +132,7 @@ private theorem ofEq_orthogonalProjectionOnto
 
 /-- The same crossed-defect identification for the reversed ordered pair.
 The two defect spaces exchange roles, so reversal uses the inverse isometry. -/
-noncomputable def swapCrossedDefectEquiv
+@[expose] noncomputable def swapCrossedDefectEquiv
     (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
     halmosSourceDefect V U ≃ₗᵢ[𝕜] halmosTargetDefect V U :=
   ((LinearIsometryEquiv.ofEq _ _ (by

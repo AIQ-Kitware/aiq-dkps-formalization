@@ -87,7 +87,7 @@ noncomputable def section3QuarterTurn : H →L[𝕜] H :=
   (section3DirectRotation U V - section3CosAngleOperator U V).polarFactor
 
 /-- The eigenspace `Ω({θ}) H` of the bounded operator angle. -/
-noncomputable def section3AngleEigenspace (θ : ℝ) : Submodule 𝕜 H :=
+@[expose] noncomputable def section3AngleEigenspace (θ : ℝ) : Submodule 𝕜 H :=
   Module.End.eigenspace (section3AngleOperator U V).toLinearMap ((θ : ℝ) : 𝕜)
 
 /-! ## The sine and the literal angle -/

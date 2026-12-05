@@ -445,7 +445,7 @@ vector of `M ∩ P̃𝓗` makes the fixed angle with `Q̃`.
 Transcription `prop:3.5`, clauses (a)(b)(c): the two angle conditions are
 indexed by `{M ∩ U, M ∩ Uᗮ}`, not by `{M ∩ U, M ∩ V}`.  The norm form
 `‖P_V x‖ = c * ‖x‖` is the cosine form of `∠(x, Q x) = θ` with `c = cos θ`. -/
-def IsPrintedFixedCosineReducingSubspace
+@[expose] def IsPrintedFixedCosineReducingSubspace
     (M : Submodule 𝕜 H) (c : ℝ) : Prop :=
   Submodule.IsReducing M (U.starProjection) ∧
   Submodule.IsReducing M (V.starProjection) ∧

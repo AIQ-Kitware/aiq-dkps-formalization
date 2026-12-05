@@ -1,5 +1,6 @@
 module
 
+public import Challenge.DavisKahanSource.Geometry.AngleSolution
 public import Challenge.DavisKahanSource.Geometry.RotationSolution
 public import DavisKahan.Sources.DavisKahan1970.Section3Classification
 public import DavisKahan.Sources.DavisKahan1970.Section3Corollary31
@@ -25,9 +26,9 @@ public section
 #print axioms TauCeti.DavisKahan1970.theorem3_1_realization_sourceExact_real
 #print axioms TauCeti.DavisKahan1970.corollary3_1_compact_defectBlock_sourceAngleList_classification_separable
 #print axioms TauCeti.DavisKahan1970.corollary3_1_realization_zeroMultiplicity_sourceScope
-#print axioms TauCeti.DavisKahan1970.proposition3_5_commutations_separable
-#print axioms TauCeti.DavisKahan1970.proposition3_5_eigenvector_angle_separable
-#print axioms TauCeti.DavisKahan1970.proposition3_5_angleEigenspace_uniqueMaximal_separable
-#print axioms TauCeti.DavisKahan1970.corollary3_2_separable
-#print axioms TauCeti.DavisKahan1970.proposition4_2_compact_nonacute_separable
-#print axioms TauCeti.DavisKahan1970.proposition4_2_compact_nonacute_real_separable
+#print axioms DavisKahanStandalone.proposition3_5_commutations_separable
+#print axioms DavisKahanStandalone.proposition3_5_eigenvector_angle_separable
+#print axioms DavisKahanStandalone.proposition3_5_angleEigenspace_uniqueMaximal_separable
+#print axioms DavisKahanStandalone.corollary3_2_separable
+#print axioms DavisKahanStandalone.proposition4_2_compact_nonacute_separable
+#print axioms DavisKahanStandalone.proposition4_2_compact_nonacute_real_separable

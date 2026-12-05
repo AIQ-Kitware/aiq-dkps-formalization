@@ -603,7 +603,7 @@ theorem corollary4_1_opNorm_real (hacute : IsUniformlyAcute U V)
 
 /-- The squared sine of the angle between a unit vector and its displacement
 under a real orthogonal operator. -/
-def displacementAngleSineSqR (W : E →L[ℝ] E) (x : E) : ℝ :=
+@[expose] def displacementAngleSineSqR (W : E →L[ℝ] E) (x : E) : ℝ :=
   1 - ⟪x, W x⟫_ℝ ^ 2
 
 omit [CompleteSpace E] in

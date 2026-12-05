@@ -795,6 +795,20 @@ All three runs performed Lean kernel replay and used `--fake-landrun` for the
 exporter. Signature preflight passed all 75 source targets. `DavisKahan.All`
 built with exit 0.
 
+### Standalone direct-rotation and basis-angle statements
+
+Propositions 3.1–3.5, Corollary 3.2, and Proposition 4.2 have challenge
+statements that compile with only Mathlib and Tau Ceti available. The real
+square-root criterion uses the Hermitian part, with an equivalence proof to
+the complex spectral criterion. Proposition 4.2 expresses the principal sine
+sequence as singular values of the complementary projection and keeps the
+squared-sine sum over a Hilbert basis for every orthogonal transporter.
+[Source challenge index](../../../Challenge/DavisKahanSource/README.md)
+
+The two geometry runs passed all 17 signature comparisons and Lean kernel
+replay with exit 0. They completed in 167 and 157 seconds, respectively, using
+`--fake-landrun` for the exporter.
+
 ### Verification checkpoint
 
 The initial checkpoint used eleven configurations with 75 distinct targets for

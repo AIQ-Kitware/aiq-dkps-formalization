@@ -106,7 +106,7 @@ variable (U V : Submodule 𝕜 H) [U.HasOrthogonalProjection]
 
 /-- The paper's quarter turn for a chosen completed nonacute direct rotation.
 It is defined by the same polar construction as on the acute branch. -/
-noncomputable def corollary3_2_nonacuteQuarterTurn
+@[expose] noncomputable def corollary3_2_nonacuteQuarterTurn
     (J : halmosSourceDefect U V ≃ₗᵢ[𝕜] halmosTargetDefect U V) :
     H →L[𝕜] H :=
   section3NonacuteQuarterTurn U V J
