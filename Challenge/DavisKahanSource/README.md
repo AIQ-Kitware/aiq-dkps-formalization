@@ -107,7 +107,8 @@ They share the geometry modules and run separately to bound the memory needed
 for an individual comparison.
 
 All 75 standalone signatures passed preflight. Comparator completed Lean
-kernel replay for 73 targets. The two spectral-multiplicity classification
-targets have compiled solutions and remain required. Their kernel replays
-have not yet reached a verdict within the VM's resources.
+kernel replay for 73 targets, covering 28 of the 29 results in full and the
+realization clauses of Theorem 3.1. Nanoda accepted both remaining proofs,
+the real and complex spectral-multiplicity classification clauses of
+Theorem 3.1. Comparator's default Lean kernel replay is pending for both.
 [Verification evidence](../../papers/dk_formalization_journal/research/claims_to_evidence.md#verification-checkpoint)

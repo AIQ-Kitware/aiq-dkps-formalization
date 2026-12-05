@@ -915,3 +915,13 @@ the problem in the slice isometry's coercions. The two required
 classification verdicts remain open. The other 73 standalone source targets,
 representing 28 complete results and Theorem 3.1's realization clauses,
 have successful replay evidence.
+
+Comparator reported `nanoda kernel accepts the solution` for both
+`DavisKahanStandalone.theorem3_1_spectralMultiplicity_classification_sourceAngle_real`
+and `DavisKahanStandalone.theorem3_1_spectralMultiplicity_classification_sourceAngle_complex`.
+These runs used the real and complex classification configurations with
+`enable_nanoda` set to `true` in temporary copies. Both proceeded to the
+default Lean kernel replay, which had yet to return a verdict. Lean's bundled
+`leanchecker` also reproduced the slow replay when checking
+`ForTauCeti.MeasureTheory.LpSliceSum` directly from the compiled module and
+when checking the two slice lemmas from a standalone `leanexport` export.
