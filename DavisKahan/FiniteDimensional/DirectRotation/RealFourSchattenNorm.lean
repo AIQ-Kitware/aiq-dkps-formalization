@@ -36,6 +36,52 @@ theorem realSpectralDisplacementCost_eq_schatten_rpow
       UnitarilyInvariantSeminorm.schatten ℝ E E p (LinearMap.id - A) ^ p.toReal := by
   exact (schatten_rpow_eq_sum_singularValues (LinearMap.id - A) p hp).symm
 
+/-- The complex attaining family realizes the optimal paired phase cost on
+any two principal planes. Only the scalar edge minimization is used. -/
+theorem exists_real_four_unitary_attaining_schatten_edge
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K L : Submodule ℝ E) (hE : Module.finrank ℝ E = 4)
+    (hK : Module.finrank ℝ K = 2) (hL : Module.finrank ℝ L = 2) :
+    let h := (K.principalAngles L 0 + K.principalAngles L 1) / 2
+    let d := (K.principalAngles L 0 - K.principalAngles L 1) / 2
+    ∃ U : unitary (E →L[ℝ] E),
+      (U : E →L[ℝ] E) * K.starProjection * star (U : E →L[ℝ] E) = L.starProjection ∧
+      UnitarilyInvariantSeminorm.schatten ℝ E E p
+        (LinearMap.id - (U : E →L[ℝ] E).toLinearMap) ^ p.toReal =
+        2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) := by
+  let h := (K.principalAngles L 0 + K.principalAngles L 1) / 2
+  let d := (K.principalAngles L 0 - K.principalAngles L 1) / 2
+  have hd : 0 ≤ d := by
+    dsimp [d]
+    linarith [K.principalAngles_antitone L (show 0 ≤ (1 : ℕ) by omega)]
+  have hdh : d ≤ h := by
+    dsimp [d, h]
+    linarith [K.principalAngles_nonneg L 1]
+  have hh : h ≤ Real.pi / 2 := by
+    dsimp [h]
+    linarith [K.principalAngles_le_pi_div_two L 0, K.principalAngles_le_pi_div_two L 1]
+  obtain ⟨A, hA, htrans, hcost⟩ := exists_real_four_transport_attaining_edge K L hE hK hL
+    (max d (optimalPhase p.toReal h))
+    (phasePower_clipped_optimalPhase p.toReal h d hp1 hp2 hd hdh hh).1 (fun s => s ^ p.toReal)
+  let B := A.toContinuousLinearMap
+  have hother : A * A.adjoint = 1 := mul_eq_one_comm.mp hA
+  have hB : B ∈ unitary (E →L[ℝ] E) := by
+    refine Unitary.mem_iff.mpr ⟨?_, ?_⟩
+    · ext x
+      change A.adjoint (A x) = x
+      exact congrArg (fun C : E →ₗ[ℝ] E => C x) hA
+    · ext x
+      change A (A.adjoint x) = x
+      exact congrArg (fun C : E →ₗ[ℝ] E => C x) hother
+  refine ⟨⟨B, hB⟩, ?_, ?_⟩
+  · ext x
+    exact congrArg (fun C : E →ₗ[ℝ] E => C x) htrans
+  · rw [realSpectralDisplacementCost_eq_schatten_rpow p hp] at hcost
+    exact hcost.trans (four_schatten_edgeCost _ h _ hh
+      ⟨hd.trans (le_max_left _ _),
+        (phasePower_clipped_optimalPhase p.toReal h d hp1 hp2 hd hdh hh).1.2⟩)
+
 /-- The exact four-dimensional formula is attained by an actual unitary
 for the accepted real Schatten seminorm, with full ambient comparison. -/
 theorem exists_minimizing_real_four_schatten_unitary_principalAngles

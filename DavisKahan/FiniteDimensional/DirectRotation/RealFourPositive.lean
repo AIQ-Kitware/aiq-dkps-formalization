@@ -6,6 +6,7 @@ Authors: Jon Crall, GPT-6
 module
 
 public import DavisKahan.FiniteDimensional.DirectRotation.RealFourNegative
+public import DavisKahan.FiniteDimensional.DirectRotation.RealificationSingularValues
 public import DavisKahan.FiniteDimensional.DirectRotation.RealFourPhaseRectangle
 public import TauCeti.LinearAlgebra.Matrix.Realify
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
@@ -132,7 +133,7 @@ private theorem phase_displacement_norm (t : ℝ) :
 
 /-- The two-by-two complex spectrum computes the cost of the realified
 attaining matrix, with each displacement chord repeated twice. -/
-theorem fourTransport_equal_rotations_cost (h d a gamma : ℝ)
+theorem fourTransport_equal_rotations_cost_via_charpoly (h d a gamma : ℝ)
     (ha : Real.cos a = Real.cos d * Real.cos gamma) (rho : ℝ → ℝ) :
     fourDisplacementCost rho (fourTransport ![h+d, h-d] gamma gamma 1 1) =
       2*rho (Real.sqrt (2-2*Real.cos (h+a))) + 2*rho (Real.sqrt (2-2*Real.cos (h-a))) := by
@@ -164,6 +165,33 @@ theorem fourTransport_equal_rotations_cost (h d a gamma : ℝ)
   have hcRight := hnorm (h-a)
   simp only [Complex.ofReal_add, Complex.ofReal_sub] at hleft hright hcLeft hcRight
   rw [hleft, hright, hcLeft, hcRight]
+  ring
+
+/-- Compute the attaining cost from the complex two-by-two spectrum and
+the doubling of singular values under realification. -/
+theorem fourTransport_equal_rotations_cost (h d a gamma : ℝ)
+    (ha : Real.cos a = Real.cos d * Real.cos gamma) (rho : ℝ → ℝ) :
+    fourDisplacementCost rho (fourTransport ![h+d, h-d] gamma gamma 1 1) =
+      2*rho (Real.sqrt (2-2*Real.cos (h+a))) + 2*rho (Real.sqrt (2-2*Real.cos (h-a))) := by
+  let A := fourComplexTransport ![h+d, h-d] gamma
+  have hAr : A.realify = fourTransport ![h+d, h-d] gamma gamma 1 1 :=
+    realify_fourComplexTransport _ _
+  have hA : A ∈ unitaryGroup (Fin 2) ℂ := by
+    apply realify_mem_orthogonalGroup_iff.mp
+    rw [mem_orthogonalGroup_iff', hAr]
+    exact (fourTransport_mem_fiber ![h+d, h-d] gamma gamma 1 1 (by norm_num) (by norm_num)).1
+  let U : unitaryGroup (Fin 2) ℂ := ⟨A, hA⟩
+  rw [← hAr]
+  unfold fourDisplacementCost
+  change (∑ i : Fin (Fintype.card (Fin 2 ⊕ Fin 2)),
+    rho ((LinearMap.id - A.realify.toEuclideanLin).singularValues i)) = _
+  rw [sum_displacement_singularValues_realify_unitary U rho]
+  change (A.charpoly.roots.map (fun z => rho ‖1 - z‖)).sum +
+    (A.charpoly.roots.map (fun z => rho ‖1 - z‖)).sum = _
+  rw [show A.charpoly = _ from charpoly_fourComplexTransport h d a gamma ha,
+    roots_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _))]
+  simp only [roots_X_sub_C, Multiset.map_add, Multiset.map_singleton, Multiset.sum_add,
+    Multiset.sum_singleton, phase_displacement_norm]
   ring
 
 /-- Two reciprocal quadratic factors compute the literal real orthogonal
