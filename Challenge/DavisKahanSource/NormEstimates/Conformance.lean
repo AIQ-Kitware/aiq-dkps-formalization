@@ -1,10 +1,9 @@
 module
 
 public import Challenge.DavisKahanSource.NormEstimates.DoubleAngleConformance
-public import DavisKahan.Geometry.Polar.SourceDirectRotation
+public import Challenge.DavisKahanSource.NormEstimates.RotationSylvesterConformance
 public import DavisKahan.Sources.DavisKahan1970.Ideals.WhereDefinedNormTransfer
 public import DavisKahan.Sources.DavisKahan1970.Section3Proposition32
-public import DavisKahan.Sources.DavisKahan1970.Section5BanachNorm
 public import DavisKahan.Sources.DavisKahan1970.Section6AppendixLeakageReal
 public import DavisKahan.Sources.DavisKahan1970.Section6SourceNormClass
 
@@ -27,66 +26,6 @@ open scoped InnerProductSpace
 noncomputable section
 
 universe u v
-
-section Corollary41Complex
-
-variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-  [CompleteSpace H]
-
-/-- DK-4.1-cor. -/
-theorem corollary4_1_directRotation_whereDefinedUIN_complex
-    [TopologicalSpace.SeparableSpace H]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℂ)
-    (U V : Submodule ℂ H) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : H →L[ℂ] H) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : H →L[ℂ] H) (hWunitary : W ∈ unitary (H →L[ℂ] H))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    N.Mem ((1 - D) ∘L U.starProjection) → N.Mem ((1 - W) ∘L U.starProjection) →
-      N.gaugeReal ((1 - D) ∘L U.starProjection) ≤
-        N.gaugeReal ((1 - W) ∘L U.starProjection) := by
-  sorry
-
-end Corollary41Complex
-
-section Proposition43Complex
-
-variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-  [CompleteSpace H]
-
-/-- DK-4.3-prop. -/
-theorem proposition4_3_directRotation_whereDefinedUIN_complex
-    [TopologicalSpace.SeparableSpace H]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℂ)
-    (U V : Submodule ℂ H) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : H →L[ℂ] H) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : H →L[ℂ] H) (hWunitary : W ∈ unitary (H →L[ℂ] H))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    N.Mem ((1 - star D) * (1 - D)) → N.Mem ((1 - star W) * (1 - W)) →
-      N.gaugeReal ((1 - star D) * (1 - D)) ≤ N.gaugeReal ((1 - star W) * (1 - W)) := by
-  sorry
-
-end Proposition43Complex
-
-section SylvesterComplex
-
-/-- DK-5.2-thm. -/
-theorem theorem5_2_whereDefinedUIN_complex
-    {E F : Type v}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℂ) {A : E →ₗ.[ℂ] E} {B : F →ₗ.[ℂ] F}
-    (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
-    {X R : F →L[ℂ] E} {c δ : ℝ} (hδ : 0 < δ)
-    (hAlow : TauCeti.LinearPMap.SemiboundedBelow A (c + δ))
-    (hBhigh : TauCeti.LinearPMap.SemiboundedAbove B c)
-    (hsyl : _root_.LinearPMap.SylvesterEquation A B X R) :
-    N.Mem X → N.Mem R →
-      δ * N.gaugeReal X ≤ N.gaugeReal R := by
-  sorry
-
-end SylvesterComplex
 
 section GeneralizedSineComplex
 
@@ -115,66 +54,6 @@ theorem theorem6_1_whereDefinedUIN_complex
   sorry
 
 end GeneralizedSineComplex
-
-section Corollary41Real
-
-variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [CompleteSpace E]
-
-/-- DK-4.1-cor. -/
-theorem corollary4_1_directRotation_whereDefinedUIN_real
-    [TopologicalSpace.SeparableSpace E]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℝ)
-    (U V : Submodule ℝ E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : E →L[ℝ] E) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : E →L[ℝ] E) (hWunitary : W ∈ unitary (E →L[ℝ] E))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    N.Mem ((1 - D) ∘L U.starProjection) → N.Mem ((1 - W) ∘L U.starProjection) →
-      N.gaugeReal ((1 - D) ∘L U.starProjection) ≤
-        N.gaugeReal ((1 - W) ∘L U.starProjection) := by
-  sorry
-
-end Corollary41Real
-
-section Proposition43Real
-
-variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [CompleteSpace E]
-
-/-- DK-4.3-prop. -/
-theorem proposition4_3_directRotation_whereDefinedUIN_real
-    [TopologicalSpace.SeparableSpace E]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℝ)
-    (U V : Submodule ℝ E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : E →L[ℝ] E) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : E →L[ℝ] E) (hWunitary : W ∈ unitary (E →L[ℝ] E))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    N.Mem ((1 - star D) * (1 - D)) → N.Mem ((1 - star W) * (1 - W)) →
-      N.gaugeReal ((1 - star D) * (1 - D)) ≤ N.gaugeReal ((1 - star W) * (1 - W)) := by
-  sorry
-
-end Proposition43Real
-
-section SylvesterReal
-
-/-- DK-5.2-thm. -/
-theorem theorem5_2_whereDefinedUIN_real
-    {E F : Type v}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
-    (N : NormalizedSymmetricOperatorIdealFamily.{0, v} ℝ) {A : E →ₗ.[ℝ] E} {B : F →ₗ.[ℝ] F}
-    (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
-    {X R : F →L[ℝ] E} {c δ : ℝ} (hδ : 0 < δ)
-    (hAlow : TauCeti.LinearPMap.SemiboundedBelow A (c + δ))
-    (hBhigh : TauCeti.LinearPMap.SemiboundedAbove B c)
-    (hsyl : _root_.LinearPMap.SylvesterEquation A B X R) :
-    N.Mem X → N.Mem R →
-      δ * N.gaugeReal X ≤ N.gaugeReal R := by
-  sorry
-
-end SylvesterReal
 
 section GeneralizedSineReal
 
@@ -443,133 +322,6 @@ theorem lemma6_3_leakage_separable_real {E' F' : Type v}
 end Lemma63
 
 end
-
-end DavisKahan1970
-
-end TauCeti
-
-end
-
-section
-
-open TauCeti.DavisKahan.Angle
-
-namespace TauCeti
-
-namespace DavisKahan1970
-
-open scoped InnerProductSpace
-
-open DavisKahan.ExactSinTheta
-
-noncomputable section
-
-universe v
-
-section Complex
-
-variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-  [CompleteSpace H]
-
-/-- DK-4.1-prop. -/
-theorem proposition4_1_directRotation_sourceExact_complex
-    [TopologicalSpace.SeparableSpace H]
-    (U V : Submodule ℂ H) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : H →L[ℂ] H) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : H →L[ℂ] H) (hWunitary : W ∈ unitary (H →L[ℂ] H))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    (∃ v : {n : ℕ // 0 < TauCeti.principalSineSequence U V n} → U,
-        Orthonormal ℂ v ∧
-          ∀ n : {n : ℕ // 0 < TauCeti.principalSineSequence U V n},
-            TauCeti.principalAngleSequence U V (n : ℕ) ≤
-              TauCeti.vectorAngle ℂ (v n : H) (W (v n : H))) ∧
-      (∀ n : ℕ,
-        ((((1 - D) ∘L U.starProjection).singularValue n : ℝ) : Real) =
-          2 * Real.sin (TauCeti.principalAngleSequence U V n / 2)) ∧
-      ∀ n : ℕ,
-        (((1 - D) ∘L U.starProjection).singularValue n : ℝ) ≤
-          (((1 - W) ∘L U.starProjection).singularValue n : ℝ) := by
-  sorry
-
-end Complex
-
-section Real
-
-variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [CompleteSpace E]
-
-/-- DK-4.1-prop. -/
-theorem proposition4_1_directRotation_sourceExact_real
-    [TopologicalSpace.SeparableSpace E]
-    (U V : Submodule ℝ E) [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
-    (hcompact : IsCompactOperator (TauCeti.principalSineOperator U V))
-    (D : E →L[ℝ] E) (hD : DavisKahan.IsSourceDirectRotation U V D)
-    (W : E →L[ℝ] E) (hWunitary : W ∈ unitary (E →L[ℝ] E))
-    (hWmap : W * U.starProjection = V.starProjection * W) :
-    (∃ v : {n : ℕ // 0 < TauCeti.principalSineSequence U V n} → U,
-        Orthonormal ℝ v ∧
-          ∀ n : {n : ℕ // 0 < TauCeti.principalSineSequence U V n},
-            TauCeti.principalAngleSequence U V (n : ℕ) ≤
-              TauCeti.vectorAngle ℝ (v n : E) (W (v n : E))) ∧
-      (∀ n : ℕ,
-        ((((1 - D) ∘L U.starProjection).singularValue n : ℝ) : Real) =
-          2 * Real.sin (TauCeti.principalAngleSequence U V n / 2)) ∧
-      ∀ n : ℕ,
-        (((1 - D) ∘L U.starProjection).singularValue n : ℝ) ≤
-          (((1 - W) ∘L U.starProjection).singularValue n : ℝ) := by
-  sorry
-
-end Real
-
-end
-
-end DavisKahan1970
-
-end TauCeti
-
-end
-
-section
-
-open scoped InnerProductSpace
-
-open Set
-
-namespace TauCeti
-
-namespace DavisKahan1970
-
-universe u v
-
-section BanachSylvester
-
-variable {𝕜 : Type*} [RCLike 𝕜]
-
-variable {X : Type u} {Y : Type v}
-  [NormedAddCommGroup X] [NormedSpace 𝕜 X]
-  [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
-
-section BanachScope
-
-/-- DK-5.1-thm. -/
-theorem theorem5_1_banach_sylvester_banachScope
-    [CompleteSpace X] [CompleteSpace Y]
-    (N : CompatibleCrossOperatorNorm (𝕜 := 𝕜) (X := X) (Y := Y))
-    (A Ainv : Y →L[𝕜] Y) (B : X →L[𝕜] X)
-    (T C : X →L[𝕜] Y) {gamma delta : ℝ}
-    (hgamma : 0 ≤ gamma) (hdelta : 0 < delta)
-    (hB : ‖B‖ ≤ gamma)
-    (hAinv_left : Ainv ∘L A = ContinuousLinearMap.id 𝕜 Y)
-    (hAinv_right : A ∘L Ainv = ContinuousLinearMap.id 𝕜 Y)
-    (hAinv_norm : ‖Ainv‖ ≤ (gamma + delta)⁻¹)
-    (hEq : A ∘L T - T ∘L B = C) :
-    delta * N T ≤ N C := by
-  sorry
-
-end BanachScope
-
-end BanachSylvester
 
 end DavisKahan1970
 

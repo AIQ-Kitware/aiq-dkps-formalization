@@ -809,6 +809,21 @@ The two geometry runs passed all 17 signature comparisons and Lean kernel
 replay with exit 0. They completed in 167 and 157 seconds, respectively, using
 `--fake-landrun` for the exporter.
 
+### Standalone displacement and Sylvester statements
+
+Proposition 4.1, Corollary 4.1, and Proposition 4.3 use the singular values
+of the directed sine block and require positive diagonal blocks of the
+direct rotation. Theorems 5.1 and 5.2 state the contraction-compatible
+Banach norm and the ordered self-adjoint quadratic forms, respectively.
+Their solutions reuse the production theorems through those definitions.
+[Challenge declarations](../../../Challenge/DavisKahanSource/NormEstimates/RotationSylvesterConformance.lean)
+
+The norm-estimates modules built with exit 0. Signature preflight passed
+all 22 comparisons in that configuration, and Comparator replay passed in
+270 seconds. Both strong-cutoff comparisons for Lemma 5.1 passed replay in
+63 seconds after aligning the complex scalar imports. Both runs returned
+exit 0 with `--fake-landrun` for the exporter.
+
 ### Verification checkpoint
 
 The initial checkpoint used eleven configurations with 75 distinct targets for
