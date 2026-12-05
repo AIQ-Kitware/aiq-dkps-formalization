@@ -296,10 +296,10 @@ theorem exists_real_schatten_angle_cost_lower_decomposition [CompleteSpace E]
           F (conjugation z)) hR
         simpa only [conjugateOperator_apply, conjugation_involutive,
           LinearIsometryEquiv.coe_coe''] using h.symm
-      have hbound := schatten_edge_le_of_stationary_pair p hp hp1 hp2 Kc hRC Uc hUc
+      have hbound := stationary_pair_det_and_schatten_edge_bound p hp hp1 hp2 Kc hRC Uc hUc
         (W i) (V i) (by rw [hTreal]; intro x; change _ = T x; exact hV i x) hfour g hg S hSg hSS hSJ hSU hNS
       simp only [hsource] at hbound
-      exact (min_le_left _ _).trans hbound
+      exact (min_le_left _ _).trans hbound.2
     · rw [ite_eq_right hfour]
       have hdim : Module.finrank ℝ (W i) ≤ 2 := by
         rcases hclass i with h2 | h4 | hsmall <;> omega

@@ -123,11 +123,9 @@ private theorem matchingGroupVertex_rev {ι : Type*} [LinearOrder ι]
 set_option maxHeartbeats 800000 in
 /-- Ordered singleton/two-cycle coordinates preserve the complete matching
 cost, with every original vertex and repeated angle retained. -/
-private theorem matchingCost_eq_ordered_groups {ι : Type*} [Fintype ι] [LinearOrder ι]
-    (p : ℝ) (theta : ι → ℝ) (s : Equiv.Perm ι) (hs : Function.Involutive s) :
-    realSchattenMatchingCost p theta s =
-      ∑ i : {i // i ≤ s i}, realSchattenMatchingCost p
-        (theta ∘ matchingGroupVertex s i) Fin.revPerm := by
+private noncomputable def matchingGroupEquiv {ι : Type*} [LinearOrder ι]
+    (s : Equiv.Perm ι) (hs : Function.Involutive s) :
+    (Σ i : {i // i ≤ s i}, Fin (matchingGroupSize s i)) ≃ ι := by
   classical
   let f : (Σ i : {i // i ≤ s i}, Fin (matchingGroupSize s i)) → ι :=
     fun x => matchingGroupVertex s x.1 x.2
@@ -145,7 +143,15 @@ private theorem matchingCost_eq_ordered_groups {ι : Type*} [Fintype ι] [Linear
     · intro j
       obtain ⟨i, a, ha⟩ := matchingGroupVertex_cover s hs j
       exact ⟨⟨i, a⟩, ha⟩
-  let e := Equiv.ofBijective f hbij
+  exact Equiv.ofBijective f hbij
+
+private theorem matchingCost_eq_ordered_groups {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (p : ℝ) (theta : ι → ℝ) (s : Equiv.Perm ι) (hs : Function.Involutive s) :
+    realSchattenMatchingCost p theta s =
+      ∑ i : {i // i ≤ s i}, realSchattenMatchingCost p
+        (theta ∘ matchingGroupVertex s i) Fin.revPerm := by
+  classical
+  let e := matchingGroupEquiv s hs
   have hconj : (e.trans s).trans e.symm =
       Equiv.sigmaCongrRight (fun i : {i // i ≤ s i} => (Fin.revPerm :
         Equiv.Perm (Fin (matchingGroupSize s i)))) := by
@@ -200,7 +206,35 @@ private theorem matchingCost_ordered_group {ι : Type*} [LinearOrder ι]
     · simpa only [Function.comp_apply, matchingGroupVertex, finCongr_apply_coe,
         Fin.val_zero, Fin.val_one, ite_true, one_ne_zero, ite_false] using horder
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+private theorem positiveMatchingCost_eq_groupSum {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (p : ℝ) (theta : ι → ℝ) (htheta : Antitone theta)
+    (s : Equiv.Perm ι) (hs : Function.Involutive s) :
+    realPositiveSchattenMatchingCost p theta s =
+      ∑ i : {i // i ≤ s i}, if s i.val = i.val then realSingleSchattenCost p (theta i.val)
+        else realPositivePairSchattenCost p (theta i.val) (theta (s i.val)) := by
+  classical
+  let e := matchingGroupEquiv s hs
+  rw [realPositiveSchattenMatchingCost, ← e.sum_comp, Fintype.sum_sigma]
+  apply Finset.sum_congr rfl
+  intro i _
+  have he (a : Fin (matchingGroupSize s i)) : e ⟨i, a⟩ = matchingGroupVertex s i a := rfl
+  simp_rw [he]
+  by_cases hi : s i.val = i.val
+  · have hn : matchingGroupSize s i = 1 := by simp [matchingGroupSize, hi]
+    rw [← (finCongr hn.symm).sum_comp]
+    simp only [Fin.sum_univ_one, matchingGroupVertex, finCongr_apply_coe, Fin.val_zero,
+      ite_true, hi]
+  · have hn : matchingGroupSize s i = 2 := by simp [matchingGroupSize, hi]
+    rw [← (finCongr hn.symm).sum_comp, Fin.sum_univ_two]
+    have hθ := htheta i.property
+    simp only [matchingGroupVertex, finCongr_apply_coe, Fin.val_zero, Fin.val_one,
+      one_ne_zero, hs i.val, ite_true, ite_false, hi, Ne.symm hi,
+      realPositiveSchattenPairWeight, max_eq_left hθ, min_eq_right hθ, max_eq_right hθ, min_eq_left hθ]
+    ring
+
+universe u
+
+variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
 /-- Every matching of the original labelled positive principal angles is
@@ -288,12 +322,100 @@ theorem exists_real_transport_attaining_matching
     rw [realSchattenAngleBlockCost, hdim, hni,
       ite_eq_left (by decide : (2*2 : ℕ) = 4), h0, h1, ite_eq_right hfix]
 
+/-- A positive-edge matching is realized by one-angle transporters and the
+explicit two-phase attaining family on each paired block. -/
+theorem exists_real_transport_attaining_positive_matching
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K L : Submodule ℝ E) (hKL : Module.finrank ℝ K = Module.finrank ℝ L)
+    (s : Equiv.Perm {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j})
+    (hs : Function.Involutive s) :
+    ∃ U : E ≃ₗᵢ[ℝ] E, K.map U.toLinearMap = L ∧
+      UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - U.toLinearMap) ^ p.toReal =
+        realPositiveSchattenMatchingCost p.toReal
+          (fun j : {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j} =>
+            K.principalAngles L j.val) s := by
+  classical
+  let J := {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j}
+  let R := {i : J // i ≤ s i}
+  let n : R → ℕ := matchingGroupSize s
+  let e (i : R) : Fin (n i) ↪ Fin (Module.finrank ℝ L) :=
+    ⟨fun a => Fin.cast hKL (matchingGroupVertex s i a).val, by
+      intro a b hab
+      apply matchingGroupVertex_injective s i
+      apply Subtype.ext
+      exact Fin.cast_injective hKL hab⟩
+  have hn (i : R) : n i = 1 ∨ n i = 2 := by
+    unfold n matchingGroupSize
+    split <;> simp
+  have hpos (i : R) (a : Fin (n i)) : 0 < K.principalAngles L (e i a) :=
+    (matchingGroupVertex s i a).property
+  have horder (i : R) : Antitone (fun a => K.principalAngles L (e i a)) := by
+    intro a b hab
+    apply K.principalAngles_antitone L
+    exact matchingGroupVertex_monotone s i hab
+  have hdisjoint (i j : R) (hij : i ≠ j) (a : Fin (n i)) (b : Fin (n j)) :
+      e i a ≠ e j b := by
+    intro hab
+    apply matchingGroupVertex_disjoint s hs i j hij a b
+    apply Subtype.ext
+    exact Fin.cast_injective hKL hab
+  have hcover (j : Fin (Module.finrank ℝ L)) (hj : 0 < K.principalAngles L j) :
+      ∃ i a, e i a = j := by
+    let k : J := ⟨Fin.cast hKL.symm j, hj⟩
+    obtain ⟨i, a, ha⟩ := matchingGroupVertex_cover s hs k
+    refine ⟨i, a, ?_⟩
+    change Fin.cast hKL (matchingGroupVertex s i a).val = j
+    rw [ha]
+    simp only [k, Fin.cast_cast, Fin.cast_eq_self]
+  have hc : realPositivePairSchattenCost p.toReal 0 0 = 0 := by
+    simp [realPositivePairSchattenCost, SchattenPhaseTransition.optimalPhase_zero p.toReal hp1.le,
+      SchattenPhaseTransition.phasePower, SchattenPhaseTransition.phaseChord,
+      Real.zero_rpow (show p.toReal ≠ 0 by linarith)]
+  have hpair : AttainsPairCost.{u} p (realPositivePairSchattenCost p.toReal) := by
+    intro F _ _ _ A B hF hA hB
+    exact exists_real_four_unitary_attaining_schatten_edge p hp hp1 hp2 A B hF hA hB
+  obtain ⟨W, _, hdata, U, hmap, _, hcost⟩ :=
+    exists_real_transport_attaining_principalAngle_groups_of_pair_cost p hp (by linarith)
+      (realPositivePairSchattenCost p.toReal) hc hpair K L hKL n hn e hpos horder hdisjoint hcover
+  refine ⟨U, hmap, hcost.trans ?_⟩
+  rw [positiveMatchingCost_eq_groupSum p.toReal (fun j : J => K.principalAngles L j.val)
+    (fun _ _ h => K.principalAngles_antitone L h) s hs]
+  apply Finset.sum_congr rfl
+  intro i _
+  let K₀ := K.comap (W i).subtype
+  let L₀ := L.comap (W i).subtype
+  have hdim : Module.finrank ℝ (W i) = 2 * n i := (hdata i).1
+  have hrank : Module.finrank ℝ K₀ = n i := (hdata i).2.1
+  have hlabel (a : Fin (n i)) : K₀.principalAngles L₀ a =
+      K.principalAngles L (matchingGroupVertex s i a).val := (hdata i).2.2.2 a
+  change angleBlockCost p.toReal (realPositivePairSchattenCost p.toReal) K₀ L₀ = _
+  by_cases hfix : s i.val = i.val
+  · have hni : n i = 1 := by simp only [n, matchingGroupSize, hfix, ite_true]
+    have h0 : K₀.principalAngles L₀ 0 = K.principalAngles L i.val.val := by
+      simpa only [matchingGroupVertex, Fin.val_cast, Fin.val_zero, ite_true] using
+        hlabel (Fin.cast hni.symm (0 : Fin 1))
+    rw [angleBlockCost, hdim, hni,
+      ite_eq_right (by decide : ¬(2*1 : ℕ) = 4), hrank, hni, Fin.sum_univ_one]
+    change realSingleSchattenCost p.toReal (K₀.principalAngles L₀ 0) = _
+    rw [h0, ite_eq_left hfix]
+  · have hni : n i = 2 := by simp only [n, matchingGroupSize, hfix, ite_false]
+    have h0 : K₀.principalAngles L₀ 0 = K.principalAngles L i.val.val := by
+      simpa only [matchingGroupVertex, Fin.val_cast, Fin.val_zero, ite_true] using
+        hlabel (Fin.cast hni.symm (0 : Fin 2))
+    have h1 : K₀.principalAngles L₀ 1 = K.principalAngles L (s i.val).val := by
+      simpa only [matchingGroupVertex, Fin.val_cast, Fin.val_one, one_ne_zero,
+        ite_false] using hlabel (Fin.cast hni.symm (1 : Fin 2))
+    rw [angleBlockCost, hdim, hni,
+      ite_eq_left (by decide : (2*2 : ℕ) = 4), h0, h1, ite_eq_right hfix]
+
 /-- The unrestricted finite-dimensional real Schatten transport minimum is
 exactly the positive-edge matching minimum on the original positive
 principal angles. It is attained by an ambient orthogonal transporter
 and bounds every ambient orthogonal competitor. There are no acuteness,
 multiplicity, determinant, parity or prescribed-plane restrictions. -/
-theorem exists_minimizing_real_schatten_transport_matching
+theorem exists_minimizing_real_schatten_transport_matching_via_exact_block_optima
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
     (K L : Submodule ℝ E) (hKL : Module.finrank ℝ K = Module.finrank ℝ L) :
@@ -323,5 +445,45 @@ theorem exists_minimizing_real_schatten_transport_matching
   refine ⟨U, hmap, hvalue, fun T hT => ?_⟩
   rw [hvalue]
   exact realPositiveSchattenMatchingMinimum_le_of_map_eq p hp hp1 hp2 K L T hT
+
+/-- The unrestricted real Schatten transport optimum is attained by an
+optimal matching of the positive principal-angle labels. The lower bound
+uses the actual stationary blocks, including their complex phase data. -/
+theorem exists_minimizing_real_schatten_transport_matching
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K L : Submodule ℝ E) (hKL : Module.finrank ℝ K = Module.finrank ℝ L) :
+    ∃ U : E ≃ₗᵢ[ℝ] E, K.map U.toLinearMap = L ∧
+      UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - U.toLinearMap) ^ p.toReal =
+        realPositiveSchattenMatchingMinimum p.toReal
+          (fun j : {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j} =>
+            K.principalAngles L j.val) ∧
+      ∀ T : E ≃ₗᵢ[ℝ] E, K.map T.toLinearMap = L →
+        UnitarilyInvariantSeminorm.schatten ℝ E E p
+            (LinearMap.id - U.toLinearMap) ^ p.toReal ≤
+          UnitarilyInvariantSeminorm.schatten ℝ E E p
+            (LinearMap.id - T.toLinearMap) ^ p.toReal := by
+  classical
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  let J := {j : Fin (Module.finrank ℝ K) // 0 < K.principalAngles L j}
+  let theta : J → ℝ := fun j => K.principalAngles L j.val
+  obtain ⟨s, hs, hcost⟩ := exists_attains_realPositiveSchattenMatchingMinimum p.toReal theta
+  obtain ⟨U, hmap, hU⟩ := exists_real_transport_attaining_positive_matching p hp hp1 hp2 K L hKL s hs
+  have hvalue : UnitarilyInvariantSeminorm.schatten ℝ E E p
+      (LinearMap.id - U.toLinearMap) ^ p.toReal =
+      realPositiveSchattenMatchingMinimum p.toReal theta := hU.trans hcost
+  refine ⟨U, hmap, hvalue, ?_⟩
+  intro T hT
+  subst hT
+  obtain ⟨r, hr, hbound⟩ := exists_matching_cost_le_real_transport_of_stationary_blocks p hp hp1 hp2 K T
+  let angles (j : Fin (Module.finrank ℝ K)) := K.principalAngles (K.map T.toLinearMap) j
+  obtain ⟨r', hr', hstrip⟩ := exists_positive_matching_cost_eq p.toReal hp1.le angles
+    (fun j => K.principalAngles_nonneg (K.map T.toLinearMap) j) r hr
+  obtain ⟨q, hq, hqcost⟩ := exists_positive_weight_matching_cost_eq p.toReal hp1 hp2 theta
+    (fun j => ⟨K.principalAngles_nonneg _ j.val, K.principalAngles_le_pi_div_two _ j.val⟩) r' hr'
+  rw [hvalue]
+  exact (realPositiveSchattenMatchingMinimum_le _ _ q hq).trans
+    (hqcost.trans_le (hstrip.trans_le hbound))
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

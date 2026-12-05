@@ -33,8 +33,8 @@ local notation "𝓔" => RealComplexification E
 
 /-- A balanced four-dimensional stationary block needs only the paired
 phase lower bound. Its positive gradient half gives the complex structure
-and supplies the common sign of its two phases. -/
-theorem schatten_edge_le_of_stationary_pair
+and supplies the common sign of its two phases. Its real determinant is one. -/
+theorem stationary_pair_det_and_schatten_edge_bound
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
     (K : Submodule ℂ 𝓔) (hKC : ∀ z, K.reflection (conjugation z) = conjugation (K.reflection z))
@@ -52,9 +52,10 @@ theorem schatten_edge_le_of_stationary_pair
     let B := A.map V.toLinearMap
     let h := (A.principalAngles B 0 + A.principalAngles B 1) / 2
     let d := (A.principalAngles B 0 - A.principalAngles B 1) / 2
-    2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
-      UnitarilyInvariantSeminorm.schatten ℝ N N p
-        (LinearMap.id - V.toLinearMap) ^ p.toReal := by
+    LinearMap.det V.toLinearMap = 1 ∧
+      2 * phasePower p.toReal h (max d (optimalPhase p.toReal h)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ N N p
+          (LinearMap.id - V.toLinearMap) ^ p.toReal := by
   classical
   let A := (realSubmodule K).comap N.subtype
   let B := A.map V.toLinearMap
@@ -199,6 +200,13 @@ theorem schatten_edge_le_of_stationary_pair
     unfold realSpectralDisplacementCost fourDisplacementCost
     rw [hNdim, ← hsv]
   rw [realSpectralDisplacementCost_eq_schatten_rpow p hp] at hcost
-  exact hcost.symm ▸ hbound
+  refine ⟨?_, hcost.symm ▸ hbound⟩
+  have hdet := (Matrix.det_of_mem_unitary W.property).2
+  rw [Complex.star_def, Complex.mul_conj] at hdet
+  have hdetReal : Complex.normSq (W : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := by exact_mod_cast hdet
+  rw [← LinearMap.det_toMatrix c.toBasis]
+  change (LinearMap.toMatrixOrthonormal c V.toLinearMap).det = _
+  rw [hm, Matrix.det_realify]
+  exact hdetReal
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport
