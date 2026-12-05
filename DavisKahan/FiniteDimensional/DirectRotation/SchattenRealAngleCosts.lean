@@ -6,6 +6,7 @@ Authors: Jon Crall, GPT-6
 module
 
 public import DavisKahan.FiniteDimensional.DirectRotation.SchattenRealRestrictions
+public import DavisKahan.FiniteDimensional.DirectRotation.SchattenRealStationaryPair
 
 /-!
 # Exact angle costs on the actual blocks of every real global minimum
@@ -29,6 +30,7 @@ noncomputable section
 namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport
 
 open SchattenPhaseTransition
+open TauCeti.RealComplexification TauCeti.DavisKahan.Foundation.RealComplexification
 open scoped ENNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -155,5 +157,189 @@ theorem exists_real_schatten_angle_cost_decomposition [CompleteSpace E]
       · rw [htwoRank.2, Fin.sum_univ_one, ← htarget]
         exact htwo htwoRank.1 htwoRank.2
       · exact (hNfour hfourRank.1).elim
+
+/-- For a global minimizer the block costs can be bounded directly, using
+the stationary complex structure in dimension four and the one-angle
+lower bound in dimension two. -/
+theorem exists_real_schatten_angle_cost_lower_decomposition [CompleteSpace E]
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K : Submodule ℝ E) (T : E ≃ₗᵢ[ℝ] E)
+    (hmin : IsMinOn
+      (fun W : E →L[ℝ] E => UnitarilyInvariantSeminorm.schatten ℝ E E p
+        (LinearMap.id - W.toLinearMap) ^ p.toReal)
+      {W | W ∈ unitary (E →L[ℝ] E) ∧ W * K.starProjection * star W =
+        (T : E →L[ℝ] E) * K.starProjection * star (T : E →L[ℝ] E)} (T : E →L[ℝ] E)) :
+    ∃ H : Finset (Submodule ℝ E),
+      (∀ N ∈ H, N ≠ ⊥ ∧ Module.finrank ℝ N ≤ 4 ∧
+        Module.finrank ℝ (K.comap N.subtype) ≤ 2 ∧
+        (Module.finrank ℝ N = 4 → Module.finrank ℝ (K.comap N.subtype) = 2) ∧
+        (∀ x ∈ N, K.starProjection x ∈ N) ∧
+        (∀ x ∈ N, (K.map T.toLinearMap).starProjection x ∈ N) ∧
+        (∀ x ∈ N, T x ∈ N)) ∧
+      (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧ H.sup id = ⊤ ∧
+      K.principalAngleMultiset (K.map T.toLinearMap) =
+        ∑ N : {N : Submodule ℝ E // N ∈ H},
+          (K.comap N.val.subtype).principalAngleMultiset
+            ((K.map T.toLinearMap).comap N.val.subtype) ∧
+      (∑ N : {N : Submodule ℝ E // N ∈ H},
+          realSchattenAngleBlockCost p.toReal (K.comap N.val.subtype)
+            ((K.map T.toLinearMap).comap N.val.subtype)) ≤
+        UnitarilyInvariantSeminorm.schatten ℝ E E p
+          (LinearMap.id - T.toLinearMap) ^ p.toReal := by
+  classical
+  let U := Unitary.linearIsometryEquiv.symm T
+  let Kc := complexifySubmodule K
+  let Uc : unitary (RealComplexification E →L[ℂ] RealComplexification E) :=
+    ⟨complexify (T : E →L[ℝ] E),
+      (mem_unitary_complexify_iff _).mpr (by
+        simpa only [U, Unitary.coe_symm_linearIsometryEquiv_apply] using U.property)⟩
+  have hP := starProjection_complexifySubmodule K
+  have hKc : conjugateOperator Kc.starProjection = Kc.starProjection := by
+    change conjugateOperator (complexifySubmodule K).starProjection = _
+    rw [hP, conjugateOperator_complexify]
+  have hUc : conjugateOperator (Uc : RealComplexification E →L[ℂ] RealComplexification E) = Uc :=
+    conjugateOperator_complexify _
+  have hminc := isMinOn_complexify_transport_of_real p hp K.starProjection (T : E →L[ℝ] E) hmin
+  obtain ⟨H, hH, horth, hspan⟩ :=
+    exists_complete_real_blocks_with_halves_of_isLocalMinOn_real_transports p hp hp1 hp2 Kc hKc
+      ((Uc : RealComplexification E →L[ℂ] RealComplexification E) * Kc.starProjection *
+        star (Uc : RealComplexification E →L[ℂ] RealComplexification E))
+      Uc hUc rfl (by exact (by simpa only [Kc, hP, Uc] using hminc :
+        IsMinOn _ _ _).isLocalMinOn)
+  let I := {N : Submodule ℝ E // N ∈ H}
+  let W (i : I) := i.val
+  let A (i : I) := K.comap (W i).subtype
+  let B (i : I) := (K.map T.toLinearMap).comap (W i).subtype
+  have hsource : realSubmodule Kc = K := realSubmodule_complexifySubmodule K
+  have hPreal := realify_starProjection_realSubmodule Kc hKc
+  rw [hsource] at hPreal
+  have hTreal : realify (Uc : RealComplexification E →L[ℂ] RealComplexification E) =
+      (T : E →L[ℝ] E) := by
+    ext x
+    simp only [Uc, realify_apply, re_complexify, re_ofReal]
+  have hKI (i : I) : ∀ x ∈ W i, K.starProjection x ∈ W i := by
+    simpa only [hPreal] using (hH i.val i.property).2.2.1
+  have hTI (i : I) : ∀ x ∈ W i, T x ∈ W i := by
+    intro x hx
+    change (T : E →L[ℝ] E) x ∈ W i
+    rw [← hTreal]
+    exact (hH i.val i.property).2.2.2.1 x hx
+  let Vlin (i : I) : W i →ₗᵢ[ℝ] W i :=
+    { toLinearMap := T.toLinearMap.restrict (hTI i)
+      norm_map' := fun x => T.norm_map x }
+  let V (i : I) := LinearIsometryEquiv.ofSurjective (Vlin i)
+    (LinearMap.injective_iff_surjective.mp (Vlin i).injective)
+  have hV (i : I) (x : W i) : (V i x : E) = T x := rfl
+  have hLI (i : I) : ∀ x ∈ W i, (K.map T.toLinearMap).starProjection x ∈ W i :=
+    K.starProjection_map_mem_of_isometry_restriction (W i) T (V i) (hV i) (hKI i)
+  have htarget (i : I) : B i = (A i).map (V i).toLinearMap :=
+    (K.map_comap_subtype_of_isometry_restriction (K.map T.toLinearMap) (W i) T (V i) rfl (hV i)).symm
+  have horthI : OrthogonalFamily ℝ (fun i => W i) (fun i => (W i).subtypeₗᵢ) := by
+    intro i j hij x y
+    exact (horth i.property j.property (fun heq => hij (Subtype.ext heq))).inner_eq
+      x.property y.property
+  have hspanI : (⨆ i : I, W i) = ⊤ := by
+    apply top_unique
+    rw [← hspan]
+    exact Finset.sup_le (fun N hN => le_iSup W ⟨N, hN⟩)
+  have hrank (i : I) : Module.finrank ℝ (A i) = Module.finrank ℝ ↥(W i ⊓ realSubmodule Kc) := by
+    rw [hsource, ← Submodule.finrank_map_subtype_eq (W i) (A i)]
+    exact congrArg (fun S : Submodule ℝ E => Module.finrank ℝ S) (Submodule.map_comap_subtype (W i) K)
+  have hclass (i : I) : (Module.finrank ℝ (W i) = 2 ∧ Module.finrank ℝ (A i) = 1) ∨
+      (Module.finrank ℝ (W i) = 4 ∧ Module.finrank ℝ (A i) = 2) ∨
+      Module.finrank ℝ (W i) ≤ 2 := by
+    rw [hrank]
+    rcases (hH i.val i.property).2.2.2.2.1 with (h2 | h4) | hkernel
+    · exact Or.inl h2
+    · exact Or.inr (Or.inl h4)
+    · exact Or.inr (Or.inr hkernel.1)
+  refine ⟨H, ?_, horth, hspan,
+    K.principalAngleMultiset_of_orthogonal_blocks (K.map T.toLinearMap) W horthI hspanI hKI hLI, ?_⟩
+  · intro N hN
+    let i : I := ⟨N, hN⟩
+    have hd := (A i).finrank_le
+    have hsmall : Module.finrank ℝ (A i) ≤ 2 := by
+      rcases hclass i with h2 | h4 | hsmall <;> omega
+    have hbalanced (h4 : Module.finrank ℝ (W i) = 4) : Module.finrank ℝ (A i) = 2 := by
+      rcases hclass i with h2 | h4 | hsmall <;> omega
+    exact ⟨(hH N hN).1, (hH N hN).2.1, hsmall, hbalanced, hKI i, hLI i, hTI i⟩
+  · change (∑ i : I, realSchattenAngleBlockCost p.toReal (A i) (B i)) ≤
+      UnitarilyInvariantSeminorm.schatten ℝ E E p
+        (LinearMap.id - (T : E →L[ℝ] E).toLinearMap) ^ p.toReal
+    rw [schatten_displacement_rpow_of_orthogonal_blocks W horthI hspanI (T : E →L[ℝ] E) hTI p hp]
+    apply Finset.sum_le_sum
+    intro i _
+    have hcompression :
+        (W i).orthogonalProjectionOnto.toLinearMap ∘ₗ
+          (T : E →L[ℝ] E).toLinearMap ∘ₗ (W i).subtype = (V i).toLinearMap := by
+      apply LinearMap.ext
+      intro x
+      change (W i).orthogonalProjectionOnto (T x) = V i x
+      rw [← hV i]
+      exact (W i).orthogonalProjectionOnto_mem_subspace_eq_self (V i x)
+    rw [hcompression, realSchattenAngleBlockCost]
+    by_cases hfour : Module.finrank ℝ (W i) = 4
+    · rw [ite_eq_left hfour, htarget i]
+      obtain ⟨g, S, hg, hSg, hSS, hSJ, hSU, hNS⟩ := (hH i.val i.property).2.2.2.2.2 hfour
+      have hRC : ∀ z, Kc.reflection (conjugation z) = conjugation (Kc.reflection z) := by
+        have hR : conjugateOperator (Kc.reflection : RealComplexification E →L[ℂ] RealComplexification E) =
+            Kc.reflection := by
+          have hr : (Kc.reflection : RealComplexification E →L[ℂ] RealComplexification E) =
+              (2 : ℂ) • Kc.starProjection - 1 := by
+            simpa only [ofNat_smul_eq_nsmul] using Submodule.coe_reflection Kc
+          rw [hr, conjugateOperator_sub, conjugateOperator_complex_smul, conjugateOperator_one, hKc]
+          change star (2 : ℂ) • Kc.starProjection - 1 = (2 : ℂ) • Kc.starProjection - 1
+          rw [star_ofNat]
+        intro z
+        have h := congrArg (fun F : RealComplexification E →L[ℂ] RealComplexification E =>
+          F (conjugation z)) hR
+        simpa only [conjugateOperator_apply, conjugation_involutive,
+          LinearIsometryEquiv.coe_coe''] using h.symm
+      have hbound := schatten_edge_le_of_stationary_pair p hp hp1 hp2 Kc hRC Uc hUc
+        (W i) (V i) (by rw [hTreal]; intro x; change _ = T x; exact hV i x) hfour g hg S hSg hSS hSJ hSU hNS
+      simp only [hsource] at hbound
+      exact (min_le_left _ _).trans hbound
+    · rw [ite_eq_right hfour]
+      have hdim : Module.finrank ℝ (W i) ≤ 2 := by
+        rcases hclass i with h2 | h4 | hsmall <;> omega
+      by_cases h1 : Module.finrank ℝ (A i) = 1
+      · by_cases h2 : Module.finrank ℝ (W i) = 2
+        · rw [h1, Fin.sum_univ_one]
+          have hBdim : Module.finrank ℝ (B i) = 1 := by
+            rw [htarget, (V i).toLinearEquiv.finrank_map_eq, h1]
+          obtain ⟨X, _, hcost, hminX⟩ := exists_minimizing_real_two_schatten_unitary_principalAngles
+            p hp (A i) (B i) h2 h1 hBdim
+          let Vi := Unitary.linearIsometryEquiv.symm (V i)
+          have hVi : (Vi : W i →L[ℝ] W i) = (V i : W i →L[ℝ] W i) :=
+            Unitary.coe_symm_linearIsometryEquiv_apply (V i)
+          have htrans : (Vi : W i →L[ℝ] W i) * (A i).starProjection * star (Vi : W i →L[ℝ] W i) =
+              (B i).starProjection := by
+            rw [hVi, show star (V i : W i →L[ℝ] W i) =
+              ((V i).symm : W i →L[ℝ] W i) from (V i).adjoint_eq_symm]
+            apply ContinuousLinearMap.ext
+            intro x
+            change V i ((A i).starProjection ((V i).symm x)) = (B i).starProjection x
+            have he := congrArg (fun P : Submodule ℝ (W i) => P.starProjection x) (htarget i)
+            exact ((A i).starProjection_map_apply (V i) x).symm.trans he.symm
+          have hb := hminX ⟨Vi.property, htrans⟩
+          change UnitarilyInvariantSeminorm.schatten ℝ (W i) (W i) p
+              (LinearMap.id - (X : W i →L[ℝ] W i).toLinearMap) ^ p.toReal ≤ _ at hb
+          rw [hcost] at hb
+          exact hb
+        · have htop : A i = ⊤ := Submodule.eq_top_of_finrank_eq (by have := (A i).finrank_le; omega)
+          have hself : B i = A i := by
+            rw [htarget, htop, Submodule.map_top, LinearMap.range_eq_top.mpr (V i).surjective]
+          simp [hself, Submodule.principalAngles_self,
+            realSingleSchattenCost_zero _ (show 0 < p.toReal by linarith), Real.rpow_nonneg]
+      · have hA := (A i).finrank_le
+        rcases (by omega : Module.finrank ℝ (A i) = 0 ∨
+            Module.finrank ℝ (A i) = Module.finrank ℝ (W i)) with he | he
+        · simp [he, Real.rpow_nonneg]
+        · have htop : A i = ⊤ := Submodule.eq_top_of_finrank_eq he
+          have hself : B i = A i := by
+            rw [htarget, htop, Submodule.map_top, LinearMap.range_eq_top.mpr (V i).surjective]
+          simp [hself, Submodule.principalAngles_self,
+            realSingleSchattenCost_zero _ (show 0 < p.toReal by linarith), Real.rpow_nonneg]
 
 end TauCeti.DavisKahan.FiniteDimensional.RealTransport

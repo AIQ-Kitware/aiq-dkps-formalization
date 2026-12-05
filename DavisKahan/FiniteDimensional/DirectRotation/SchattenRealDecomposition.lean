@@ -64,7 +64,7 @@ zero-gradient blocks have dimension at most two and are explicitly tagged.
 No principal-plane or nondegeneracy assumption is imposed on the ambient
 transporter or projection pair. This is a decomposition theorem, not a
 claim that real local minima are global. -/
-theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
+theorem exists_complete_real_blocks_with_halves_of_isLocalMinOn_real_transports
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
     (K : Submodule ℂ 𝓔) [K.HasOrthogonalProjection]
@@ -84,7 +84,13 @@ theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
         (∀ x ∈ N, realify (U : 𝓔 →L[ℂ] 𝓔) x ∈ N) ∧
         (((Module.finrank ℝ N = 2 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 1) ∨
           (Module.finrank ℝ N = 4 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 2)) ∨
-          (Module.finrank ℝ N ≤ 2 ∧ complexifySubmodule N ≤ G.toLinearMap.ker))) ∧
+          (Module.finrank ℝ N ≤ 2 ∧ complexifySubmodule N ≤ G.toLinearMap.ker)) ∧
+        (Module.finrank ℝ N = 4 → ∃ (g : ℝ) (S : Submodule ℂ 𝓔), 0 < g ∧
+          S ≤ Module.End.eigenspace G.toLinearMap (g : ℂ) ∧
+          S.IsOrtho (S.map K.reflection.toLinearMap) ∧
+          (∀ z ∈ S, K.reflection (conjugation z) ∈ S) ∧
+          (∀ z ∈ S, (U : 𝓔 →L[ℂ] 𝓔) z ∈ S) ∧
+          complexifySubmodule N = S ⊔ S.map K.reflection.toLinearMap)) ∧
       (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧ H.sup id = ⊤ := by
   classical
   let G := schattenUnitaryGradient p.toReal (U : 𝓔 →L[ℂ] 𝓔)
@@ -124,16 +130,21 @@ theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
           ((Module.finrank ℝ N = 2 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 1) ∨
             (Module.finrank ℝ N = 4 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 2))) ∧
         (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧
-        complexifySubmodule (H.sup id) = D (g i) := by
+        complexifySubmodule (H.sup id) = D (g i) ∧
+        ∀ N ∈ H, ∃ S : Submodule ℂ 𝓔, S ≤ Module.End.eigenspace G.toLinearMap (g i : ℂ) ∧
+          S.IsOrtho (S.map K.reflection.toLinearMap) ∧
+          (∀ z ∈ S, K.reflection (conjugation z) ∈ S) ∧
+          (∀ z ∈ S, (U : 𝓔 →L[ℂ] 𝓔) z ∈ S) ∧
+          complexifySubmodule N = S ⊔ S.map K.reflection.toLinearMap := by
     have hspec : (g i : ℂ) ∈ spectrum ℂ G := by
       rw [ContinuousLinearMap.spectrum_eq, hreal]
       exact Module.End.hasEigenvalue_iff_mem_spectrum.mp i.val.property
     have hbound := positive_gradient_spectrum_le_max p.toReal (g i) hp1 hp2 (hg i) U hspec
-    obtain ⟨V, J, F, hV, hJ, hJx, hF, hpair, hspan, H, hH, horth, hcover⟩ :=
-      gradient_eigenspace_small_blocks_of_isLocalMinOn_real_transports
+    obtain ⟨V, J, F, hV, hJ, hJx, hF, hpair, hspan, H, hH, horth, hcover, hhalves⟩ :=
+      gradient_eigenspace_small_blocks_with_halves_of_isLocalMinOn_real_transports
         p hp hp1 hp2 K hK Q U hU htrans hmin (g i) (hg i) hbound
-    exact ⟨H, hH, horth, hcover⟩
-  choose H hH horth hcover using hlevel
+    exact ⟨H, hH, horth, hcover, hhalves⟩
+  choose H hH horth hcover hhalves using hlevel
   obtain ⟨Z, hZ, hZorth, hZcover⟩ :=
     gradient_kernel_real_blocks_of_isLocalMinOn_real_transports
       p hp hp1 K hK Q U hU htrans hmin
@@ -173,7 +184,7 @@ theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
   · intro N hN
     rcases Finset.mem_union.mp hN with hNZ | hNH
     · obtain ⟨hN0, hNdim, hPN, hUN⟩ := hZ N hNZ
-      refine ⟨hN0, by omega, hPN, hUN, Or.inr ⟨hNdim, ?_⟩⟩
+      refine ⟨hN0, by omega, hPN, hUN, Or.inr ⟨hNdim, ?_⟩, fun he => (by omega : False).elim⟩
       intro z hz
       obtain ⟨hr, hi⟩ := mem_complexifySubmodule.mp hz
       have hrker := hsubZ N hNZ hr
@@ -182,7 +193,11 @@ theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
       exact G.toLinearMap.ker.add_mem hrker (G.toLinearMap.ker.smul_mem _ hiker)
     · obtain ⟨i, _, hNi⟩ := Finset.mem_biUnion.mp hNH
       obtain ⟨hN0, hNdim, hUN, hRN, hbalance⟩ := hH i N hNi
-      refine ⟨hN0, hNdim, ?_, hUN, Or.inl hbalance⟩
+      refine ⟨hN0, hNdim, ?_, hUN, Or.inl hbalance, ?_⟩
+      swap
+      · intro _
+        obtain ⟨S, hS, hSS, hSJ, hSU, hNS⟩ := hhalves i N hNi
+        exact ⟨g i, S, hg i, hS, hSS, hSJ, hSU, hNS⟩
       intro x hx
       have hPx : realify K.starProjection x = (1/2 : ℝ) •
           (realify (K.reflection : 𝓔 →L[ℂ] 𝓔) x + x) := by
@@ -264,5 +279,35 @@ theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
     intro x _
     have hx : ofReal x ∈ W := hfull ▸ Submodule.mem_top
     exact (ofReal_mem_complexifySubmodule_iff (T.sup id) x).mp hx
+
+/-- A local minimizer has a complete small orthogonal real block decomposition. -/
+theorem exists_complete_real_blocks_of_isLocalMinOn_real_transports
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (hp1 : 1 < p.toReal) (hp2 : p.toReal < 2)
+    (K : Submodule ℂ 𝓔) [K.HasOrthogonalProjection]
+    (hK : conjugateOperator K.starProjection = K.starProjection)
+    (Q : 𝓔 →L[ℂ] 𝓔) (U : unitary (𝓔 →L[ℂ] 𝓔))
+    (hU : conjugateOperator (U : 𝓔 →L[ℂ] 𝓔) = U)
+    (htrans : (U : 𝓔 →L[ℂ] 𝓔) * K.starProjection * star (U : 𝓔 →L[ℂ] 𝓔) = Q)
+    (hmin : IsLocalMinOn
+      (fun W : 𝓔 →L[ℂ] 𝓔 => UnitarilyInvariantSeminorm.schatten ℂ 𝓔 𝓔 p
+        (LinearMap.id - W.toLinearMap) ^ p.toReal)
+      {W | W ∈ unitary (𝓔 →L[ℂ] 𝓔) ∧ W * K.starProjection * star W = Q ∧
+        conjugateOperator W = W} (U : 𝓔 →L[ℂ] 𝓔)) :
+    let G := schattenUnitaryGradient p.toReal (U : 𝓔 →L[ℂ] 𝓔)
+    ∃ H : Finset (Submodule ℝ E),
+      (∀ N ∈ H, N ≠ ⊥ ∧ Module.finrank ℝ N ≤ 4 ∧
+        (∀ x ∈ N, realify K.starProjection x ∈ N) ∧
+        (∀ x ∈ N, realify (U : 𝓔 →L[ℂ] 𝓔) x ∈ N) ∧
+        (((Module.finrank ℝ N = 2 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 1) ∨
+          (Module.finrank ℝ N = 4 ∧ Module.finrank ℝ ↥(N ⊓ realSubmodule K) = 2)) ∨
+          (Module.finrank ℝ N ≤ 2 ∧ complexifySubmodule N ≤ G.toLinearMap.ker))) ∧
+      (H : Set (Submodule ℝ E)).Pairwise Submodule.IsOrtho ∧ H.sup id = ⊤ := by
+  obtain ⟨H, hH, horth, hspan⟩ := exists_complete_real_blocks_with_halves_of_isLocalMinOn_real_transports
+    p hp hp1 hp2 K hK Q U hU htrans hmin
+  refine ⟨H, ?_, horth, hspan⟩
+  intro N hN
+  obtain ⟨hn, hdim, hP, hV, hclass, _⟩ := hH N hN
+  exact ⟨hn, hdim, hP, hV, hclass⟩
 
 end TauCeti.DavisKahan.FiniteDimensional.SchattenPhaseTransition
