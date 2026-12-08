@@ -248,8 +248,9 @@ distance from it.
 Our project began with a variant of this bound needed for
 \ifDKAnonymous a spectral-estimation application\else the data kernel
 perspective space (DKPS) \citep{helm2026query}\fi.
-We extended the formalization to the general setting of the original 1970
-paper, including separable real and complex Hilbert spaces, unbounded
+Using Lean~4 \citep{demoura2021lean4}, we extended the formalization to the
+general setting of the original 1970 paper, including separable real and complex
+Hilbert spaces, unbounded
 self-adjoint operators, and unitarily invariant operator-ideal norms.
 
 We consider the four headline theorems \citep[Section~2]{davis1970rotation}
@@ -259,9 +260,10 @@ and tangent inequalities, the geometry and extremal properties of direct
 rotations, bounded and unbounded Sylvester estimates, the generalized
 perturbation bounds \citep[Section~6]{davis1970rotation}, and the
 spectral-selection theorems \citep[Section~8]{davis1970rotation}.
-We prove \DKProvedCount{} of these results and exhibit only the formalization
-of the sine-theta theorem (Section~\ref{sec:sine-theta}), which motivated our
-project. Appendix~\ref{app:dk-inventory} lists all \DKResultCount{} results.
+We prove \DKProvedCount{} of these results. Of these, we display the Lean
+statement of the sine-theta theorem (Section~\ref{sec:sine-theta}), which
+motivated our project. Appendix~\ref{app:dk-inventory} lists all
+\DKResultCount{} results.
 
 The proofs required us to formalize principal angles and direct rotations,
 approximation numbers and symmetric operator ideals, Borel spectral calculus,
@@ -315,8 +317,11 @@ that the residual
   \label{eq:residual}
 \end{equation}
 extends from $\DKDom(\sym{TrialOperator})$ to a bounded map
-$\sym{TrialCoordinateSpace}\to\sym{AmbientHilbertSpace}$. The Lean structure \texttt{IsTrialResidual}
-expresses the isometry, domain inclusion, and residual identity. For
+$\sym{TrialCoordinateSpace}\to\sym{AmbientHilbertSpace}$. In finite dimensions,
+the columns of $\sym{E0}$ form an orthonormal basis of the trial subspace, and
+$\sym{R}$ measures the error in the proposed invariant-subspace relation.
+The Lean structure \texttt{IsTrialResidual} expresses the isometry, domain
+inclusion, and residual identity. For
 unbounded operators, Davis and Kahan assume a common dense domain for the
 two terms in \cref{eq:residual}. We explicitly require both terms to be defined
 on $\DKDom(\sym{TrialOperator})$.
@@ -402,8 +407,8 @@ $\dkKyFanNorm{\sym{GenericBoundedOperator}}{k}$ is the sum of the first $k$ appr
 necessary). We assume Ky Fan dominance on the domain of $\sym{NormN}$:
 domination of all Ky Fan sums implies domination of the ideal norms when
 both are finite. This comparison does not assert
-ideal membership. The norm is invariant under isometries and taking the
-modulus, and satisfies the ideal law
+ideal membership. Postcomposition with an isometric embedding and passage to
+the modulus preserve the norm and ideal membership. The norm satisfies the ideal law
 $\sym{NormN}(\sym{ApproximationOperator}\sym{GenericBoundedOperator})\leq\dkOperatorNorm{\sym{ApproximationOperator}}\sym{NormN}(\sym{GenericBoundedOperator})$. In particular,
 $\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ whenever the norm is finite.
 
@@ -468,7 +473,8 @@ Using the residual identity, we obtain the Sylvester relation
 \[
  \sym{Lambda1} \sym{X}-\sym{X}\sym{TrialOperator}=\like{F1}{\symglyph{F1}^*}\sym{R}
 \]
-on $\DKDom(\sym{TrialOperator})$. The separated Sylvester estimate gives
+on $\DKDom(\sym{TrialOperator})$. The separated Sylvester estimate
+\citep[Section~5 and Appendix to Section~6]{davis1970rotation} gives
 \[
  \sym{delta} \sym{NormN}(\sym{X})\leq \sym{NormN}(\like{F1}{\symglyph{F1}^*}\sym{R})\leq \sym{NormN}(\sym{R}).
 \]
@@ -476,7 +482,7 @@ Together with $\sym{NormN}(\sym{X})=\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinThe
 this proves the estimate. We represent the unbounded operators and their
 domains using linear partial maps. In the formalized Sylvester estimate,
 spectral cutoffs give bounded approximations, and convergence of
-approximation numbers passes the estimates to the unbounded operators \citep[Section~5 and Appendix to Section~6]{davis1970rotation}.
+approximation numbers passes the estimates to the unbounded operators.
 
 \input{counterexample.tex}
 

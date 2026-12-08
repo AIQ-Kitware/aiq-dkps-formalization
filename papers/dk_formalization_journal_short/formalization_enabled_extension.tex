@@ -1,11 +1,16 @@
 \section{A follow-on theorem enabled by the formal development}
 \label{sec:example-transport}
 
+Bolotnikov, Li, and Rodman formulate the ambient unitary minimal-distortion
+problem and establish Q-norm and Frobenius optimality results
+\citep[Problem~1.1 and Theorems~3.1, 4.2]{bolotnikov2001minimal}.
 Using the principal-angle geometry and singular-value norms developed for
 the formalization, we investigated minimum Schatten $p$-norm displacement
 for $1\le p<2$ among orthogonal transporters between equal-dimensional real
 subspaces. We reduce the problem to maximum-weight matching on a finite
 general graph whose vertices label the positive principal angles.
+To the best of our knowledge, this matching formula has not appeared in the
+literature.
 
 Let $\sym{MatchingSourceSubspace},\sym{MatchingTargetSubspace}$ be equal-dimensional subspaces of $\sym{RealField}^n$ and let
 $\like{theta}{\symglyph{theta}_1},\ldots,\like{theta}{\symglyph{theta}_m}\in(0,\sym{PiConstant}/2]$ be their positive principal angles,
@@ -19,6 +24,11 @@ for each label $i$ by
  \like{PairCost}{\symglyph{PairCost}_{ij}}=4\sin\bigl((\like{theta}{\symglyph{theta}_i}+\like{theta}{\symglyph{theta}_j})/2\bigr),\qquad
  \like{SingletonCost}{\symglyph{SingletonCost}_i}=\min\{4\sin(\like{theta}{\symglyph{theta}_i}/2),2\}.
 \end{equation}
+On one principal plane, the singleton cost is the smaller of the costs of
+a transporting rotation and a transporting reflection. The paired cost is
+attained by a transporter coupling two principal planes on their
+four-dimensional sum. For two equal positive acute angles, the paired cost
+and the cost of two rotations are those in \cref{eq:competitor-trace,eq:direct-trace}.
 Write $\sym{OrthogonalGroup}$ for the real orthogonal group and
 \[
  \sym{FeasibleTransport}=\{\sym{Wcompetitor}\in\sym{OrthogonalGroup}:
@@ -70,6 +80,8 @@ and the paired cost is
      2\bigl(\sym{MatchingPhaseCost}(\sym{PairMeanAngle}+\sym{PairPhaseParameter})+
              \sym{MatchingPhaseCost}(\sym{PairMeanAngle}-\sym{PairPhaseParameter})\bigr).
 \end{equation}
+The paired cost minimizes over the rotation phases of the coupled
+construction given in the proof.
 For a matching $\sym{Matching}$, write
 \[
  \sym{MatchingPowerCost}(\sym{Matching})
@@ -85,6 +97,9 @@ and $1\le p<2$, the transporter and matching minima are attained and satisfy
    =\min_{\sym{Matching}}\sym{MatchingPowerCost}(\sym{Matching}).
 \end{equation}
 \end{theorem}
+A minimizing transporter can be chosen to preserve orthogonal blocks formed
+from one or two principal planes, with the identity on their orthogonal
+complement.
 
 % Source declarations (namespace TauCeti.DavisKahan.FiniteDimensional.RealTransport):
 % DavisKahan/FiniteDimensional/DirectRotation/RealNuclearMatching.lean:
@@ -153,6 +168,11 @@ inner-product space. Then
 \]
 \end{lemma}
 
+These inequalities also follow from the logarithmic minimization theorem of
+\citet[Theorem~6]{qiu2006grassmann}, applied to the realified transporter
+viewed as a complex matrix, with the operator and trace norms of its
+logarithm. We give a direct proof.
+
 \begin{proof}
 Put
 \[
@@ -216,15 +236,11 @@ $\sym{PairLargerRotationPhase}+\sym{PairSmallerRotationPhase}$.
 \end{proof}
 
 \begin{proof}[Proof of \Cref{thm:real-matching-example,thm:real-schatten-matching-example}]
-For $1<p<2$, stationarity gives a complex structure on each eigenspace
-of $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$ with positive
-eigenvalue, where $\sym{SpectralGradient}$ is the skew-symmetric displacement
-gradient. The two-projection theorem then yields invariant blocks with at most
-two principal angles. We bound
-the block costs by relating rotation phases to principal angles, extract
-a matching from a minimizer, and construct a transporter attaining the
-cost of a minimum-cost matching.
-The trace-norm formula follows by continuity at $p=1$.
+For $1<p<2$, we first decompose a minimizing transporter into invariant
+blocks containing at most two principal angles. We bound the block costs,
+extract a matching from the minimizer, and construct a transporter attaining
+the cost of a minimum-cost matching. The trace-norm formula follows by
+continuity at $p=1$.
 
 \emph{Step 1 (Attainment).}
 Let $\sym{MatchingSourceProjection}$ and $\sym{MatchingTargetProjection}$ be the
@@ -504,9 +520,3 @@ at $p=1$, with attainment by compactness and finiteness.
 % The two-projection construction is in
 % ForTauCeti/Analysis/InnerProductSpace/Projection/TwoBlocks.lean.
 % See dev/journals/real-schatten-matching-consolidation-2026-12-04.md.
-
-Bolotnikov, Li, and Rodman formulate the ambient unitary minimal-distortion
-problem and establish Q-norm and Frobenius optimality results
-\citep[Problem~1.1 and Theorems~3.1, 4.2]{bolotnikov2001minimal}.
-To the best of our knowledge, this matching formula has not appeared in the
-literature.

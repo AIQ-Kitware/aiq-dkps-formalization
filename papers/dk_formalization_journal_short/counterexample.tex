@@ -42,9 +42,10 @@ is the orthogonal or unitary polar factor of
  \sym{IntertwinerT}=\sym{Qtarget}\sym{Psource}
  +(\sym{Identity}-\sym{Qtarget})(\sym{Identity}-\sym{Psource}).
 \]
-We formalized existence and uniqueness of the direct rotation under the
-original acuteness hypothesis \citep[Proposition~3.1]{davis1970rotation},
-without a projection-gap bound. Davis and Kahan further claim that, for real
+In the separable Hilbert-space setting, we formalized existence and uniqueness
+of the direct rotation under the original acuteness hypothesis
+\citep[Proposition~3.1]{davis1970rotation}, without imposing
+$\dkOperatorNorm{\sym{Psource}-\sym{Qtarget}}<1$. Davis and Kahan further claim that, for real
 subspaces with largest principal angle at most $\sym{PiConstant}/3$, the
 direct rotation minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$
 over all orthogonal transporters for every unitarily invariant norm
@@ -69,6 +70,9 @@ $\sym{Usource}$ onto $\like{Vtarget}{\symglyph{Vtarget}_{\symglyph{theta}}}$.
 \end{theorem}
 
 \begin{proof}
+We construct $\like{Wcompetitor}{\symglyph{Wcompetitor}_{\symglyph{theta}}}$
+as a rotation through $2\sym{theta}$ on a two-dimensional subspace, with
+the identity on its orthogonal complement.
 Put $\sym{CosAngle}=\cos\sym{theta}$, $\sym{SinAngle}=\sin\sym{theta}$, and let
 \[
  \sym{Jturn}=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\quad
@@ -244,8 +248,8 @@ The Frobenius norm is a $\sym{NormQ}$-norm, with $\sym{NormM}$ the trace norm.
 
 The squared-displacement comparison of Davis and Kahan
 \citep[Proposition~4.3]{davis1970rotation} gives the following correction.
-See also the Q-norm minimization theorem of
-\citet[Theorem~3.1]{bolotnikov2001minimal}.
+This finite-dimensional conclusion is also the two-block case of the Q-norm
+minimization theorem of \citet[Theorem~3.1]{bolotnikov2001minimal}.
 
 \begin{proposition}[$\sym{NormQ}$-norm consequence]
 \label{prop:qnorm-repair}
