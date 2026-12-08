@@ -319,7 +319,7 @@ Both operators therefore preserve the orthogonal eigenspaces of
 $-\like{SpectralGradient}{\symglyph{SpectralGradient}^2}$.
 
 On the eigenspace $\sym{GradientLevelSpace}$ for the positive eigenvalue
-$\like{GradientLevel}{\symglyph{GradientLevel}^2}$, put
+$\like{GradientLevel}{\symglyph{GradientLevel}^2}$ with $\sym{GradientLevel}>0$, put
 $\sym{GradientComplexStructure}=\sym{SpectralGradient}/\sym{GradientLevel}$.
 Then
 \[
@@ -508,7 +508,9 @@ It is nonincreasing on the phase interval, so its minimum is at
 $\sym{PairPhaseParameter}=\sym{PairMeanAngle}$ and equals
 $4\sin\sym{PairMeanAngle}=\like{PairCost}{\symglyph{PairCost}_{ij}}$.
 The limit gives \cref{eq:matching-power-equality,eq:real-nuclear-match}
-at $p=1$, with attainment by compactness and finiteness.
+at $p=1$. The construction in Step~5 also applies at $p=1$, with
+$\sym{PairPhaseParameter}=\sym{PairMeanAngle}$ for each pair, and gives a
+minimizing transporter with the stated block structure.
 \end{proof}
 % Formal proof locations, under DavisKahan/FiniteDimensional/DirectRotation/:
 % SchattenRealSkewGradient.lean, SchattenRealSkewSpectrum.lean, and

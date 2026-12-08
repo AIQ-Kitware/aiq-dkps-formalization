@@ -321,10 +321,10 @@ $\sym{TrialCoordinateSpace}\to\sym{AmbientHilbertSpace}$. In finite dimensions,
 the columns of $\sym{E0}$ form an orthonormal basis of the trial subspace, and
 $\sym{R}$ measures the error in the proposed invariant-subspace relation.
 The Lean structure \texttt{IsTrialResidual} expresses the isometry, domain
-inclusion, and residual identity. For
-unbounded operators, Davis and Kahan assume a common dense domain for the
-two terms in \cref{eq:residual}. We explicitly require both terms to be defined
-on $\DKDom(\sym{TrialOperator})$.
+inclusion, and residual identity. For unbounded operators, Davis and Kahan
+assume that the two compositions in \cref{eq:residual} have the same dense
+domain \citep[Appendix to Section~6]{davis1970rotation}. This implies the domain
+inclusion above, which suffices for the estimate.
 
 Let $\sym{ExactCoordinateSpace}$ and $\sym{ComplementaryCoordinateSpace}$
 be Hilbert spaces, and let $\sym{F0}:\sym{ExactCoordinateSpace}\to \sym{AmbientHilbertSpace}$ and
@@ -466,8 +466,11 @@ theorem sinTheta_unbounded_estimate
 
 To obtain the estimate, set $\sym{X}=\like{F1}{\symglyph{F1}^*}\sym{E0}$.
 The exact spectral decomposition gives $\sym{S}=\sym{F1}\sym{X}$;
-the isometry $\sym{F1}$ preserves the ideal norm and membership. The domain
-hypotheses, self-adjointness, and exact spectral decomposition give the inclusion
+the isometry $\sym{F1}$ preserves the ideal norm and membership.
+Taking adjoints of the intertwining inclusion and using self-adjointness gives
+$\like{F1}{\symglyph{F1}^*}\sym{Acurrent}\subseteq
+\sym{Lambda1}\like{F1}{\symglyph{F1}^*}$.
+The trial domain inclusion then gives
 $\sym{X}(\DKDom(\sym{TrialOperator}))\subseteq\DKDom(\sym{Lambda1})$.
 Using the residual identity, we obtain the Sylvester relation
 \[
@@ -481,8 +484,9 @@ on $\DKDom(\sym{TrialOperator})$. The separated Sylvester estimate
 Together with $\sym{NormN}(\sym{X})=\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$,
 this proves the estimate. We represent the unbounded operators and their
 domains using linear partial maps. In the formalized Sylvester estimate,
-spectral cutoffs give bounded approximations, and convergence of
-approximation numbers passes the estimates to the unbounded operators.
+spectral cutoffs give bounded approximations. Convergence of approximation
+numbers passes each Ky Fan inequality to the limit, and Ky Fan dominance
+then gives the ideal-norm estimate.
 
 \input{counterexample.tex}
 
