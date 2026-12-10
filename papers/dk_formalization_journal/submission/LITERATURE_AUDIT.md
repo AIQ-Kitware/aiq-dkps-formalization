@@ -1,7 +1,12 @@
 # Proposition 4.4 — scholarly attribution summary
 
+**10 December 2026 search update:** see the [dated follow-up](../research/LITERATURE_SEARCH_2026-12-10.md)
+for the real Schatten matching priority search, new thesis findings, and
+query-level OpenAlex evidence. The older record below retains its historical
+scope; the follow-up does not establish first-publication priority.
+
 23 October 2026. This is the editorial summary of the source-level study in
-`../PROPOSITION_4_4_LITERATURE_MAP.md`, which gives original page locations,
+`../research/PROPOSITION_4_4_LITERATURE_MAP.md`, which gives original page locations,
 verification levels, and mathematical comparisons. The work establishes
 important antecedents, not a proof of first-publication priority.
 

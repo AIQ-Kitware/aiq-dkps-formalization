@@ -1,5 +1,10 @@
 # Supplied historical-priority review — 26 October 2026
 
+**10 December 2026 search update:** see the [dated follow-up](../papers/dk_formalization_journal/research/LITERATURE_SEARCH_2026-12-10.md)
+for the real Schatten matching priority search, new thesis findings, and
+query-level OpenAlex evidence. The older record below retains its historical
+scope; the follow-up does not establish first-publication priority.
+
 ## Provenance and scope
 
 **28 October update:** a bounded independent check now authenticates the

@@ -387,6 +387,11 @@ Avoid replacing completed concrete mathematics with an unfinished abstraction.
 
 ## Novelty and publication boundaries
 
+The [10 December 2026 search update](../papers/dk_formalization_journal/research/LITERATURE_SEARCH_2026-12-10.md) records two OpenAlex exports,
+Sherif and Poon thesis comparisons, and a renewed verification of Zhang–Qiu.
+No equivalent unrestricted real matching theorem was located; the search is
+not exhaustive. The Aubrun–Szarek printed-edition limitation remains.
+
 Read [the archived supplied review](historical-priority-review-2026-10-26.md)
 and the [novelty record](../papers/dk_formalization_journal/MATHEMATICAL_NOVELTY_REVIEW_2026-10-24.md)
 before searching again. The ambient objective, phase-improvement mechanism,

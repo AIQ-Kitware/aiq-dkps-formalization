@@ -1,5 +1,10 @@
 # Davis–Kahan Proposition 4.4: primary-source literature map and novelty audit
 
+**10 December 2026 search update:** see the [dated follow-up](../dk_formalization_journal/research/LITERATURE_SEARCH_2026-12-10.md)
+for the real Schatten matching priority search, new thesis findings, and
+query-level OpenAlex evidence. The older record below retains its historical
+scope; the follow-up does not establish first-publication priority.
+
 **Investigation:** 23 October 2026, with a second primary-source deepening pass on the same date. **Repository:** `AIQ-Kitware/aiq-dkps-formalization` (public main revision inspected: `a5c18e931d02656a3e859bbd9dd68691529fa97c`, 23 October 2026 UTC). **Target path:** `papers/dk_formalization_journal/PROPOSITION_4_4_LITERATURE_MAP.md`. **Status:** research record, not a change to the manuscript or to Lean. **Primary research question:** historical and mathematical priority for the real short-angle refutation of Davis–Kahan (1970), Proposition 4.4, and for sharp replacement bounds and exact trace-norm minima.
 
 **Formalization update (23 October 2026, snapshot `b00c5c8c35e1`):**

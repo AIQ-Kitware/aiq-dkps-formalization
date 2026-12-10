@@ -8,3 +8,6 @@ is in [`../docs/`](../docs/); the paper is [`../paper.tex`](../paper.tex).
 Older mathematical manuscript fragments are preserved separately under
 [`../inactive/`](../inactive/README.md). Supporting records here remain
 available for citations, claim audits, and future editorial work.
+
+The [10 December 2026 literature search](LITERATURE_SEARCH_2026-12-10.md) updates the
+real Schatten transport priority review and links its compact OpenAlex evidence.
