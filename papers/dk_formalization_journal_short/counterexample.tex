@@ -44,12 +44,13 @@ is the orthogonal or unitary polar factor of
 \]
 In the separable Hilbert-space setting, we formalized existence and uniqueness
 of the direct rotation under the original acuteness hypothesis
-\citep[Proposition~3.1]{davis1970rotation}, without imposing
-$\dkOperatorNorm{\sym{Psource}-\sym{Qtarget}}<1$. Davis and Kahan further claim that, for real
+\citep[Proposition~3.1]{davis1970rotation}, 
+including the limiting case where $\dkOperatorNorm{\sym{Psource}-\sym{Qtarget}}=1$.
+Davis and Kahan further claim that, for real
 subspaces with largest principal angle at most $\sym{PiConstant}/3$, the
 direct rotation minimizes $\sym{NormN}(\sym{Identity}-\sym{Wcompetitor})$
 over all orthogonal transporters for every unitarily invariant norm
-$\sym{NormN}$ \citep[Proposition~4.4]{davis1970rotation}.
+$\sym{NormN}$ \citep[Proposition~4.4]{davis1970rotation}. This claim is false.
 
 \subsection{The real four-dimensional counterexample}
 
@@ -155,7 +156,7 @@ Thus the trace-norm displacement is at least $4\sin\sym{theta}$, attained in
 \Cref{lst:prop44-refutation} formalizes \cref{thm:small-angle} for
 $0<\sym{theta}<\sym{PiConstant}/2$. The angle $\sym{theta}=\sym{PiConstant}/6$
 satisfies Davis and Kahan's restriction $\sym{theta}\leq\sym{PiConstant}/3$,
-and we use it in Lean to refute their Proposition~4.4.
+and we use it in Lean to refute their Proposition~4.4. No smaller positive angle bound restores the claim.
 % See CounterexampleImplication.lean and journal_not_proposition4_4.
 
 % Source: DavisKahan/FiniteDimensional/DirectRotation/TraceOptimality.lean,

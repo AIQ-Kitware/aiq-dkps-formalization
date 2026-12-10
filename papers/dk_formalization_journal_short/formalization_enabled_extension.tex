@@ -141,6 +141,7 @@ all-singleton cost $\sym{SingletonBaseline}=\sum_i \like{SingletonCost}{\symglyp
 \[
  \sym{MatchingEdgeWeight}=\like{SingletonCost}{\symglyph{SingletonCost}_i}+\like{SingletonCost}{\symglyph{SingletonCost}_j}-\like{PairCost}{\symglyph{PairCost}_{ij}}.
 \]
+The edge weight measures the savings from coupling two principal planes.
 Thus a matching $\sym{Matching}$ has cost
 \[
  \sym{TraceCost}(\sym{Matching})=\sym{SingletonBaseline}-

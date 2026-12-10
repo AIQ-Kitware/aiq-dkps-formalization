@@ -1,22 +1,46 @@
-% One switch: false = journal style; true = colored symbols and author--year citations.
-\newif\ifDKAuthorStyle
+% ======================================================================
+% Manuscript configuration
+% ======================================================================
 
-%\DKAuthorStylefalse
-\DKAuthorStyletrue
+\newif\ifDKAnonymous
+\newif\ifDKAuthorYearCitations
+\newif\ifDKColoredSymbols
+\newif\ifDKHovertext
 
-\ifdefined\DKUseAuthorStyle\DKAuthorStyletrue\fi
-\ifdefined\DKJournalStyle\DKAuthorStylefalse\fi
-\ifDKAuthorStyle
+% Anonymity
+\DKAnonymousfalse
+%\DKAnonymoustrue
+
+% Citation style
+\DKAuthorYearCitationsfalse
+%\DKAuthorYearCitationstrue
+
+% Mathematical symbol colors
+%\DKColoredSymbolsfalse
+\DKColoredSymbolstrue
+
+% Mathematical symbol hovertext
+%\DKHovertextfalse
+\DKHovertexttrue
+
+% ======================================================================
+% Document class
+% ======================================================================
+
+\ifDKAuthorYearCitations
   \PassOptionsToClass{sn-mathphys-ay}{sn-jnl}
 \else
   \PassOptionsToClass{sn-mathphys-num}{sn-jnl}
 \fi
-\documentclass[pdflatex]{sn-jnl} % PDF engine option; compiled with LuaLaTeX.
+
+\documentclass[pdflatex]{sn-jnl} % Compiled with LuaLaTeX.
+
 % sn-jnl's author formatting can leave the abstract in the bold math version.
 % Restore normal math; registry glyphs still select their own bold typography.
 \makeatletter
 \g@addto@macro\abstractfont{\unboldmath}
 \makeatother
+
 % PDF version used for the manuscript and its symbol annotations.
 \pdfvariable minorversion=7\relax
 
@@ -26,38 +50,54 @@
 \usepackage{float}
 \usepackage{microtype}
 \usepackage{graphicx}
-\usepackage{pgf} % Live vector figures with LaTeX symbol labels and tooltips
+\usepackage{pgf}
 \usepackage{xurl}
-\ifDKAuthorStyle
+
+\ifDKAuthorYearCitations
   \setcitestyle{authoryear,round,aysep={,}}
 \else
   \setcitestyle{numbers,square}
 \fi
+
 \hypersetup{colorlinks=true,allcolors=blue}
 \usepackage[nameinlink]{cleveref}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern} % Scalable LaTeX lettering, shared with the Manim slides
+\usepackage{lmodern}
 \usepackage{xcolor}
-% Draft controls. Set these independently for review, print, or arXiv versions.
-\newif\ifDKAnonymous
-\DKAnonymousfalse
-\ifdefined\DKAnonymousReview\DKAnonymoustrue\fi
-\newif\ifDKColoredSymbols
-\ifDKAuthorStyle\DKColoredSymbolstrue\else\DKColoredSymbolsfalse\fi
-\ifdefined\DKMonochromeMath\DKColoredSymbolsfalse\fi
+
+% ======================================================================
+% Mathematical symbol presentation
+% ======================================================================
+
 % The colors retain the Manim glossary's light-theme mathematical roles.
 \input{math_symbol_colors.tex}
-\ifDKColoredSymbols\else\DKMathColorsfalse\fi
-\ifDKAuthorStyle\else\DKSymbolTooltipsfalse\fi
+
+\ifDKColoredSymbols
+  \DKMathColorstrue
+\else
+  \DKMathColorsfalse
+\fi
+
+\ifDKHovertext
+  \DKSymbolTooltipstrue
+\else
+  \DKSymbolTooltipsfalse
+\fi
+
+% ======================================================================
+% Additional packages
+% ======================================================================
 
 \usepackage[most]{tcolorbox}
 \usepackage{listings}
 \usepackage{listingsutf8}
 \usepackage{fontspec}
+
 \IfFileExists{emoji.sty}{%
   \IfFontExistsTF{Noto Color Emoji}{\usepackage{emoji}}{}%
 }{}
-\providecommand{\emoji}[1]{\textnormal{[#1]}} % Review notes also work without an emoji font.
+
+\providecommand{\emoji}[1]{\textnormal{[#1]}}
 
 \setlength{\emergencystretch}{3em}
 \raggedbottom
@@ -141,7 +181,8 @@
 \newcommand{\ie}{i.e.\@}
 \newcommand{\eg}{e.g.\@}
 % Set to the verified immutable source revision when preparing the submission.
-\newcommand{\DKArtifactRevision}{main}
+%\newcommand{\DKArtifactRevision}{main}
+\newcommand{\DKArtifactRevision}{39fb937fde27}
 \newcommand{\DKResultCount}{29}
 \newcommand{\DKProvedCount}{28}
 \newcommand{\DKRefutedCount}{1}
@@ -193,27 +234,27 @@
 \fi
 
 \abstract{We formalize the spectral-subspace perturbation theory of Davis and
-Kahan's 1970 paper in Lean~4. Of \DKResultCount{} selected results, we prove
-\DKProvedCount{} and refute their Proposition~4.4 on full-displacement
-optimality. The development includes the sine and tangent theorems,
-direct rotations, principal-angle operators, Sylvester separation, and
-operator-ideal norms on separable real and complex Hilbert spaces, including
-unbounded self-adjoint operators.
-For every positive acute angle, we give a real four-dimensional example in
-which an orthogonal transporter attains the minimum trace-norm displacement,
-strictly below that of direct rotation. We identify the invalid singular-value
-comparison in their proof.
-For acute real or complex pairs in finite dimension, their squared-displacement
-inequality gives full-displacement minimality of direct rotation for Q-norms
-($\sym{NormN}(\sym{GenericNormOperator})^2=\sym{NormM}(\sym{GenericNormOperator}^*\sym{GenericNormOperator})$
-for a unitarily invariant norm $\sym{NormM}$), including the Frobenius norm.
-We build on Mathlib and adapt Spectra's projection-valued-measure and
-Borel-calculus constructions.
+  Kahan's 1970 paper in Lean~4.
+The development includes the sine and tangent theorems, direct rotations,
+  principal-angle operators, Sylvester separation, and operator-ideal norms on
+  separable real and complex Hilbert spaces, including unbounded self-adjoint
+  operators, as well as the finite-dimensional Courant--Fischer theorem and
+  Weyl's eigenvalue perturbation bounds.
+Of \DKResultCount{} selected results, we prove \DKProvedCount{}.
+We refute the full-displacement optimality claim of Proposition~4.4 using a
+  trace-norm counterexample derived from Davis and Kahan's own construction.
+We identify the error in their proof and recover optimality of direct rotation
+  for acute real or complex subspace pairs in finite dimension for the class of
+  Q-norms ($N(X)^2=M(X^*X)$, where $M$ is a unitarily invariant norm), which
+  includes the Frobenius norm.
+Our formalization builds on Mathlib and adapts Spectra's
+  projection-valued-measure and Borel-calculus constructions.
 Portions of our development were subsequently adapted into Tau Ceti.
-Using these foundations, we reduce minimization of Schatten $p$-norm displacement
-for $1\le p<2$ over orthogonal transporters between equal-dimensional real
-subspaces in finite dimension to maximum-weight matching on their positive
-principal angles.}
+Using these foundations, we further reduce minimization of Schatten $p$-norm
+  displacement for $1\le p<2$ over orthogonal transporters between
+  equal-dimensional real subspaces in finite dimension to maximum-weight
+  matching on their positive principal angles.
+}
 
 \keywords{Davis--Kahan theory, spectral perturbation, formal verification,
 Lean 4, direct rotation, principal angles}
@@ -228,10 +269,10 @@ Lean 4, direct rotation, principal angles}
 \noindent\begin{minipage}{\linewidth}\footnotesize
 \noindent\textbf{Acknowledgments.}
 This material is based upon work supported by the Defense Advanced Research
-Projects Agency (DARPA) under Contract No. HR001125CE017. Any opinions, findings
-and conclusions or recommendations expressed in this material are those of the
-author(s) and do not necessarily reflect the views of the Defense Advanced
-Research Projects Agency.
+Projects Agency (DARPA) under Contract No. HR001125CE017 and Award No.
+HR00112520026. Any opinions, findings and conclusions or recommendations
+expressed in this material are those of the author(s) and do not necessarily
+reflect the views of the Defense Advanced Research Projects Agency.
 \end{minipage}
 \fi
 \clearpage
@@ -522,7 +563,7 @@ The authors declare no competing interests.
 \ifDKAnonymous
 Code availability information is omitted for anonymous review.
 \else
-The Lean formalization and manuscript sources are available at
+The Lean formalization is available at
 \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/tree/\DKArtifactRevision}{\nolinkurl{https://github.com/AIQ-Kitware/aiq-dkps-formalization}},
 with \href{https://github.com/AIQ-Kitware/aiq-dkps-formalization/blob/\DKArtifactRevision/README.md\#build}{build instructions}.
 \fi
@@ -534,8 +575,8 @@ The matching result was derived using GPT-6.1 Sol and reviewed by the human
   authors.
 
 % Keep the last reference together in the numbered bibliography.
-\ifDKAuthorStyle\else
-\enlargethispage{\baselineskip}
+\ifDKAuthorYearCitations\else
+  \enlargethispage{\baselineskip}
 \fi
 \bibliography{references}
 
