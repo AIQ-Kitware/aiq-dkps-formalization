@@ -15,11 +15,57 @@ SOURCES = (
     'sn-mathphys-ay.bst', 'latexmkrc',
 )
 INPUT = re.compile(r'^\s*\\input\{([^}]+)\}\s*$', re.MULTILINE)
+# RiMS uses single-anonymous review. Force these settings in the exported
+# copy only, independently of the author's local preview configuration.
+SUBMISSION_SWITCHES = {
+    'DKAnonymous': 'false',
+    'DKAuthorYearCitations': 'false',
+    'DKColoredSymbols': 'false',
+    'DKHovertext': 'false',
+}
 
 
-def flattened_source(path):
+def submission_configuration(source):
+    """Replace exactly one active setting per independent manuscript switch."""
+    for name, value in SUBMISSION_SWITCHES.items():
+        pattern = re.compile(
+            rf'^([ \t]*)\\{name}(?:true|false)([ \t]*(?:%[^\n]*)?)$',
+            re.MULTILINE,
+        )
+        source, count = pattern.subn(
+            lambda m: m[1] + '\\' + name + value + m[2], source,
+        )
+        if count != 1:
+            raise ValueError(
+                f'paper.tex: expected exactly one active \\{name}true/false '
+                f'setting, found {count}; update the manuscript configuration'
+            )
+    # The old preset no longer exists in the independent-switch preamble.
+    if re.search(r'\\ifDKAuthorStyle\b', source):
+        raise ValueError(
+            'paper.tex: obsolete \\ifDKAuthorStyle remains; use the appropriate '
+            'independent switch (e.g. \\ifDKAuthorYearCitations for bibliography layout)'
+        )
+    return source
+
+
+def check_submission_build(stage):
+    """Reject unresolved references, incomplete bibliography, or a wrong style."""
+    build = stage / 'build'
+    log = (build / 'paper.log').read_text(errors='replace')
+    if re.search(r'There were undefined (references|citations)', log):
+        raise ValueError('Submission has unresolved LaTeX references or citations')
+    if '???' in (build / 'paper.bbl').read_text(errors='replace'):
+        raise ValueError('Submission bibliography has ??? placeholders')
+    aux = (build / 'paper.aux').read_text(errors='replace')
+    if re.findall(r'\\bibstyle\{([^}]+)\}', aux) != ['sn-mathphys-num']:
+        raise ValueError('Submission did not select sn-mathphys-num bibliography style')
+
+
+def flattened_source(path, source=None):
     """Expand the article's standalone TeX includes."""
-    source = path.read_text()
+    if source is None:
+        source = path.read_text()
     return INPUT.sub(
         lambda m: flattened_source(PAPER / Path(m[1]).with_suffix('.tex')),
         source,
@@ -31,6 +77,15 @@ def main():
     parser.add_argument('kind', choices=('overleaf', 'submission'))
     args = parser.parse_args()
     stage = PAPER / 'build' / args.kind
+    archive = PAPER / 'build' / f'dk_formalization_short_{args.kind}.zip'
+    # Never leave an earlier publisher archive looking like the result of a
+    # failed export. The working manuscript and its preview are untouched.
+    if args.kind == 'submission':
+        archive.unlink(missing_ok=True)
+        try:
+            source = submission_configuration((PAPER / 'paper.tex').read_text())
+        except ValueError as exc:
+            parser.error(str(exc))
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
@@ -38,21 +93,21 @@ def main():
         shutil.copy2(PAPER / name, stage / name)
     shutil.copy2(PAPER / 'docs/README_OVERLEAF.md', stage / 'README_OVERLEAF.md')
     if args.kind == 'submission':
-        source = flattened_source(PAPER / 'paper.tex')
-        source = re.sub(r'^\\DKAuthorStyle(?:true|false)$',
-                        lambda _: '\\DKAuthorStylefalse', source,
-                        count=1, flags=re.MULTILINE)
+        source = flattened_source(PAPER / 'paper.tex', source)
         (stage / 'paper.tex').write_text(source)
         for name in SOURCES:
             if name.endswith('.tex') and name != 'paper.tex':
                 (stage / name).unlink()
         subprocess.run(['latexmk', '-pdf', '-outdir=build', 'paper.tex'],
                        cwd=stage, check=True)
+        try:
+            check_submission_build(stage)
+        except ValueError as exc:
+            parser.error(str(exc))
         shutil.copy2(stage / 'build/paper.pdf', stage / 'paper.pdf')
     else:
         shutil.copy2(PAPER / 'build/paper.pdf', stage / 'paper.pdf')
 
-    archive = PAPER / 'build' / f'dk_formalization_short_{args.kind}.zip'
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:
         for path in sorted(stage.rglob('*')):
             if path.is_file() and 'build' not in path.relative_to(stage).parts:

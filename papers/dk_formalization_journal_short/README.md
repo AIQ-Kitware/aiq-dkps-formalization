@@ -12,17 +12,42 @@ From the repository root:
 make -C papers/dk_formalization_journal_short paper
 ```
 
-The PDF is `build/paper.pdf`. The original author-style default, semantic
-symbol registry, tooltips, and bibliography are preserved. The short article
-prints only the compact result inventory; the printed glossary and detailed
-appendices remain in the long manuscript. The short article has no figures;
-the optional counterexample figure generator is retained for possible reuse.
-Use `make overleaf` or `make submission` in this directory for export; the latter
-retains the original publisher-export convention of monochrome journal style.
+The PDF is `build/paper.pdf`. The four independent switches at the top of
+`paper.tex` control anonymity, author–year citations, semantic symbol colors,
+and hovertext. For a named working preview with numeric citations and the
+mathematical review aids enabled, use:
 
-For blind review, use `make blind-paper` and submit `build/paper-blind.pdf`.
-In that PDF, the result IDs are plain text and identifying artifact links are
-omitted. `make submission` prepares the regular publisher source bundle.
+```latex
+\DKAnonymousfalse
+\DKAuthorYearCitationsfalse
+\DKColoredSymbolstrue
+\DKHovertexttrue
+```
+
+The short article prints only the compact result inventory; the printed glossary
+and detailed appendices remain in the long manuscript. The short article has
+no figures; the optional counterexample figure generator is retained.
+
+Run `make overleaf` for a modular editable project with the current preview
+settings. For Research in the Mathematical Sciences, which uses
+[single-anonymous review](https://link.springer.com/journal/40687/ethics-and-disclosures),
+run `make submission`. It enforces the following settings **in the generated
+copy only**, regardless of the working preview:
+
+```latex
+\DKAnonymousfalse
+\DKAuthorYearCitationsfalse
+\DKColoredSymbolsfalse
+\DKHovertextfalse
+```
+
+The flattened source and freshly built PDF are packaged in
+`build/dk_formalization_short_submission.zip`. The source `paper.tex` and
+`build/paper.pdf` are not modified. Standard blue hyperlinks and Lean syntax
+highlighting are retained. The exporter fails if any switch is missing or
+ambiguous or the bibliography/reference checks fail. For a different venue
+requiring double-anonymous review, set `\DKAnonymoustrue` in the working copy
+and build it with `make paper`; the RiMS submission export is deliberately named.
 
 ## Final submission artifact
 

@@ -251,10 +251,12 @@ can remain literal LaTeX. Check mathematical meaning before changing a glyph.
   $\mathcal W$ for feasible transporters, and $\mathcal G_\delta$ for separation.
   Preserve the established singular-value, singleton/paired cost, and edge
   weight notation. Do not conflate Lean binder letters with paper symbols.
-- Preserve colors and tooltips for author mode. Both modes share the mathematical
-  typography and standard blue citation, cross-reference, and URL hyperlinks.
-  The Springer submission mode (`\DKAuthorStylefalse`) disables semantic symbol
-  colors and hover annotations and uses numbered citations. The manuscript must
+- Preserve independently selectable colors and tooltips for the working preview.
+  All configurations share the mathematical typography and standard blue citation,
+  cross-reference, and URL hyperlinks. `make submission` forces named authors,
+  numbered citations, monochrome semantic symbols and no hover annotations in
+  the generated RiMS copy (`\DKAnonymousfalse`, `\DKAuthorYearCitationsfalse`,
+  `\DKColoredSymbolsfalse`, `\DKHovertextfalse`). The manuscript must
   be readable in monochrome; color is not the sole carrier of meaning. Lean
   highlighting may remain. The short version omits the printed glossary.
 - Keep the abstract's normal math font state (`\unboldmath` in the existing
@@ -293,7 +295,7 @@ companion proofs, evidence, and formal sources unless the task explicitly
 includes them.
 
 For changed TeX, build from `papers/dk_formalization_journal_short/` using
-`make paper`. Check both author and submission styles after typographic or
+`make paper`. Check both working-preview and submission configurations after typographic or
 structural changes. Inspect logs and rendered pages for unresolved references,
 font warnings, overfull boxes, bad page breaks, and math font-state leakage.
 Check that the Lean signatures, equation labels, and semantic registry have not

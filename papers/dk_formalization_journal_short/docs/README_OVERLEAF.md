@@ -5,10 +5,13 @@ Upload `dk_formalization_short_overleaf.zip` as a new project. Set the compiler 
 The upload uses `latexmkrc` and leaves output paths under Overleaf's control;
 the repository's local `.latexmkrc` is not included.
 
-At the top of `paper.tex`, set `\DKAuthorStyletrue` for colored mathematical
-symbols, hover reminders, and author–year citations. Set `\DKAuthorStylefalse`
-for the journal's numbered citations and monochrome symbols. Both use the
-supplied Springer Nature class. Anonymous review remains a separate switch.
+At the top of `paper.tex`, select the four independent settings:
+`\DKAnonymous`, `\DKAuthorYearCitations`, `\DKColoredSymbols`, and
+`\DKHovertext`, each with a `true` or `false` suffix. For a named working
+preview with numeric citations, colored symbols and hover reminders, set
+`\DKAnonymousfalse`, `\DKAuthorYearCitationsfalse`, `\DKColoredSymbolstrue`,
+and `\DKHovertexttrue`. Both citation styles use the supplied Springer Nature
+class.
 
 The repository is the primary source. The Overleaf project uses the same
 filenames as `papers/dk_formalization_journal_short/`; there is
@@ -26,7 +29,10 @@ outstanding collaborator changes first. Overleaf is a review/editing copy;
 these steps do not set up automatic two-way synchronization.
 
 `make submission` produces a separate publisher archive with a generated,
-single-file `paper.tex`, its compiled PDF, and bibliography/styles. The publisher copy uses journal style.
+single-file `paper.tex`, its compiled PDF, and bibliography/styles. The RiMS
+publisher copy is named, uses numbered citations, and disables semantic symbol
+colors and hovertext, regardless of the working settings. The exporter changes
+only the staged copy, not the working manuscript.
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 
