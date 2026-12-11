@@ -26,6 +26,7 @@ SUBMISSION_SWITCHES = {
 }
 
 ARXIV_SWITCHES = {**SUBMISSION_SWITCHES, 'DKColoredSymbols': 'true'}
+ARXIV_HOVER_SWITCHES = {**ARXIV_SWITCHES, 'DKHovertext': 'true'}
 
 
 def submission_configuration(source, switches=SUBMISSION_SWITCHES):
@@ -81,7 +82,7 @@ def flattened_source(path, source=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=('overleaf', 'submission', 'arxiv'))
+    parser.add_argument('kind', choices=('overleaf', 'submission', 'arxiv', 'arxiv-hover'))
     args = parser.parse_args()
     stage = PAPER / 'build' / args.kind
     archive = PAPER / 'build' / f'dk_formalization_short_{args.kind}.zip'
@@ -90,7 +91,11 @@ def main():
     publication = args.kind != 'overleaf'
     if publication:
         try:
-            switches = ARXIV_SWITCHES if args.kind == 'arxiv' else SUBMISSION_SWITCHES
+            switches = {
+                'submission': SUBMISSION_SWITCHES,
+                'arxiv': ARXIV_SWITCHES,
+                'arxiv-hover': ARXIV_HOVER_SWITCHES,
+            }[args.kind]
             source = submission_configuration((PAPER / 'paper.tex').read_text(), switches)
         except ValueError as exc:
             parser.error(str(exc))

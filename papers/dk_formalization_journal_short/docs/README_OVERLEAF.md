@@ -37,6 +37,9 @@ so the publisher does not need a custom compiler configuration.
 `make arxiv` builds with pdfLaTeX, using the same publication settings except
 that semantic math colors are enabled. Hovertext remains disabled. It packages
 the source and generated bibliography, without the preview PDF.
+`make arxiv-hover` is an opt-in variant enabling native PDF tooltips, with a
+separate archive and preview. Verify remote compilation and viewer support
+before using that variant for the preprint.
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 

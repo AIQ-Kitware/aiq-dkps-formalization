@@ -56,13 +56,22 @@ the bibliography and styles, and the freshly generated `paper.bbl`. The archive
 contains source files only; its compiled preview is
 `build/arxiv/build/paper.pdf`.
 
+For an optional preprint with native PDF symbol tooltips, run
+`make arxiv-hover`. This enables hovertext in addition to semantic colors and
+writes `build/dk_formalization_short_arxiv-hover.zip` and a local preview at
+`build/arxiv-hover/build/paper.pdf`. The widgets use native PDF form fields
+with no JavaScript. This is a separate opt-in target: the default `make arxiv`
+remains the fallback without widgets. Verify that the arXiv-generated PDF
+retains the fields and that the intended PDF viewer displays their tooltips.
+Minor math spacing and line-break differences are possible with hovertext.
+
 Neither publication export changes the source `paper.tex` or `build/paper.pdf`.
 Standard blue hyperlinks and Lean syntax highlighting are retained. The
 exporter fails if any switch is missing or ambiguous, the build uses the
 wrong engine or has missing glyphs, or the bibliography/reference checks fail.
 The default LuaLaTeX working build retains the optional hover reminders and
-emoji author comments; pdfLaTeX disables native LuaLaTeX hover annotations
-with a warning if they are requested. For a different venue
+emoji author comments; pdfLaTeX also supports native hover annotations.
+Other engines disable hovertext with a warning if it is requested. For a different venue
 requiring double-anonymous review, set `\DKAnonymoustrue` in the working copy
 and build it with `make paper`; the RiMS submission export is deliberately named.
 

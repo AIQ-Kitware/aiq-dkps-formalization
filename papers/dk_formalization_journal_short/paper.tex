@@ -84,12 +84,14 @@
 \fi
 
 \ifDKHovertext
-  \ifLuaTeX
+  \ifPDFTeX
+    \DKSymbolTooltipstrue
+  \else\ifLuaTeX
     \DKSymbolTooltipstrue
   \else
     \DKSymbolTooltipsfalse
-    \PackageWarningNoLine{DK}{Symbol hovertext requires LuaLaTeX; disabled for this build}%
-  \fi
+    \PackageWarningNoLine{DK}{Symbol hovertext requires pdfLaTeX or LuaLaTeX; disabled for this build}%
+  \fi\fi
 \else
   \DKSymbolTooltipsfalse
 \fi
@@ -102,7 +104,7 @@
 \usepackage{listings}
 \usepackage{listingsutf8}
 % The publication listings use TeX symbol replacements, not system fonts.
-% Only the optional LuaLaTeX review annotations need fontspec and emoji.
+% Only optional LuaLaTeX emoji author comments need fontspec and emoji.
 \ifLuaTeX
   \usepackage{fontspec}
   \IfFileExists{emoji.sty}{%
