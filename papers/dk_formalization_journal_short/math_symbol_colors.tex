@@ -292,8 +292,8 @@
   {Acurrent}{\widehat{\bm{A}}}{current}{glossary}{Operator under study; in the perturbation setting, the reference operator plus its perturbation.}{self-adjoint-operator}
 \dkDeclareSymbol[Additive self-adjoint perturbation H = Ahat - A. A bound on its norm can control the residual of an eigenspace of one operator relative to the other.]
   {H}{\bm{H}}{perturb}{glossary}{Additive self-adjoint perturbation of the reference operator.}{self-adjoint-operator}
-\dkDeclareSymbol{H0}{\bm{H}_0}{perturb}{local}{Wanted diagonal block of the perturbation.}{self-adjoint-operator}
-\dkDeclareSymbol{H1}{\bm{H}_1}{perturb}{local}{Unwanted diagonal block of the perturbation.}{self-adjoint-operator}
+\dkDeclareSymbol[Diagonal block H_0 of the perturbation on the reference source subspace.]{H0}{\bm{H}_0}{perturb}{local}{Wanted diagonal block of the perturbation.}{self-adjoint-operator}
+\dkDeclareSymbol[Diagonal block H_1 of the perturbation on the reference source complement.]{H1}{\bm{H}_1}{perturb}{local}{Unwanted diagonal block of the perturbation.}{self-adjoint-operator}
 \dkDeclareSymbol{B}{\bm{B}}{perturb}{local}{Off-diagonal perturbation or coupling block.}{linear-operator}
 \dkDeclareSymbol{b}{b}{perturb}{local}{Scalar perturbation or coupling coefficient.}{scalar}
 % Trial/source family: subspace, frame, compressed operator, projector, vector.
@@ -301,10 +301,10 @@
 \dkDeclareSymbol{V}{V}{trial}{local}{Trial subspace in the local geometric notation.}{linear-subspace}% Manim's V remains trial in local slide notation.
 \dkDeclareSymbol[Source subspace U to be carried onto the target V by an orthogonal or unitary map W. In the transport sections P projects onto U and Q onto V. The matching theorem also names the source subspace K.]
   {Usource}{U}{trial}{glossary}{Source subspace to be transported onto the target subspace.}{linear-subspace}
-\dkDeclareSymbol[Trial frame E_0: an isometric embedding from the trial-coordinate Hilbert space (calligraphic F) into the ambient Hilbert space (calligraphic H). Its range is the trial subspace; E_0* returns trial coordinates and E_0* E_0 is the identity on the trial space.]
-  {E0}{\bm{E}_0}{trialframe}{glossary}{Isometric embedding of the trial subspace; its adjoint returns trial coordinates.}{isometric-embedding}
-\dkDeclareSymbol[Self-adjoint general trial operator A_trial acting on the trial-coordinate Hilbert space (calligraphic F). The residual compares Ahat E_0 with E_0 A_trial. Rayleigh--Ritz chooses the compression E_0* Ahat E_0 when defined; other trial operators are allowed. It need not equal the reference block A_0.]
-  {TrialOperator}{\bm{A}_{\mathrm{trial}}}{trialspectrum}{glossary}{Self-adjoint operator on trial coordinates; its eigenvalues are the trial spectral values.}{self-adjoint-operator}
+\dkDeclareSymbol[Trial-coordinate map E_0 from the trial Hilbert space (calligraphic F) into the ambient Hilbert space (calligraphic H). Its range is the trial subspace. In the sine-theta theorem it is isometric, so E_0* E_0 = I and its adjoint returns trial coordinates on its range. The generalized sine bounds in Appendix A allow E_0* E_0 >= epsilon squared times the identity.]
+  {E0}{\bm{E}_0}{trialframe}{glossary}{Trial-coordinate map, isometric except where a lower frame bound is specified.}{linear-operator}
+\dkDeclareSymbol[Self-adjoint trial operator A_trial acting on the trial-coordinate Hilbert space (calligraphic F). The residual compares Ahat E_0 with E_0 A_trial. For isometric Rayleigh--Ritz data, A_trial is the compression E_0* Ahat E_0 on its stated domain. General trial operators need not equal this compression or the reference block A_0.]
+  {TrialOperator}{\bm{A}_{\mathrm{trial}}}{trialspectrum}{glossary}{Self-adjoint operator on trial coordinates; its spectrum gives the trial spectral values.}{self-adjoint-operator}
 \dkDeclareSymbol[Trial vector: a proposed approximate eigenvector. In the rank-one geometry v has unit length and E_0(x) = x v. Its residual for trial scalar rho is r = Ahat v - rho v.]
   {v}{\bm{v}}{trialvector}{local}{Trial vector or vector in the trial subspace.}{vector}
 \dkDeclareSymbol[Scalar trial operator in rank one, A_trial(x) = rho x. Figure 1 uses the Rayleigh value rho = <v, Ahat v> for a unit vector v; then rho v is the projection of Ahat v onto the trial line and the residual is orthogonal to v.]
@@ -312,7 +312,7 @@
 \dkDeclareSymbol[Approximate eigenvalue assigned to a trial vector v. For the local operator A, its residual is A v - mu v. For unit v, the Rayleigh--Ritz choice is mu = <A v, v>.]
   {mu}{\mu}{trialspectrum}{local}{Trial spectral value.}{scalar}
 \dkDeclareSymbol{a0}{a_0}{trialspectrum}{local}{Wanted trial eigenvalue or trial spectral value.}{scalar}
-\dkDeclareSymbol[Ambient orthogonal or unitary transporter W with W(U) = V, equivalently W P W* = Q. Its full displacement is I - W on the whole ambient space. The real matching theorem gives the minimum Schatten p-norm of I - W over the orthogonal transporters for 1 <= p < 2.]
+\dkDeclareSymbol[Ambient orthogonal or unitary transporter W carrying the source onto the target: W(U) = V in Section 3 and W(K) = L in Section 4. Equivalently it conjugates the source projection to the target projection. Its full displacement is I - W on the whole ambient space. The real matching theorem minimizes its Schatten p-norm for 1 <= p < 2.]
   {Wcompetitor}{\bm{W}}{trialcompetitor}{glossary}{Orthogonal or unitary competitor carrying the source subspace onto the target.}{unitary-operator}
 \dkDeclareSymbol[Orthogonal projection P onto the source subspace U in the transport problem; P = P* = P squared. A feasible orthogonal or unitary W satisfies W P W* = Q. Restricted displacement (I - W)P tests only source vectors.]
   {Psource}{\bm{P}}{trialprojection}{glossary}{Orthogonal projection onto the source subspace in the transport problem.}{orthogonal-projection}
@@ -333,7 +333,7 @@
 % Exact/wanted family: the target subspace, its frame, projection and rotation.
 \dkDeclareSymbol[Target subspace V in the transport problem: feasible maps satisfy W(U) = V, or equivalently W P W* = Q. The matching theorem also names this subspace L.]
   {Vtarget}{V}{wanted}{glossary}{Target subspace in the transport problem.}{linear-subspace}
-\dkDeclareSymbol[Exact wanted frame F_0: isometric embedding from the wanted exact-coordinate Hilbert space into the ambient Hilbert space. F_0* returns exact coordinates and P_ex = F_0 F_0* projects onto its range. In Figure 1 F_0(h) = (h,0).]
+\dkDeclareSymbol[Exact frame F_0: isometric embedding from the exact-coordinate Hilbert space (calligraphic F_ex) into the ambient Hilbert space. F_0* returns exact coordinates and P_ex = F_0 F_0* projects onto its range.]
   {F0}{\bm{F}_0}{wantedframe}{glossary}{Isometric coordinates for the desired exact spectral subspace; star denotes the adjoint.}{isometric-embedding}
 \dkDeclareSymbol[Self-adjoint operator block on coordinates for the desired exact spectral subspace. Its spectrum consists of the wanted exact spectral values; in the corresponding decomposition Ahat F_0 = F_0 Lambda_0 on the operator domain.]
   {Lambda0}{\bm{\Lambda}_0}{wantedspectrum}{local}{Self-adjoint block on the desired exact spectral subspace.}{self-adjoint-operator}
@@ -349,7 +349,7 @@
 \dkDeclareSymbol[Orthogonal projection Q onto the target subspace V in the transport problem. A feasible orthogonal or unitary W satisfies W P W* = Q, where P projects onto the source U.]
   {Qtarget}{\bm{Q}}{wantedprojection}{glossary}{Orthogonal projection onto the target subspace in the transport problem.}{orthogonal-projection}
 \dkDeclareSymbol{ProjTarget}{\bm{P}_V}{wantedprojection}{local}{Orthogonal projection onto the target subspace in the transport problem.}{orthogonal-projection}
-\dkDeclareSymbol[Canonical direct rotation D from the source U to the target V for an acute pair. It is the unitary polar factor of T = QP + (I - Q)(I - P), and acts by the principal angle on each principal plane. R is reserved for the trial residual.]
+\dkDeclareSymbol[Canonical direct rotation D from the source U to the target V for an acute pair. It is the unitary polar factor of T = QP + (I - Q)(I - P), and acts by the principal angle on each principal plane.]
   {Rrotation}{\bm{D}}{wantedrotation}{glossary}{Canonical direct rotation carrying the source subspace onto the target.}{unitary-operator}
 \dkDeclareSymbol[Direct rotation D between the ranges of orthogonal projections P and Q, including the nonacute case. Relative to range(P) and kernel(P), its diagonal blocks are positive and its off-diagonal blocks are opposite adjoints. It exists when the two crossed defect spaces have equal dimension, and is unique when both defects vanish.]
   {SourceDirectRotation}{\bm{D}}{wantedrotation}{local}{Direct rotation, including the nonacute case in the source-result table.}{unitary-operator}
@@ -363,7 +363,7 @@
 \dkDeclareSymbol{Uperp}{U^{\perp}}{unwanted}{local}{Orthogonal complement of the desired exact subspace in the local notation.}{linear-subspace}
 \dkDeclareSymbol[Exact complementary frame F_1: isometric embedding from the complementary-coordinate Hilbert space into the ambient Hilbert space, onto the orthogonal complement of range(F_0). F_1* returns unwanted coordinates and F_1 F_1* = I - P_ex.]
   {F1}{\bm{F}_1}{unwantedframe}{glossary}{Isometric coordinates for the exact complementary subspace; star denotes the adjoint.}{isometric-embedding}
-\dkDeclareSymbol[Self-adjoint unwanted block Lambda_1 on the complementary-coordinate Hilbert space. It satisfies Ahat F_1 = F_1 Lambda_1 on its domain. Its spectrum is separated from that of A_trial by the specified positive delta.]
+\dkDeclareSymbol[Self-adjoint complementary spectral block Lambda_1 on the exact complementary-coordinate Hilbert space (calligraphic G). It satisfies Ahat F_1 = F_1 Lambda_1 on its domain. In the sine-theta estimate, the gap hypothesis separates its spectrum from that of A_trial.]
   {Lambda1}{\bm{\Lambda}_1}{unwantedspectrum}{glossary}{Self-adjoint operator on exact complementary coordinates: the unwanted spectral block.}{self-adjoint-operator}
 % Spectral measure and set (distinct from the ambient space H-calligraphic and sine block S).
 \dkDeclareSymbol[Projection-valued spectral measure E associated with a self-adjoint operator A: A = integral lambda dE(lambda). For a Borel set S, E(S) is the orthogonal projection onto the corresponding spectral subspace.]
@@ -386,11 +386,11 @@
 \dkDeclareSymbol{E1}{\bm{E}_1}{unwantedframe}{local}{Isometric coordinates for the complementary trial subspace.}{isometric-embedding}
 \dkDeclareSymbol{Vperp}{V^{\perp}}{unwanted}{local}{Orthogonal complement of the trial subspace in the local notation.}{linear-subspace}
 % Angle and error geometry, including distinct rectangular and positive maps.
-\dkDeclareSymbol[Individual principal angle, between 0 and pi/2. For orthonormal subspace frames X and Y, the singular values of X* Y are the principal cosines. In Figure 1, theta is the angle between the unit trial vector v and the exact wanted line.]
+\dkDeclareSymbol[Individual principal angle, between 0 and pi/2. For orthonormal subspace frames X and Y, the singular values of X* Y are the principal cosines. Positive angles are counted with multiplicity in the matching theorem.]
   {theta}{\theta}{sine}{glossary}{Principal angle between the subspaces under comparison.}{angle}
 \dkDeclareSymbol[Full positive angle operator Theta = diag(Theta_0, Theta_1) for the source/target decompositions. Theta_0 compares the source with the target; Theta_1 compares their orthogonal complements. Its operator norm is the largest spectral angle. For positive c, the conditions Theta <= c and Theta < c mean operator norm at most c and strictly below c, respectively.]
   {Theta}{\bm{\Theta}}{angleoperator}{glossary}{Full angle operator, the diagonal sum of the source and complementary angle blocks.}{angle-operator}
-\dkDeclareSymbol[Directed principal-angle operator Theta_0 on source or trial coordinates. For a trial frame E_0 and exact wanted projection P_ex, cos(Theta_0) = sqrt(E_0* P_ex E_0), and sin(Theta_0) = sqrt(I_F - E_0* P_ex E_0). In the two-projection geometry it comes from the positive cosine compression P Q P restricted to range(P).]
+\dkDeclareSymbol[Directed principal-angle operator Theta_0 on source or trial coordinates. For an isometric trial frame E_0 and exact projection P_ex, cos(Theta_0) = sqrt(E_0* P_ex E_0), and sin(Theta_0) = sqrt(I - E_0* P_ex E_0). In the two-projection geometry it is defined by the positive cosine compression on range(P). When E_0 is only bounded below, use an isometric frame of its range for the angle geometry.]
   {Theta0}{\bm{\Theta}_0}{angleoperator}{glossary}{Directed principal-angle operator acting on source or trial coordinates.}{angle-operator}
 \dkDeclareSymbol[Complementary directed angle operator Theta_1, obtained from the projections I-P and I-Q by the same cosine-compression construction as Theta_0. It acts on the source complement, or its isometric coordinates. The full angle operator is diag(Theta_0, Theta_1).]
   {Theta1}{\bm{\Theta}_1}{angleoperator}{glossary}{Directed angle operator comparing the orthogonal complements.}{angle-operator}
@@ -403,8 +403,8 @@
   {ComplementCosineBlock}{\bm{C}_1}{anglecos}{local}{Cosine of the complementary angle block in the spectral-repulsion inequality.}{self-adjoint-operator}
 \dkDeclareSymbol[Scalar sine of a principal angle. For a unit principal trial vector v and exact wanted projection P_ex, sin(theta) = ||(I - P_ex)v||. In Figure 1 it is the length of the pink leg S(1).]
   {sintheta}{\sin\theta}{sine}{local}{Sine of an individual principal angle: the length of the complementary component of a unit principal trial vector.}{scalar}
-\dkDeclareSymbol[Positive sine operator sin(Theta_0) on the trial-coordinate Hilbert space (calligraphic F). It equals |S| for S = (I - P_ex)E_0, whose source is the trial-coordinate space and target is the ambient Hilbert space.]
-  {sinTheta0}{\sin\symglyph{Theta0}}{sineoperator}{glossary}{Positive sine operator on trial coordinates; the modulus of the rectangular complementary error.}{angle-operator}
+\dkDeclareSymbol[Positive sine operator sin(Theta_0) on source or trial coordinates. For an isometric E_0 in Section 2, it equals |S| for S = (I - P_ex) E_0. In the generalized lower-frame bounds the directed sine is the subspace angle operator, not the modulus of an arbitrary nonisometric trial map.]
+  {sinTheta0}{\sin\symglyph{Theta0}}{sineoperator}{glossary}{Positive directed sine operator; the modulus of the complementary error for an isometric trial frame.}{angle-operator}
 \dkDeclareSymbol[Rectangular complementary error S = (I - P_ex) E_0 from the trial-coordinate Hilbert space (calligraphic F) into the ambient Hilbert space (calligraphic H). Its modulus |S| = sqrt(S* S) equals the positive sine operator sin(Theta_0).]
   {S}{\bm{S}}{sineblock}{glossary}{Rectangular complementary error: the trial frame projected onto the unwanted exact subspace.}{linear-operator}
 \dkDeclareSymbol[Solution X to the Sylvester equation B X - X C = Y. For the sine bound, X = F_1* E_0 maps trial coordinates to complementary exact coordinates and satisfies Lambda_1 X - X A_trial = F_1* R on domain(A_trial). Its nonzero singular values then agree with those of S.]
@@ -423,23 +423,23 @@
 % Residual/error-displacement family.
 \dkDeclareSymbol[Residual vector r = Ahat v - rho v = R(1) for the rank-one frame E_0(x) = x v. Figure 1 draws it from rho v to Ahat v. For unit v and the Rayleigh value rho = <v, Ahat v>, <v, r> = 0; a general trial scalar need not give orthogonality.]
   {r}{\bm{r}}{residvector}{local}{Residual vector of an approximate eigenpair.}{vector}
-\dkDeclareSymbol[Bounded residual R from trial coordinates (calligraphic F) to the ambient Hilbert space (calligraphic H), agreeing with Ahat E_0 - E_0 A_trial on domain(A_trial). The domain condition requires E_0(domain(A_trial)) in domain(Ahat). R = 0 means the frame intertwines these operators.]
+\dkDeclareSymbol[Bounded residual R from trial coordinates to the ambient Hilbert space, agreeing with Ahat E_0 - E_0 A_trial on domain(A_trial). The domain condition requires E_0(domain(A_trial)) in domain(Ahat). R = 0 means the map intertwines these operators on the trial domain. In the reference-source bounds the residual extends (Ahat - A) E_0 from the common domain.]
   {R}{\bm{R}}{resid}{glossary}{Bounded residual of the trial eigenproblem, agreeing with the operator difference on the trial domain.}{linear-operator}
 \dkDeclareSymbol[Full displacement Delta_W = I - W on the ambient space. In the failed Ky Fan comparison W = W_(pi/4); Delta_W has singular values sqrt(2), sqrt(2), 0, 0. Multiplying by a principal-plane projection restricts its input to that plane.]
   {Kdisplacement}{\bm{\Delta}_{\symglyph{Wcompetitor}}}{displacement}{glossary}{Full displacement of a transporter from the identity.}{operator-valued-function}
 \dkDeclareSymbol[Squared full displacement Dcal(W) = (I-W)* (I-W), a positive operator. Proposition 4.3 compares its unitarily invariant norm for a direct rotation D with that for every feasible transporter W.]
   {SquaredDisplacement}{\bm{\mathcal{D}}}{displacement}{local}{Squared full displacement as a function of the transporter.}{operator-valued-function}
 % Matching proof: the gradient and its spectral level are not a space or gap.
-\dkDeclareSymbol[Skew-symmetric spectral gradient G of Phi_p. It commutes with W and represents first variations by d/dt Phi_p(W exp(tB)) at t = 0 equal to -tr(G B) for skew-symmetric B. Feasible stationarity gives J_src G J_src = -G.]
+\dkDeclareSymbol[Skew-symmetric spectral gradient G of Phi_p, commuting with W. On a rotation plane of angle t, G = f_p prime(t) J_0; it vanishes on the +1 and -1 eigenspaces. The first variation along W exp(tB) is -tr(G B) at t = 0. At a minimizer P_K G = G(I - P_K). Both P_K and W commute with -G squared = G transpose G; its positive eigenspaces support the complex structures G/g.]
   {SpectralGradient}{\bm{G}}{displacement}{local}{Skew-symmetric spectral gradient of the displacement power sum in the matching proof.}{linear-operator}
 \dkDeclareSymbol[Positive square root g of an eigenvalue of the negative squared gradient -G squared. On the corresponding eigenspace, G/g squares to -I and gives the complex structure used in the matching proof.]
   {GradientLevel}{g}{displacement}{local}{Positive square root of an eigenvalue of the negative squared gradient.}{scalar}
-\dkDeclareSymbol[Complex structure I_g = G/g on the positive gradient-level space V_g. It is a real isometry with square -I. Multiplication by a+ib means a times identity plus b times I_g; source reflection J_src reverses I_g and acts as conjugation.]
+\dkDeclareSymbol[Complex structure I_g = G/g on the positive gradient-level space V_g. It is a real isometry with square -I and satisfies P_K I_g = I_g(I - P_K). It exchanges the source and complementary directions in V_g. On a block F + I_g F, the map x + i y to x + I_g y identifies it with multiplication by i.]
   {GradientComplexStructure}{\bm{\mathcal{I}}_{\symglyph{GradientLevel}}}{displacement}{local}{Complex multiplication constructed from a positive gradient level.}{linear-operator}
-\dkDeclareSymbol[Real skew-symmetric matrix B, with B transpose = -B, giving the orthogonal variation W exp(tB). If B commutes with the source projection P, this curve preserves the constraint W(U) = V.]
+\dkDeclareSymbol[Real skew-symmetric matrix B, with B transpose = -B, giving the orthogonal variation W exp(tB). If B commutes with the source projection P_K, this curve preserves the constraint W(K) = L.]
   {SkewDirection}{\bm{B}}{ambient}{local}{Skew-symmetric direction for a first variation of an orthogonal transporter.}{linear-operator}
 % Spectral separation family: gap and original gap are NOT identical.
-\dkDeclareSymbol[Positive spectral separation in the stated configuration. In the sine theorem it separates the trial operator from the exact complementary block; Theorem 8.1 uses it for the ordered reference gap, and Theorem 8.2 for the perturbed central-band separation. Figure 1 uses delta = abs(rho - 0.7).]
+\dkDeclareSymbol[Positive spectral separation in the stated configuration. In the sine theorem it separates the trial operator from the exact complementary block; Theorem 8.1 uses it for the ordered reference gap, and Theorem 8.2 for the perturbed central-band separation. In the Sylvester bounds it is the positive separation constant.]
   {delta}{\delta}{gap}{glossary}{Positive spectral separation in the stated gap configuration.}{scalar}
 \dkDeclareSymbol{g}{g}{gaporiginal}{local}{Original spectral gap of the reference operator; distinct from the certified sine-theta separation.}{scalar}
 \dkDeclareSymbol{Delta}{\Delta}{gapstat}{local}{Population or statistical spectral gap.}{scalar}
@@ -488,8 +488,8 @@
   {MatchingPhaseCost}{f_p}{norm}{local}{Displacement power cost for one scalar phase.}{scalar-cost}
 \dkDeclareSymbol[Singleton power cost a_i(p) = min(2 f_p(theta_i),2^p); rotation and reflection choices for one plane. At p=1, it agrees with the trace cost c_i.]
   {SingletonPowerCost}{a}{norm}{local}{Minimum displacement power cost for one angle.}{scalar-cost}
-\dkDeclareSymbol[Pair power cost b_ij(p), the minimum over the paired phase interval. It bounds the cost of a stationary two-angle block below and is attained by the complex two-by-two construction. At p=1 it equals c_ij.]
-  {PairPowerCost}{b}{norm}{local}{Positive-determinant displacement power cost for a pair of angles.}{scalar-cost}
+\dkDeclareSymbol[Pair power cost b_ij(p) = min of 2(f_p(h+tau) + f_p(h-tau)) for tau between d and h. It lower-bounds the displacement power cost of the two-angle blocks in Step 4 and is attained by the complex two-by-two construction in Step 5. At p=1 it equals c_ij.]
+  {PairPowerCost}{b}{norm}{local}{Paired phase-minimum displacement power cost.}{scalar-cost}
 \dkDeclareSymbol[Matching M on the general graph of positive principal-angle labels. Every label belongs to at most one edge; unmatched labels use singleton transporters. The optimization is maximum-weight matching with weights w_ij = c_i + c_j - c_ij. The empty matching is allowed.]
   {Matching}{M}{normaux}{glossary}{Matching of positive principal-angle labels: each label is used in at most one pair.}{matching}
 \dkDeclareSymbol[Displacement power sum Phi_p(W) = sum_j sigma_j(I-W)^p. The proof minimizes it for 1<p<2 and then lets p decrease to 1, yielding the trace norm of I-W.]
@@ -670,7 +670,7 @@
 \dkDeclareSymbol[Projection Omega_t from a net or sequence that converges strongly to the identity in the singular-value approximation lemma.]{StrongApproxProjection}{\bm{\Omega}_t}{plain}{local}{Orthogonal projection converging strongly to the identity.}{orthogonal-projection}
 \dkDeclareSymbol[First orthogonal projection Omega used in the two-block pinching inequality for a unitarily invariant norm.]{PinchingProjectionOne}{\bm{\Omega}}{plain}{local}{First projection in the pinching inequality.}{orthogonal-projection}
 \dkDeclareSymbol[Second orthogonal projection Upsilon used in the two-block pinching inequality for a unitarily invariant norm.]{PinchingProjectionTwo}{\bm{\Upsilon}}{plain}{local}{Second projection in the pinching inequality.}{orthogonal-projection}
-\dkDeclareSymbol[Finite-rank projection Gamma used to retain the image of a chosen finite-rank compression K Psi.]{CompressionProjectionImage}{\bm{\Gamma}}{plain}{local}{Range projection in the finite-rank compression lemma.}{orthogonal-projection}
+\dkDeclareSymbol[Finite-rank projection Gamma retaining the range of T Psi, so T Psi = Gamma T Psi in the finite-rank near-maximizer estimate (DK-6.3-lem).]{CompressionProjectionImage}{\bm{\Gamma}}{plain}{local}{Range projection in the finite-rank compression lemma.}{orthogonal-projection}
 \dkDeclareSymbol[Finite-rank projection Psi used to select input vectors in a nearly maximizing singular-value compression.]{CompressionProjectionInput}{\bm{\Psi}}{plain}{local}{Domain projection in the finite-rank compression lemma.}{orthogonal-projection}
 \dkDeclareSymbol[Small positive tolerance eta in the finite-rank compression approximation estimate.]{CompressionTolerance}{\eta}{plain}{local}{Tolerance controlling the off-diagonal compression norm.}{scalar}
 
