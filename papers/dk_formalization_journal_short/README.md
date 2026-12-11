@@ -49,21 +49,20 @@ manuscript, `references.bib`, `sn-jnl.cls`, and `sn-mathphys-num.bst` from that
 folder as LaTeX supporting files, and `paper.pdf` for reference. No `latexmkrc`
 is needed by the submission system.
 
-Run `make arxiv` to produce `build/dk_formalization_short_arxiv.zip` with the
-same publication settings except that semantic math colors are enabled.
-Hovertext remains disabled. It includes pdfLaTeX-compatible flattened source,
-the bibliography and styles, and the freshly generated `paper.bbl`. The archive
-contains source files only; its compiled preview is
-`build/arxiv/build/paper.pdf`.
+Run `make arxiv` to build the named, numbered preprint with semantic math
+colors and native PDF symbol tooltips enabled. It uses pdfLaTeX and writes:
 
-For an optional preprint with native PDF symbol tooltips, run
-`make arxiv-hover`. This enables hovertext in addition to semantic colors and
-writes `build/dk_formalization_short_arxiv-hover.zip` and a local preview at
-`build/arxiv-hover/build/paper.pdf`. The widgets use native PDF form fields
-with no JavaScript. This is a separate opt-in target: the default `make arxiv`
-remains the fallback without widgets. Verify that the arXiv-generated PDF
-retains the fields and that the intended PDF viewer displays their tooltips.
-Minor math spacing and line-break differences are possible with hovertext.
+- `build/arxiv/paper.pdf` — the compiled PDF, ready to read or share locally.
+- `build/dk_formalization_short_arxiv.zip` — the arXiv source archive, with
+  flattened TeX, bibliography, styles and the freshly generated `paper.bbl`.
+  The PDF is intentionally excluded from the ZIP.
+
+The tooltip widgets use native PDF form fields with no JavaScript. Verify
+that the arXiv-generated PDF retains the fields and that the intended viewer
+supports them. Minor math spacing and line-break differences are possible
+with hovertext. If a viewer or arXiv's processing requires a widget-free
+preprint, use `make arxiv ARXIV_HOVERTEXT=false`; it keeps semantic colors
+and writes to the same paths. There is no separate hover export target.
 
 Neither publication export changes the source `paper.tex` or `build/paper.pdf`.
 Standard blue hyperlinks and Lean syntax highlighting are retained. The

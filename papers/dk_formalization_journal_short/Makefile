@@ -1,6 +1,7 @@
 PYTHON ?= python3
+ARXIV_HOVERTEXT ?= true
 
-.PHONY: all paper paper-figures counterexample-figure overleaf submission arxiv arxiv-hover clean
+.PHONY: all paper paper-figures counterexample-figure overleaf submission arxiv clean
 
 FIGURE_STYLE = scripts/figure_style.py math_symbol_colors.tex
 FIGURE_MODELS = ../../visualizations/dkvis
@@ -21,10 +22,7 @@ submission:
 	$(PYTHON) scripts/package_manuscript.py submission
 
 arxiv:
-	$(PYTHON) scripts/package_manuscript.py arxiv
-
-arxiv-hover:
-	$(PYTHON) scripts/package_manuscript.py arxiv-hover
+	$(PYTHON) scripts/package_manuscript.py arxiv --hovertext $(ARXIV_HOVERTEXT)
 
 paper-figures: figures/Fig2.pgf
 

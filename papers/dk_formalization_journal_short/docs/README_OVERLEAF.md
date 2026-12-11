@@ -34,12 +34,11 @@ publisher copy is named, uses numbered citations, and disables semantic symbol
 colors and hovertext, regardless of the working settings. The exporter changes
 only the staged copy, not the working manuscript. It builds with pdfLaTeX,
 so the publisher does not need a custom compiler configuration.
-`make arxiv` builds with pdfLaTeX, using the same publication settings except
-that semantic math colors are enabled. Hovertext remains disabled. It packages
-the source and generated bibliography, without the preview PDF.
-`make arxiv-hover` is an opt-in variant enabling native PDF tooltips, with a
-separate archive and preview. Verify remote compilation and viewer support
-before using that variant for the preprint.
+`make arxiv` builds with pdfLaTeX and enables semantic math colors and native
+PDF symbol tooltips. The compiled PDF is `build/arxiv/paper.pdf`, and the
+source-only archive is `build/dk_formalization_short_arxiv.zip`. If remote
+compilation or viewer support requires a version without widgets, use
+`make arxiv ARXIV_HOVERTEXT=false` (same output paths, colors retained).
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 
