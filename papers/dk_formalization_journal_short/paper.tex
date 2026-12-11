@@ -130,7 +130,13 @@
 }
 % Proof bodies are omitted only in the paper's presentations; the Lean
 % declarations in the accompanying source contain their proofs.
-\newcommand{\laaettr}{\ensuremath{\square}}
+% In code, read this command as "left as an exercise to the reader".
+\newcommand{\laaettr}{%
+  \begingroup
+  \setlength{\fboxsep}{0.75pt}%
+  \ensuremath{\smash{\boxed{\cdots}}}%
+  \endgroup
+}
 \lstdefinestyle{leanpaper}{%
   language=lean,
   escapeinside={(*@}{@*)},
@@ -453,7 +459,7 @@ the modulus preserve the norm and ideal membership. The norm satisfies the ideal
 $\sym{NormN}(\sym{ApproximationOperator}\sym{GenericBoundedOperator})\leq\dkOperatorNorm{\sym{ApproximationOperator}}\sym{NormN}(\sym{GenericBoundedOperator})$. In particular,
 $\sym{NormN}(\sym{S})=\sym{NormN}(\sym{sinTheta0})$ whenever the norm is finite.
 
-The symbol \laaettr{} denotes a proof omitted from the paper. The complete
+In a Lean formalization, the symbol \laaettr{} denotes a proof omitted from the paper. The complete
 machine-checked proofs are in the accompanying Lean source.
 % Specifications: Challenge/Journal/Conformance.lean.
 % Production declarations: Challenge/Journal/Leaderboard.lean.
