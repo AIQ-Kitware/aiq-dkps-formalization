@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: all paper paper-figures counterexample-figure overleaf submission clean
+.PHONY: all paper paper-figures counterexample-figure overleaf submission arxiv clean
 
 FIGURE_STYLE = scripts/figure_style.py math_symbol_colors.tex
 FIGURE_MODELS = ../../visualizations/dkvis
@@ -19,6 +19,9 @@ overleaf: paper
 
 submission:
 	$(PYTHON) scripts/package_manuscript.py submission
+
+arxiv:
+	$(PYTHON) scripts/package_manuscript.py arxiv
 
 paper-figures: figures/Fig2.pgf
 

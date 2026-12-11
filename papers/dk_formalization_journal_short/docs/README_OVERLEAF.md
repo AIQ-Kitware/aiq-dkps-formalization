@@ -32,7 +32,10 @@ these steps do not set up automatic two-way synchronization.
 single-file `paper.tex`, its compiled PDF, and bibliography/styles. The RiMS
 publisher copy is named, uses numbered citations, and disables semantic symbol
 colors and hovertext, regardless of the working settings. The exporter changes
-only the staged copy, not the working manuscript.
+only the staged copy, not the working manuscript. It builds with pdfLaTeX,
+so the publisher does not need a custom compiler configuration.
+`make arxiv` builds the same publication configuration with pdfLaTeX and
+packages the source and generated bibliography, without the preview PDF.
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 

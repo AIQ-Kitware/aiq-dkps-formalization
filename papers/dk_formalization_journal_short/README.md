@@ -42,10 +42,26 @@ copy only**, regardless of the working preview:
 ```
 
 The flattened source and freshly built PDF are packaged in
-`build/dk_formalization_short_submission.zip`. The source `paper.tex` and
-`build/paper.pdf` are not modified. Standard blue hyperlinks and Lean syntax
-highlighting are retained. The exporter fails if any switch is missing or
-ambiguous or the bibliography/reference checks fail. For a different venue
+`build/dk_formalization_short_submission.zip`. The exporter compiles with
+pdfLaTeX, independently of the local LuaLaTeX preview configuration, matching
+Editorial Manager's engine. Upload `build/submission/paper.tex` as the main
+manuscript, `references.bib`, `sn-jnl.cls`, and `sn-mathphys-num.bst` from that
+folder as LaTeX supporting files, and `paper.pdf` for reference. No `latexmkrc`
+is needed by the submission system.
+
+Run `make arxiv` to produce `build/dk_formalization_short_arxiv.zip` with the
+same publication settings and pdfLaTeX-compatible flattened source, the
+bibliography and styles, and the freshly generated `paper.bbl`. The archive
+contains source files only; its compiled preview is
+`build/arxiv/build/paper.pdf`.
+
+Neither publication export changes the source `paper.tex` or `build/paper.pdf`.
+Standard blue hyperlinks and Lean syntax highlighting are retained. The
+exporter fails if any switch is missing or ambiguous, the build uses the
+wrong engine or has missing glyphs, or the bibliography/reference checks fail.
+The default LuaLaTeX working build retains the optional hover reminders and
+emoji author comments; pdfLaTeX disables native LuaLaTeX hover annotations
+with a warning if they are requested. For a different venue
 requiring double-anonymous review, set `\DKAnonymoustrue` in the working copy
 and build it with `make paper`; the RiMS submission export is deliberately named.
 

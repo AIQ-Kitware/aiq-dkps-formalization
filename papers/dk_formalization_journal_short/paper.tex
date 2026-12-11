@@ -33,7 +33,8 @@
   \PassOptionsToClass{sn-mathphys-num}{sn-jnl}
 \fi
 
-\documentclass[pdflatex]{sn-jnl} % Compiled with LuaLaTeX.
+\documentclass[pdflatex]{sn-jnl}
+\usepackage{iftex}
 
 % sn-jnl's author formatting can leave the abstract in the bold math version.
 % Restore normal math; registry glyphs still select their own bold typography.
@@ -42,7 +43,11 @@
 \makeatother
 
 % PDF version used for the manuscript and its symbol annotations.
-\pdfvariable minorversion=7\relax
+\ifPDFTeX
+  \pdfminorversion=7\relax
+\else\ifLuaTeX
+  \pdfvariable minorversion=7\relax
+\fi\fi
 
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,tabularx,array,longtable}
@@ -79,7 +84,12 @@
 \fi
 
 \ifDKHovertext
-  \DKSymbolTooltipstrue
+  \ifLuaTeX
+    \DKSymbolTooltipstrue
+  \else
+    \DKSymbolTooltipsfalse
+    \PackageWarningNoLine{DK}{Symbol hovertext requires LuaLaTeX; disabled for this build}%
+  \fi
 \else
   \DKSymbolTooltipsfalse
 \fi
@@ -91,11 +101,16 @@
 \usepackage[most]{tcolorbox}
 \usepackage{listings}
 \usepackage{listingsutf8}
-\usepackage{fontspec}
-
-\IfFileExists{emoji.sty}{%
-  \IfFontExistsTF{Noto Color Emoji}{\usepackage{emoji}}{}%
-}{}
+% The publication listings use TeX symbol replacements, not system fonts.
+% Only the optional LuaLaTeX review annotations need fontspec and emoji.
+\ifLuaTeX
+  \usepackage{fontspec}
+  \IfFileExists{emoji.sty}{%
+    \IfFontExistsTF{Noto Color Emoji}{\usepackage{emoji}}{}%
+  }{}%
+\else\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+\fi\fi
 
 \providecommand{\emoji}[1]{\textnormal{[#1]}}
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the editable Overleaf project or the publisher's single-TeX sources."""
+"""Export editable Overleaf, journal submission, or arXiv sources."""
 import argparse
 from pathlib import Path
 import re
@@ -8,12 +8,13 @@ import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile
 
 PAPER = Path(__file__).resolve().parents[1]
-SOURCES = (
+OVERLEAF_SOURCES = (
     'paper.tex', 'math_symbol_colors.tex', 'counterexample.tex',
     'formalization_enabled_extension.tex', 'appendices.tex',
     'references.bib', 'sn-jnl.cls', 'sn-mathphys-num.bst',
     'sn-mathphys-ay.bst', 'latexmkrc',
 )
+PUBLICATION_SUPPORT = ('references.bib', 'sn-jnl.cls', 'sn-mathphys-num.bst')
 INPUT = re.compile(r'^\s*\\input\{([^}]+)\}\s*$', re.MULTILINE)
 # RiMS uses single-anonymous review. Force these settings in the exported
 # copy only, independently of the author's local preview configuration.
@@ -50,9 +51,13 @@ def submission_configuration(source):
 
 
 def check_submission_build(stage):
-    """Reject unresolved references, incomplete bibliography, or a wrong style."""
+    """Reject the wrong engine, missing glyphs, and incomplete references."""
     build = stage / 'build'
     log = (build / 'paper.log').read_text(errors='replace')
+    if not log.startswith('This is pdfTeX'):
+        raise ValueError('Publication build did not use pdfLaTeX')
+    if 'Missing character:' in log:
+        raise ValueError('Publication build has missing glyphs')
     if re.search(r'There were undefined (references|citations)', log):
         raise ValueError('Submission has unresolved LaTeX references or citations')
     if '???' in (build / 'paper.bbl').read_text(errors='replace'):
@@ -74,14 +79,14 @@ def flattened_source(path, source=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=('overleaf', 'submission'))
+    parser.add_argument('kind', choices=('overleaf', 'submission', 'arxiv'))
     args = parser.parse_args()
     stage = PAPER / 'build' / args.kind
     archive = PAPER / 'build' / f'dk_formalization_short_{args.kind}.zip'
-    # Never leave an earlier publisher archive looking like the result of a
-    # failed export. The working manuscript and its preview are untouched.
-    if args.kind == 'submission':
-        archive.unlink(missing_ok=True)
+    # Never leave an earlier archive looking like the result of a failed export.
+    archive.unlink(missing_ok=True)
+    publication = args.kind != 'overleaf'
+    if publication:
         try:
             source = submission_configuration((PAPER / 'paper.tex').read_text())
         except ValueError as exc:
@@ -89,23 +94,32 @@ def main():
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
-    for name in SOURCES:
-        shutil.copy2(PAPER / name, stage / name)
-    shutil.copy2(PAPER / 'docs/README_OVERLEAF.md', stage / 'README_OVERLEAF.md')
-    if args.kind == 'submission':
+    if publication:
         source = flattened_source(PAPER / 'paper.tex', source)
         (stage / 'paper.tex').write_text(source)
-        for name in SOURCES:
-            if name.endswith('.tex') and name != 'paper.tex':
-                (stage / name).unlink()
-        subprocess.run(['latexmk', '-pdf', '-outdir=build', 'paper.tex'],
-                       cwd=stage, check=True)
+        for name in PUBLICATION_SUPPORT:
+            shutil.copy2(PAPER / name, stage / name)
+        # Editorial Manager uses pdfLaTeX and does not honor our preview's
+        # latexmkrc. Match that engine without reading any latexmk rc file.
+        subprocess.run([
+            'latexmk', '-norc', '-pdf', '-interaction=nonstopmode',
+            '-halt-on-error', '-file-line-error', '-no-shell-escape',
+            '-outdir=build', 'paper.tex',
+        ], cwd=stage, check=True)
         try:
             check_submission_build(stage)
         except ValueError as exc:
             parser.error(str(exc))
-        shutil.copy2(stage / 'build/paper.pdf', stage / 'paper.pdf')
+        if args.kind == 'submission':
+            shutil.copy2(stage / 'build/paper.pdf', stage / 'paper.pdf')
+        else:
+            # Include the freshly generated bibliography with the preprint.
+            # Its compiled PDF remains under build/, outside the source ZIP.
+            shutil.copy2(stage / 'build/paper.bbl', stage / 'paper.bbl')
     else:
+        for name in OVERLEAF_SOURCES:
+            shutil.copy2(PAPER / name, stage / name)
+        shutil.copy2(PAPER / 'docs/README_OVERLEAF.md', stage / 'README_OVERLEAF.md')
         shutil.copy2(PAPER / 'build/paper.pdf', stage / 'paper.pdf')
 
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:
