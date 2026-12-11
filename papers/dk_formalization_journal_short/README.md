@@ -50,8 +50,9 @@ folder as LaTeX supporting files, and `paper.pdf` for reference. No `latexmkrc`
 is needed by the submission system.
 
 Run `make arxiv` to produce `build/dk_formalization_short_arxiv.zip` with the
-same publication settings and pdfLaTeX-compatible flattened source, the
-bibliography and styles, and the freshly generated `paper.bbl`. The archive
+same publication settings except that semantic math colors are enabled.
+Hovertext remains disabled. It includes pdfLaTeX-compatible flattened source,
+the bibliography and styles, and the freshly generated `paper.bbl`. The archive
 contains source files only; its compiled preview is
 `build/arxiv/build/paper.pdf`.
 

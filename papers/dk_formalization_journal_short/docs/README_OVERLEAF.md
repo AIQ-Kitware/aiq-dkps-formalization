@@ -34,8 +34,9 @@ publisher copy is named, uses numbered citations, and disables semantic symbol
 colors and hovertext, regardless of the working settings. The exporter changes
 only the staged copy, not the working manuscript. It builds with pdfLaTeX,
 so the publisher does not need a custom compiler configuration.
-`make arxiv` builds the same publication configuration with pdfLaTeX and
-packages the source and generated bibliography, without the preview PDF.
+`make arxiv` builds with pdfLaTeX, using the same publication settings except
+that semantic math colors are enabled. Hovertext remains disabled. It packages
+the source and generated bibliography, without the preview PDF.
 Do not overlay that flattened `paper.tex` back onto the repository or Overleaf;
 use the modular Overleaf archive for collaborative edits.
 

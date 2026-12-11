@@ -25,10 +25,12 @@ SUBMISSION_SWITCHES = {
     'DKHovertext': 'false',
 }
 
+ARXIV_SWITCHES = {**SUBMISSION_SWITCHES, 'DKColoredSymbols': 'true'}
 
-def submission_configuration(source):
+
+def submission_configuration(source, switches=SUBMISSION_SWITCHES):
     """Replace exactly one active setting per independent manuscript switch."""
-    for name, value in SUBMISSION_SWITCHES.items():
+    for name, value in switches.items():
         pattern = re.compile(
             rf'^([ \t]*)\\{name}(?:true|false)([ \t]*(?:%[^\n]*)?)$',
             re.MULTILINE,
@@ -88,7 +90,8 @@ def main():
     publication = args.kind != 'overleaf'
     if publication:
         try:
-            source = submission_configuration((PAPER / 'paper.tex').read_text())
+            switches = ARXIV_SWITCHES if args.kind == 'arxiv' else SUBMISSION_SWITCHES
+            source = submission_configuration((PAPER / 'paper.tex').read_text(), switches)
         except ValueError as exc:
             parser.error(str(exc))
     if stage.exists():
